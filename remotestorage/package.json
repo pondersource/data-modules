@@ -8,7 +8,12 @@
     "./domains": {
       "browser": "./dist/domains.browser.mjs",
       "default": "./dist/domains.mjs"
-    }
+    },
+    "./calendar": "./src/calendar-module.js",
+    "./recipes": "./src/recipes-module.js",
+    "./movies": "./src/movies-module.js",
+    "./flashcards": "./src/flashcards-module.js",
+    "./connection": "./src/connection.js"
   },
   "license": "MIT",
   "scripts": {
