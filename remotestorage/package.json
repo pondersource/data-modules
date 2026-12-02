@@ -8,7 +8,12 @@
     "./domains": {
       "browser": "./dist/domains.browser.mjs",
       "default": "./dist/domains.mjs"
-    }
+    },
+    "./calendar": "./src/calendar-module.js",
+    "./recipes": "./src/recipes-module.js",
+    "./movies": "./src/movies-module.js",
+    "./flashcards": "./src/flashcards-module.js",
+    "./connection": "./src/connection.js"
   },
   "license": "MIT",
   "scripts": {
@@ -36,5 +41,6 @@
     "esbuild": "^0.25.0",
     "playwright": "1.65.1",
     "typescript": "^5.9.0"
-  }
+  },
+  "sideEffects": false
 }
