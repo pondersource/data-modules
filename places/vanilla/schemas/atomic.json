@@ -1,0 +1,120 @@
+[
+  {
+    "@id": "https://pondersource.com/ns/places/Place",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Class"
+    ],
+    "https://atomicdata.dev/properties/shortname": "place",
+    "https://atomicdata.dev/properties/description": "A saved geographic place.",
+    "https://atomicdata.dev/properties/requires": [
+      "https://atomicdata.dev/properties/name",
+      "https://pondersource.com/ns/places/latitude",
+      "https://pondersource.com/ns/places/longitude"
+    ],
+    "https://atomicdata.dev/properties/recommends": [
+      "https://atomicdata.dev/properties/description",
+      "https://pondersource.com/ns/places/geohash",
+      "https://pondersource.com/ns/places/osmId",
+      "https://pondersource.com/ns/places/osmType",
+      "https://pondersource.com/ns/places/osmTags",
+      "https://pondersource.com/ns/places/tags",
+      "https://pondersource.com/ns/places/lists",
+      "https://pondersource.com/ns/places/sources"
+    ]
+  },
+  {
+    "@id": "https://pondersource.com/ns/places/PlaceList",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Class"
+    ],
+    "https://atomicdata.dev/properties/shortname": "place-list",
+    "https://atomicdata.dev/properties/description": "A named collection of places.",
+    "https://atomicdata.dev/properties/requires": [
+      "https://atomicdata.dev/properties/name"
+    ],
+    "https://atomicdata.dev/properties/recommends": [
+      "https://atomicdata.dev/properties/description"
+    ]
+  },
+  {
+    "@id": "https://pondersource.com/ns/places/latitude",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "place-latitude",
+    "https://atomicdata.dev/properties/description": "Latitude in decimal degrees.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/float"
+  },
+  {
+    "@id": "https://pondersource.com/ns/places/longitude",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "place-longitude",
+    "https://atomicdata.dev/properties/description": "Longitude in decimal degrees.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/float"
+  },
+  {
+    "@id": "https://pondersource.com/ns/places/geohash",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "place-geohash",
+    "https://atomicdata.dev/properties/description": "Spatial index derived from coordinates.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  },
+  {
+    "@id": "https://pondersource.com/ns/places/osmId",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "place-osm-id",
+    "https://atomicdata.dev/properties/description": "OpenStreetMap object identifier.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  },
+  {
+    "@id": "https://pondersource.com/ns/places/osmType",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "place-osm-type",
+    "https://atomicdata.dev/properties/description": "OpenStreetMap object type.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  },
+  {
+    "@id": "https://pondersource.com/ns/places/osmTags",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "place-osm-tags",
+    "https://atomicdata.dev/properties/description": "Original OpenStreetMap tags.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/json"
+  },
+  {
+    "@id": "https://pondersource.com/ns/places/tags",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "place-tags",
+    "https://atomicdata.dev/properties/description": "User-defined tags.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/json"
+  },
+  {
+    "@id": "https://pondersource.com/ns/places/lists",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "place-lists",
+    "https://atomicdata.dev/properties/description": "References to place lists.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/resourceArray"
+  },
+  {
+    "@id": "https://pondersource.com/ns/places/sources",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "place-sources",
+    "https://atomicdata.dev/properties/description": "Source-format metadata retained for lossless conversion.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/json"
+  }
+]
