@@ -1,0 +1,32 @@
+[
+  {
+    "field": "name",
+    "atomic": "https://atomicdata.dev/properties/name",
+    "rdf": "https://schema.org/name"
+  },
+  {
+    "field": "description",
+    "atomic": "https://atomicdata.dev/task/v1/body",
+    "rdf": "https://schema.org/description"
+  },
+  {
+    "field": "status",
+    "atomic": "https://atomicdata.dev/task/v1/status",
+    "rdf": "https://schema.org/actionStatus"
+  },
+  {
+    "field": "dueDate",
+    "atomic": "https://atomicdata.dev/task/v1/due-date",
+    "rdf": "http://www.w3.org/2002/12/cal/ical#due"
+  },
+  {
+    "field": "priority",
+    "atomic": "https://pondersource.com/ns/tasks/priority",
+    "rdf": "http://www.w3.org/2002/12/cal/ical#priority"
+  },
+  {
+    "field": "completedAt",
+    "atomic": "https://pondersource.com/ns/tasks/completedAt",
+    "rdf": "http://www.w3.org/2002/12/cal/ical#completed"
+  }
+]
