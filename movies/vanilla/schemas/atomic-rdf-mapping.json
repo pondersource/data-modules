@@ -1,0 +1,18 @@
+{
+  "classes": {
+    "https://pondersource.com/ns/movies/Movie": "https://schema.org/Movie",
+    "https://pondersource.com/ns/movies/WatchAction": "https://schema.org/WatchAction"
+  },
+  "properties": {
+    "https://atomicdata.dev/properties/name": "https://schema.org/name",
+    "https://atomicdata.dev/properties/description": "https://schema.org/description",
+    "https://pondersource.com/ns/movies/releaseDate": "https://schema.org/datePublished",
+    "https://pondersource.com/ns/movies/posterUrl": "https://schema.org/image",
+    "https://pondersource.com/ns/movies/externalUrls": "https://schema.org/sameAs",
+    "https://pondersource.com/ns/movies/createdAt": "http://purl.org/dc/terms/created",
+    "https://pondersource.com/ns/movies/modifiedAt": "http://purl.org/dc/terms/modified",
+    "https://pondersource.com/ns/movies/movie": "https://schema.org/object",
+    "https://pondersource.com/ns/movies/startTime": "https://schema.org/startTime",
+    "https://pondersource.com/ns/movies/endTime": "https://schema.org/endTime"
+  }
+}
