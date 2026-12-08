@@ -11690,190 +11690,6 @@ var PonderSourceModules = (() => {
     };
   }
 
-  // src/flashcards-legacy.js
-  var Flashcards = function(privateClient) {
-    privateClient.declareType("flashcard", {
-      "type": "object",
-      "properties": {
-        "@id": {
-          "type": "string"
-        },
-        "@type": {
-          "enum": ["flashcard"]
-        },
-        "frontText": {
-          "type": "string"
-        },
-        "backText": {
-          "type": "string"
-        },
-        "hint": {
-          "type": "string"
-        },
-        "familiarity": {
-          "type": "number"
-        },
-        "reviewedCount": {
-          "type": "number"
-        },
-        "group": {
-          "type": "string"
-        },
-        "reviewedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": ["@id", "@type", "frontText", "group", "createdAt"]
-    });
-    const flashcards = {
-      name: "flashcards",
-      on: privateClient.on,
-      /**
-       * Stores a flashcard
-       *
-       * @param {string} frontText - Filename
-       * @param {string} backText  - Filename
-       *
-       * @returns {Promise} A promise, which will be fulfilled with the updated flashcard object
-       *
-       * @alias module:flashcards
-       * @public
-       *
-       * @example
-       *
-       * remoteStorage.flashcards.store(flashcard)
-       *   .then((flashcard) => { console.log(`the updated flashcard object is: ${flashcard}`)
-       */
-      store: function(flashcard) {
-        const date = this._formattedDate(/* @__PURE__ */ new Date());
-        flashcard["@id"] = flashcard["@id"] || date;
-        flashcard.group = flashcard.group || "default";
-        flashcard["@type"] = "flashcard";
-        flashcard.familiarity = flashcard.familiarity || 0;
-        flashcard.reviewedCount = flashcard.reviewedCount || 0;
-        flashcard.reviewedAt = flashcard.reviewedAt || date;
-        flashcard.updatedAt = date;
-        if (!flashcard.createdAt) {
-          flashcard.createdAt = date;
-        }
-        return privateClient.storeObject(
-          "flashcard",
-          flashcard.group + "/" + flashcard["@id"],
-          flashcard
-        ).then(() => {
-          return this.get(flashcard.group, flashcard["@id"]);
-        });
-      },
-      /**
-       * Remove a flashcard
-       *
-       * @param {string} group - The group name of the flashcard
-       * @param {string} id - The ID of the flashcard
-       *
-       * @returns {Promise}
-       *
-       * @alias module:flashcards
-       * @public
-       */
-      remove: function(group, id) {
-        return privateClient.remove(group + "/" + id);
-      },
-      /**
-       * Get a flashcard.
-       *
-       * @param {string} id - the ID of the flashcard
-       *
-       * @returns {object} The flashcard object
-       *
-       * @alias module:flashcards
-       * @public
-       */
-      get: function(group, id) {
-        return privateClient.getObject(group + "/" + id);
-      },
-      /**
-       * List all flashcard groups
-       *
-       * @returns {Promise} Resolves with an array containing the flashcard group names
-       *
-       * @alias module:flashcards
-       * @public
-       */
-      listGroups: function() {
-        return privateClient.getListing();
-      },
-      /**
-       * List all flashcards in a group
-       *
-       * @param {string} group - the name of the group
-       *
-       * @returns {Promise} Resolves with an array containing all the flashcard objects of that group
-       *
-       * @alias module:flashcards
-       * @public
-       */
-      getAllByGroup: function(group) {
-        group = group || "default";
-        return privateClient.getAll(group + "/");
-      },
-      /**
-       * Helper method for formatting dates for filenames
-       *
-       * @param {date} date - a Date object
-       *
-       * @returns {string} A formatted date string, like e.g. '131106-1523'
-       *
-       * @private
-       */
-      _formattedDate: function(date) {
-        const pad = function(num) {
-          num = String(num);
-          if (num.length === 1) {
-            num = "0" + num;
-          }
-          return num;
-        };
-        const yrs = pad(date.getUTCFullYear().toString()), mon = pad(date.getUTCMonth() + 1), day = pad(date.getUTCDate()), hrs = pad(date.getUTCHours()), min = pad(date.getUTCMinutes()), sec = pad(date.getUTCSeconds());
-        return yrs + mon + day + "-" + hrs + min + sec;
-      }
-    };
-    return { exports: flashcards };
-  };
-  var flashcards_legacy_default = { name: "flashcards", builder: Flashcards };
-
-  // src/flashcards.js
-  function flashcardsDomain(api) {
-    const sources = () => {
-      const candidates = [api, api.adapter].filter(Boolean);
-      return candidates.filter((source, index) => candidates.findIndex((other) => other.webId === source.webId) === index);
-    };
-    return {
-      /** Identities whose type indexes should be read; native documents first. */
-      storageSources() {
-        return sources().map((source) => ({
-          webId: source.webId,
-          root: source.root,
-          ...source === api.adapter && source !== api ? { optional: true } : {}
-        }));
-      },
-      /** Keep registration changes in the type index that owns this instance. */
-      identityFor(url) {
-        const resource = new URL(url);
-        const source = sources().find(({ root }) => resource.href.startsWith(new URL(root).href));
-        return source?.webId;
-      }
-    };
-  }
-
   // src/solid-import.js
   var { namedNode: namedNode3, quad: quad3 } = N3DataFactory_default;
   var solid = "http://www.w3.org/ns/solid/terms#";
@@ -12323,133 +12139,44 @@ var PonderSourceModules = (() => {
     return response;
   }
 
-  // src/recipes.js
-  var { namedNode: namedNode4 } = N3DataFactory_default;
-  var schema = "https://schema.org/";
-  var rdfType = namedNode4("http://www.w3.org/1999/02/22-rdf-syntax-ns#type");
-  function values(graph, subject, field) {
-    return graph.getObjects(subject, namedNode4(schema + field), null);
-  }
-  function literals(graph, subject, field) {
-    return values(graph, subject, field).filter((term) => term.termType === "Literal").map((term) => term.value);
-  }
-  function parseRecipes(turtle2, documentUrl) {
-    const graph = new N3Store(new N3Parser({ baseIRI: documentUrl }).parse(turtle2));
-    return graph.getSubjects(rdfType, namedNode4(schema + "Recipe"), null).map((subject) => {
-      const [title] = literals(graph, subject, "name");
-      if (!title?.trim()) {
-        throw new Error(`Recipe ${subject.value} has no title`);
-      }
-      const instructions = values(graph, subject, "recipeInstructions").flatMap((term) => {
-        if (term.termType === "Literal") return [{ text: term.value }];
-        const [text] = literals(graph, term, "text");
-        const [position] = literals(graph, term, "position");
-        return text === void 0 ? [] : [{
-          text,
-          position: /^[0-9]+$/.test(position ?? "") ? Number(position) : void 0
-        }];
-      }).sort((left, right) => (left.position ?? Infinity) - (right.position ?? Infinity)).map((step) => step.text);
-      const recipe = {
-        title,
-        ingredients: literals(graph, subject, "recipeIngredient"),
-        instructions
+  // src/data-module.js
+  function dataModule(name, classes, helpers2 = {}, domain = () => ({})) {
+    return { name, builder(privateClient, publicClient) {
+      const store = createResourceStore(privateClient, name);
+      const root = "https://" + name + ".storage.pondersource.invalid/";
+      const fetch = createLocalPod({ root, store, newEtag: () => '"' + crypto.randomUUID() + '"' });
+      privateClient.declareType("migration", { type: "object", properties: { complete: { type: "boolean" } }, required: ["complete"] });
+      const api = {
+        ...helpers2,
+        nativeSolid: (context) => nativeSolidView({ ...context, adapter: api }, helpers2, domain, (mode) => privateClient.storage?.access ? privateClient.storage.access.checkPermission(name, mode) : true),
+        ...publicResources({ privateClient, publicClient, store, root }),
+        async migrateSolid(fetcher, webId, excludePrefix) {
+          if ((await privateClient.getObject("_rs/migration"))?.complete) return;
+          await importSolid({ fetcher, webId, classes, root, store, fetch, excludePrefix });
+          await privateClient.storeObject("migration", "_rs/migration", { complete: true });
+        },
+        importSolid: (fetcher, webId) => importSolid({ fetcher, webId, classes, root, store, fetch }),
+        root,
+        webId: root + "profile/card#me",
+        classes,
+        fetch,
+        // Solid Memo's existing RDF adapters can use the exact resource-store contract.
+        resources: store,
+        onChange(callback) {
+          if (!privateClient.on) throw Error("This client does not provide change events");
+          privateClient.on("change", callback);
+          return () => privateClient.removeEventListener("change", callback);
+        },
+        async initialize() {
+          const profile = root + "profile/card";
+          if (await store.get(profile)) return;
+          await fetch(root + "settings/privateTypeIndex", { method: "PUT", headers: { "Content-Type": "text/turtle" }, body: "<> a <http://www.w3.org/ns/solid/terms#TypeIndex>, <http://www.w3.org/ns/solid/terms#UnlistedDocument>." });
+          await fetch(root + "settings/preferences", { method: "PUT", headers: { "Content-Type": "text/turtle" }, body: `<${root}profile/card#me> <http://www.w3.org/ns/solid/terms#privateTypeIndex> <${root}settings/privateTypeIndex>.` });
+          await fetch(profile, { method: "PUT", headers: { "Content-Type": "text/turtle", "If-None-Match": "*" }, body: `<#me> a <http://xmlns.com/foaf/0.1/Person>; <http://xmlns.com/foaf/0.1/name> "My storage"; <http://www.w3.org/ns/pim/space#storage> <${root}>; <http://www.w3.org/ns/pim/space#preferencesFile> <${root}settings/preferences>; <http://www.w3.org/ns/solid/terms#privateTypeIndex> <${root}settings/privateTypeIndex>.` });
+        }
       };
-      for (const [property, field] of [
-        ["yield", "recipeYield"],
-        ["prepTime", "prepTime"],
-        ["cookTime", "cookTime"],
-        ["totalTime", "totalTime"]
-      ]) {
-        const [value] = literals(graph, subject, field);
-        if (value !== void 0) recipe[property] = value;
-      }
-      return { source: subject.termType === "NamedNode" ? subject.value : void 0, recipe };
-    });
-  }
-
-  // src/movies-jsonld.ts
-  function getJsonLdFields(entry, pred, subPred) {
-    if (Array.isArray(entry[pred])) {
-      return entry[pred].map((obj) => obj[subPred]);
-    }
-    return [];
-  }
-  function getJsonLdField(entry, pred, subPred) {
-    const results = getJsonLdFields(entry, pred, subPred);
-    if (results.length === 1) {
-      return results[0];
-    }
-    return void 0;
-  }
-  function getJsonLdLinkField(entry, pred) {
-    return getJsonLdField(entry, pred, "@id");
-  }
-  function getJsonLdStringField(entry, pred) {
-    return getJsonLdField(entry, pred, "@value");
-  }
-  function getJsonLdLinkOrStringField(entry, pred) {
-    let ret = getJsonLdLinkField(entry, pred);
-    if (typeof ret === "undefined") {
-      ret = getJsonLdStringField(entry, pred);
-    }
-    return ret;
-  }
-  function getJsonLdDateField(entry, pred) {
-    const typeStr = getJsonLdField(entry, pred, "@type");
-    if (typeStr === "http://www.w3.org/2001/XMLSchema#dateTime") {
-      const valueStr = getJsonLdStringField(entry, pred);
-      if (typeof valueStr === "string") {
-        return new Date(valueStr);
-      }
-    }
-    return void 0;
-  }
-
-  // src/movies.ts
-  var schema2 = "https://schema.org/";
-  function nodes(value) {
-    const graph = !Array.isArray(value) && value && typeof value === "object" ? value["@graph"] : value;
-    if (!Array.isArray(graph) || graph.some((node) => !node || typeof node !== "object" || Array.isArray(node))) {
-      throw new TypeError("Expected expanded JSON-LD nodes or an @graph wrapper");
-    }
-    return graph;
-  }
-  function values2(node, predicate) {
-    return Array.isArray(node[predicate]) ? node[predicate].filter((value) => value && typeof value === "object") : [];
-  }
-  function links(node, predicate) {
-    return values2(node, predicate).map((value) => value["@id"] ?? value["@value"]).filter((value) => typeof value === "string");
-  }
-  function parseMovies(value) {
-    const result = { listings: [], watchActions: [] };
-    for (const thing of nodes(value)) {
-      const types = Array.isArray(thing["@type"]) ? thing["@type"] : [];
-      const id = typeof thing["@id"] === "string" ? thing["@id"] : void 0;
-      if (types.includes(schema2 + "Movie")) {
-        result.listings.push({
-          id,
-          created: getJsonLdDateField(thing, "http://purl.org/dc/terms/created"),
-          modified: getJsonLdDateField(thing, "http://purl.org/dc/terms/modified"),
-          movie: {
-            published: getJsonLdDateField(thing, schema2 + "datePublished"),
-            description: getJsonLdStringField(thing, schema2 + "description"),
-            image: getJsonLdLinkOrStringField(thing, schema2 + "image"),
-            name: getJsonLdStringField(thing, schema2 + "name"),
-            sameAs: links(thing, schema2 + "sameAs")
-          }
-        });
-      }
-      if (types.includes(schema2 + "WatchAction")) {
-        result.watchActions.push({
-          id,
-          created: getJsonLdDateField(thing, "http://purl.org/dc/terms/created"),
-          startTime: getJsonLdDateField(thing, schema2 + "startTime"),
-          endTime: getJsonLdDateField(thing, schema2 + "endTime"),
-          listingId: getJsonLdLinkOrStringField(thing, schema2 + "object")
-        });
-      }
-    }
-    return result;
+      return { exports: Object.assign(api, domain(api)) };
+    } };
   }
 
   // node_modules/ical.js/dist/ical.js
@@ -20345,6 +20072,345 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
   var { calendarModule } = codecs;
   var calendarRDF = createCalendarRDF(codecs, N3Parser);
 
+  // src/calendar-module.js
+  var Calendar = { name: "calendar", builder(client) {
+    const api = calendarModule(client);
+    api.nativeSolid = (context) => nativeSolidView(context, api, calendarRDF, (mode) => client.storage?.access ? client.storage.access.checkPermission("calendar", mode) : true);
+    return { exports: api };
+  } };
+
+  // src/recipes.js
+  var { namedNode: namedNode4 } = N3DataFactory_default;
+  var schema = "https://schema.org/";
+  var rdfType = namedNode4("http://www.w3.org/1999/02/22-rdf-syntax-ns#type");
+  function values(graph, subject, field) {
+    return graph.getObjects(subject, namedNode4(schema + field), null);
+  }
+  function literals(graph, subject, field) {
+    return values(graph, subject, field).filter((term) => term.termType === "Literal").map((term) => term.value);
+  }
+  function parseRecipes(turtle2, documentUrl) {
+    const graph = new N3Store(new N3Parser({ baseIRI: documentUrl }).parse(turtle2));
+    return graph.getSubjects(rdfType, namedNode4(schema + "Recipe"), null).map((subject) => {
+      const [title] = literals(graph, subject, "name");
+      if (!title?.trim()) {
+        throw new Error(`Recipe ${subject.value} has no title`);
+      }
+      const instructions = values(graph, subject, "recipeInstructions").flatMap((term) => {
+        if (term.termType === "Literal") return [{ text: term.value }];
+        const [text] = literals(graph, term, "text");
+        const [position] = literals(graph, term, "position");
+        return text === void 0 ? [] : [{
+          text,
+          position: /^[0-9]+$/.test(position ?? "") ? Number(position) : void 0
+        }];
+      }).sort((left, right) => (left.position ?? Infinity) - (right.position ?? Infinity)).map((step) => step.text);
+      const recipe = {
+        title,
+        ingredients: literals(graph, subject, "recipeIngredient"),
+        instructions
+      };
+      for (const [property, field] of [
+        ["yield", "recipeYield"],
+        ["prepTime", "prepTime"],
+        ["cookTime", "cookTime"],
+        ["totalTime", "totalTime"]
+      ]) {
+        const [value] = literals(graph, subject, field);
+        if (value !== void 0) recipe[property] = value;
+      }
+      return { source: subject.termType === "NamedNode" ? subject.value : void 0, recipe };
+    });
+  }
+
+  // src/recipes-module.js
+  var Recipes = /* @__PURE__ */ dataModule("recipes", ["https://schema.org/Recipe"], { parseRecipes });
+
+  // src/movies-jsonld.ts
+  function getJsonLdFields(entry, pred, subPred) {
+    if (Array.isArray(entry[pred])) {
+      return entry[pred].map((obj) => obj[subPred]);
+    }
+    return [];
+  }
+  function getJsonLdField(entry, pred, subPred) {
+    const results = getJsonLdFields(entry, pred, subPred);
+    if (results.length === 1) {
+      return results[0];
+    }
+    return void 0;
+  }
+  function getJsonLdLinkField(entry, pred) {
+    return getJsonLdField(entry, pred, "@id");
+  }
+  function getJsonLdStringField(entry, pred) {
+    return getJsonLdField(entry, pred, "@value");
+  }
+  function getJsonLdLinkOrStringField(entry, pred) {
+    let ret = getJsonLdLinkField(entry, pred);
+    if (typeof ret === "undefined") {
+      ret = getJsonLdStringField(entry, pred);
+    }
+    return ret;
+  }
+  function getJsonLdDateField(entry, pred) {
+    const typeStr = getJsonLdField(entry, pred, "@type");
+    if (typeStr === "http://www.w3.org/2001/XMLSchema#dateTime") {
+      const valueStr = getJsonLdStringField(entry, pred);
+      if (typeof valueStr === "string") {
+        return new Date(valueStr);
+      }
+    }
+    return void 0;
+  }
+
+  // src/movies.ts
+  var schema2 = "https://schema.org/";
+  function nodes(value) {
+    const graph = !Array.isArray(value) && value && typeof value === "object" ? value["@graph"] : value;
+    if (!Array.isArray(graph) || graph.some((node) => !node || typeof node !== "object" || Array.isArray(node))) {
+      throw new TypeError("Expected expanded JSON-LD nodes or an @graph wrapper");
+    }
+    return graph;
+  }
+  function values2(node, predicate) {
+    return Array.isArray(node[predicate]) ? node[predicate].filter((value) => value && typeof value === "object") : [];
+  }
+  function links(node, predicate) {
+    return values2(node, predicate).map((value) => value["@id"] ?? value["@value"]).filter((value) => typeof value === "string");
+  }
+  function parseMovies(value) {
+    const result = { listings: [], watchActions: [] };
+    for (const thing of nodes(value)) {
+      const types = Array.isArray(thing["@type"]) ? thing["@type"] : [];
+      const id = typeof thing["@id"] === "string" ? thing["@id"] : void 0;
+      if (types.includes(schema2 + "Movie")) {
+        result.listings.push({
+          id,
+          created: getJsonLdDateField(thing, "http://purl.org/dc/terms/created"),
+          modified: getJsonLdDateField(thing, "http://purl.org/dc/terms/modified"),
+          movie: {
+            published: getJsonLdDateField(thing, schema2 + "datePublished"),
+            description: getJsonLdStringField(thing, schema2 + "description"),
+            image: getJsonLdLinkOrStringField(thing, schema2 + "image"),
+            name: getJsonLdStringField(thing, schema2 + "name"),
+            sameAs: links(thing, schema2 + "sameAs")
+          }
+        });
+      }
+      if (types.includes(schema2 + "WatchAction")) {
+        result.watchActions.push({
+          id,
+          created: getJsonLdDateField(thing, "http://purl.org/dc/terms/created"),
+          startTime: getJsonLdDateField(thing, schema2 + "startTime"),
+          endTime: getJsonLdDateField(thing, schema2 + "endTime"),
+          listingId: getJsonLdLinkOrStringField(thing, schema2 + "object")
+        });
+      }
+    }
+    return result;
+  }
+
+  // src/movies-module.js
+  var Movies = /* @__PURE__ */ dataModule("movies", ["https://schema.org/Movie", "https://schema.org/WatchAction"], { parseMovies });
+
+  // src/flashcards-legacy.js
+  var Flashcards = function(privateClient) {
+    privateClient.declareType("flashcard", {
+      "type": "object",
+      "properties": {
+        "@id": {
+          "type": "string"
+        },
+        "@type": {
+          "enum": ["flashcard"]
+        },
+        "frontText": {
+          "type": "string"
+        },
+        "backText": {
+          "type": "string"
+        },
+        "hint": {
+          "type": "string"
+        },
+        "familiarity": {
+          "type": "number"
+        },
+        "reviewedCount": {
+          "type": "number"
+        },
+        "group": {
+          "type": "string"
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["@id", "@type", "frontText", "group", "createdAt"]
+    });
+    const flashcards = {
+      name: "flashcards",
+      on: privateClient.on,
+      /**
+       * Stores a flashcard
+       *
+       * @param {string} frontText - Filename
+       * @param {string} backText  - Filename
+       *
+       * @returns {Promise} A promise, which will be fulfilled with the updated flashcard object
+       *
+       * @alias module:flashcards
+       * @public
+       *
+       * @example
+       *
+       * remoteStorage.flashcards.store(flashcard)
+       *   .then((flashcard) => { console.log(`the updated flashcard object is: ${flashcard}`)
+       */
+      store: function(flashcard) {
+        const date = this._formattedDate(/* @__PURE__ */ new Date());
+        flashcard["@id"] = flashcard["@id"] || date;
+        flashcard.group = flashcard.group || "default";
+        flashcard["@type"] = "flashcard";
+        flashcard.familiarity = flashcard.familiarity || 0;
+        flashcard.reviewedCount = flashcard.reviewedCount || 0;
+        flashcard.reviewedAt = flashcard.reviewedAt || date;
+        flashcard.updatedAt = date;
+        if (!flashcard.createdAt) {
+          flashcard.createdAt = date;
+        }
+        return privateClient.storeObject(
+          "flashcard",
+          flashcard.group + "/" + flashcard["@id"],
+          flashcard
+        ).then(() => {
+          return this.get(flashcard.group, flashcard["@id"]);
+        });
+      },
+      /**
+       * Remove a flashcard
+       *
+       * @param {string} group - The group name of the flashcard
+       * @param {string} id - The ID of the flashcard
+       *
+       * @returns {Promise}
+       *
+       * @alias module:flashcards
+       * @public
+       */
+      remove: function(group, id) {
+        return privateClient.remove(group + "/" + id);
+      },
+      /**
+       * Get a flashcard.
+       *
+       * @param {string} id - the ID of the flashcard
+       *
+       * @returns {object} The flashcard object
+       *
+       * @alias module:flashcards
+       * @public
+       */
+      get: function(group, id) {
+        return privateClient.getObject(group + "/" + id);
+      },
+      /**
+       * List all flashcard groups
+       *
+       * @returns {Promise} Resolves with an array containing the flashcard group names
+       *
+       * @alias module:flashcards
+       * @public
+       */
+      listGroups: function() {
+        return privateClient.getListing();
+      },
+      /**
+       * List all flashcards in a group
+       *
+       * @param {string} group - the name of the group
+       *
+       * @returns {Promise} Resolves with an array containing all the flashcard objects of that group
+       *
+       * @alias module:flashcards
+       * @public
+       */
+      getAllByGroup: function(group) {
+        group = group || "default";
+        return privateClient.getAll(group + "/");
+      },
+      /**
+       * Helper method for formatting dates for filenames
+       *
+       * @param {date} date - a Date object
+       *
+       * @returns {string} A formatted date string, like e.g. '131106-1523'
+       *
+       * @private
+       */
+      _formattedDate: function(date) {
+        const pad = function(num) {
+          num = String(num);
+          if (num.length === 1) {
+            num = "0" + num;
+          }
+          return num;
+        };
+        const yrs = pad(date.getUTCFullYear().toString()), mon = pad(date.getUTCMonth() + 1), day = pad(date.getUTCDate()), hrs = pad(date.getUTCHours()), min = pad(date.getUTCMinutes()), sec = pad(date.getUTCSeconds());
+        return yrs + mon + day + "-" + hrs + min + sec;
+      }
+    };
+    return { exports: flashcards };
+  };
+  var flashcards_legacy_default = { name: "flashcards", builder: Flashcards };
+
+  // src/flashcards.js
+  function flashcardsDomain(api) {
+    const sources = () => {
+      const candidates = [api, api.adapter].filter(Boolean);
+      return candidates.filter((source, index) => candidates.findIndex((other) => other.webId === source.webId) === index);
+    };
+    return {
+      /** Identities whose type indexes should be read; native documents first. */
+      storageSources() {
+        return sources().map((source) => ({
+          webId: source.webId,
+          root: source.root,
+          ...source === api.adapter && source !== api ? { optional: true } : {}
+        }));
+      },
+      /** Keep registration changes in the type index that owns this instance. */
+      identityFor(url) {
+        const resource = new URL(url);
+        const source = sources().find(({ root }) => resource.href.startsWith(new URL(root).href));
+        return source?.webId;
+      }
+    };
+  }
+
+  // src/flashcards-module.js
+  var FlashcardsRdf = /* @__PURE__ */ dataModule("flashcards", ["https://solid-memo.com/ns/vocab/v1.ttl#Instance"], {}, flashcardsDomain);
+  var Flashcards2 = { name: "flashcards", builder(client, publicClient) {
+    const legacy = flashcards_legacy_default.builder(client).exports;
+    const api = FlashcardsRdf.builder(client, publicClient).exports;
+    for (const [key, value] of Object.entries(legacy)) if (!(key in api)) api[key] = value;
+    api.listGroups = async () => {
+      const groups = await client.getListing();
+      return Object.fromEntries(Object.entries(groups || {}).filter(([key]) => key.endsWith("/") && key !== "_rs/"));
+    };
+    return { exports: api };
+  } };
+
   // src/oauth-home.js
   function useOAuthHome(rs, browser = window) {
     for (const name of ["dropbox", "googledrive"]) {
@@ -20458,64 +20524,6 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
       }
     };
   }
-
-  // src/index.js
-  var Calendar = { name: "calendar", builder(client) {
-    const api = calendarModule(client);
-    api.nativeSolid = (context) => nativeSolidView(context, api, calendarRDF, (mode) => client.storage?.access ? client.storage.access.checkPermission("calendar", mode) : true);
-    return { exports: api };
-  } };
-  function dataModule(name, classes, helpers2 = {}, domain = () => ({})) {
-    return { name, builder(privateClient, publicClient) {
-      const store = createResourceStore(privateClient, name);
-      const root = "https://" + name + ".storage.pondersource.invalid/";
-      const fetch = createLocalPod({ root, store, newEtag: () => '"' + crypto.randomUUID() + '"' });
-      privateClient.declareType("migration", { type: "object", properties: { complete: { type: "boolean" } }, required: ["complete"] });
-      const api = {
-        ...helpers2,
-        nativeSolid: (context) => nativeSolidView({ ...context, adapter: api }, helpers2, domain, (mode) => privateClient.storage?.access ? privateClient.storage.access.checkPermission(name, mode) : true),
-        ...publicResources({ privateClient, publicClient, store, root }),
-        async migrateSolid(fetcher, webId, excludePrefix) {
-          if ((await privateClient.getObject("_rs/migration"))?.complete) return;
-          await importSolid({ fetcher, webId, classes, root, store, fetch, excludePrefix });
-          await privateClient.storeObject("migration", "_rs/migration", { complete: true });
-        },
-        importSolid: (fetcher, webId) => importSolid({ fetcher, webId, classes, root, store, fetch }),
-        root,
-        webId: root + "profile/card#me",
-        classes,
-        fetch,
-        // Solid Memo's existing RDF adapters can use the exact resource-store contract.
-        resources: store,
-        onChange(callback) {
-          if (!privateClient.on) throw Error("This client does not provide change events");
-          privateClient.on("change", callback);
-          return () => privateClient.removeEventListener("change", callback);
-        },
-        async initialize() {
-          const profile = root + "profile/card";
-          if (await store.get(profile)) return;
-          await fetch(root + "settings/privateTypeIndex", { method: "PUT", headers: { "Content-Type": "text/turtle" }, body: "<> a <http://www.w3.org/ns/solid/terms#TypeIndex>, <http://www.w3.org/ns/solid/terms#UnlistedDocument>." });
-          await fetch(root + "settings/preferences", { method: "PUT", headers: { "Content-Type": "text/turtle" }, body: `<${root}profile/card#me> <http://www.w3.org/ns/solid/terms#privateTypeIndex> <${root}settings/privateTypeIndex>.` });
-          await fetch(profile, { method: "PUT", headers: { "Content-Type": "text/turtle", "If-None-Match": "*" }, body: `<#me> a <http://xmlns.com/foaf/0.1/Person>; <http://xmlns.com/foaf/0.1/name> "My storage"; <http://www.w3.org/ns/pim/space#storage> <${root}>; <http://www.w3.org/ns/pim/space#preferencesFile> <${root}settings/preferences>; <http://www.w3.org/ns/solid/terms#privateTypeIndex> <${root}settings/privateTypeIndex>.` });
-        }
-      };
-      return { exports: Object.assign(api, domain(api)) };
-    } };
-  }
-  var Recipes = dataModule("recipes", ["https://schema.org/Recipe"], { parseRecipes });
-  var Movies = dataModule("movies", ["https://schema.org/Movie", "https://schema.org/WatchAction"], { parseMovies });
-  var FlashcardsRdf = dataModule("flashcards", ["https://solid-memo.com/ns/vocab/v1.ttl#Instance"], {}, flashcardsDomain);
-  var Flashcards2 = { name: "flashcards", builder(client, publicClient) {
-    const legacy = flashcards_legacy_default.builder(client).exports;
-    const api = FlashcardsRdf.builder(client, publicClient).exports;
-    for (const [key, value] of Object.entries(legacy)) if (!(key in api)) api[key] = value;
-    api.listGroups = async () => {
-      const groups = await client.getListing();
-      return Object.fromEntries(Object.entries(groups || {}).filter(([key]) => key.endsWith("/") && key !== "_rs/"));
-    };
-    return { exports: api };
-  } };
   return __toCommonJS(index_exports);
 })();
 /*! Bundled license information:
