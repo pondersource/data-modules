@@ -5,11 +5,13 @@
   "license": "MIT",
   "files": [
     "vocab",
-    "shapes"
+    "shapes",
+    "schemas"
   ],
   "exports": {
     "./vocab/*.ttl": "./vocab/*.ttl",
-    "./shapes/*.ttl": "./shapes/*.ttl"
+    "./shapes/*.ttl": "./shapes/*.ttl",
+    "./schemas/*.json": "./schemas/*.json"
   },
   "repository": {
     "type": "git",
