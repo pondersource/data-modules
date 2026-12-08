@@ -1,0 +1,475 @@
+[
+  {
+    "@id": "https://pondersource.com/ns/flashcards/Deck",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Class"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-deck",
+    "https://atomicdata.dev/properties/description": "Flashcards Deck resource.",
+    "https://atomicdata.dev/properties/requires": [
+      "https://pondersource.com/ns/flashcards/title"
+    ],
+    "https://atomicdata.dev/properties/recommends": [
+      "https://pondersource.com/ns/flashcards/description",
+      "https://pondersource.com/ns/flashcards/formatVersion",
+      "https://pondersource.com/ns/flashcards/studyDirection",
+      "https://pondersource.com/ns/flashcards/newCardsPerDay",
+      "https://pondersource.com/ns/flashcards/maxReviewsPerDay",
+      "https://pondersource.com/ns/flashcards/created",
+      "https://pondersource.com/ns/flashcards/modified",
+      "https://pondersource.com/ns/flashcards/sources"
+    ]
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/Card",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Class"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-card",
+    "https://atomicdata.dev/properties/description": "Flashcards Card resource.",
+    "https://atomicdata.dev/properties/requires": [
+      "https://pondersource.com/ns/flashcards/deck"
+    ],
+    "https://atomicdata.dev/properties/recommends": [
+      "https://pondersource.com/ns/flashcards/front",
+      "https://pondersource.com/ns/flashcards/back",
+      "https://pondersource.com/ns/flashcards/frontImage",
+      "https://pondersource.com/ns/flashcards/backImage",
+      "https://pondersource.com/ns/flashcards/frontImageDescription",
+      "https://pondersource.com/ns/flashcards/backImageDescription",
+      "https://pondersource.com/ns/flashcards/frontNote",
+      "https://pondersource.com/ns/flashcards/backNote",
+      "https://pondersource.com/ns/flashcards/frontLabel",
+      "https://pondersource.com/ns/flashcards/backLabel",
+      "https://pondersource.com/ns/flashcards/formatVersion",
+      "https://pondersource.com/ns/flashcards/textFormat",
+      "https://pondersource.com/ns/flashcards/retired",
+      "https://pondersource.com/ns/flashcards/subjects",
+      "https://pondersource.com/ns/flashcards/distractors",
+      "https://pondersource.com/ns/flashcards/created",
+      "https://pondersource.com/ns/flashcards/sources"
+    ]
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/ReviewState",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Class"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-review-state",
+    "https://atomicdata.dev/properties/description": "Flashcards ReviewState resource.",
+    "https://atomicdata.dev/properties/requires": [
+      "https://pondersource.com/ns/flashcards/card",
+      "https://pondersource.com/ns/flashcards/reviewDirection"
+    ],
+    "https://atomicdata.dev/properties/recommends": [
+      "https://pondersource.com/ns/flashcards/scheduler",
+      "https://pondersource.com/ns/flashcards/due",
+      "https://pondersource.com/ns/flashcards/easeFactor",
+      "https://pondersource.com/ns/flashcards/intervalDays",
+      "https://pondersource.com/ns/flashcards/repetitions",
+      "https://pondersource.com/ns/flashcards/stability",
+      "https://pondersource.com/ns/flashcards/difficulty",
+      "https://pondersource.com/ns/flashcards/firstReviewedAt",
+      "https://pondersource.com/ns/flashcards/lastReviewedAt",
+      "https://pondersource.com/ns/flashcards/sources"
+    ]
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/Answer",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Class"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-answer",
+    "https://atomicdata.dev/properties/description": "Flashcards Answer resource.",
+    "https://atomicdata.dev/properties/requires": [
+      "https://pondersource.com/ns/flashcards/answeredCard",
+      "https://pondersource.com/ns/flashcards/answeredDeck",
+      "https://pondersource.com/ns/flashcards/answeredAt",
+      "https://pondersource.com/ns/flashcards/grade"
+    ],
+    "https://atomicdata.dev/properties/recommends": [
+      "https://pondersource.com/ns/flashcards/answeredDirection",
+      "https://pondersource.com/ns/flashcards/priorIntervalDays",
+      "https://pondersource.com/ns/flashcards/nextIntervalDays",
+      "https://pondersource.com/ns/flashcards/sources"
+    ]
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/front",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-front",
+    "https://atomicdata.dev/properties/description": "Text per language, including untagged text.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/json"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/back",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-back",
+    "https://atomicdata.dev/properties/description": "Text per language, including untagged text.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/json"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/frontImage",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-front-image",
+    "https://atomicdata.dev/properties/description": "Front picture IRI.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/atomicURL"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/backImage",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-back-image",
+    "https://atomicdata.dev/properties/description": "Back picture IRI.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/atomicURL"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/frontImageDescription",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-front-image-description",
+    "https://atomicdata.dev/properties/description": "Language-tagged text.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/json"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/backImageDescription",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-back-image-description",
+    "https://atomicdata.dev/properties/description": "Language-tagged text.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/json"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/frontNote",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-front-note",
+    "https://atomicdata.dev/properties/description": "Language-tagged text.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/json"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/backNote",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-back-note",
+    "https://atomicdata.dev/properties/description": "Language-tagged text.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/json"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/frontLabel",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-front-label",
+    "https://atomicdata.dev/properties/description": "Language-tagged text.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/json"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/backLabel",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-back-label",
+    "https://atomicdata.dev/properties/description": "Language-tagged text.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/json"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/deck",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-deck",
+    "https://atomicdata.dev/properties/description": "Deck containing this card.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/atomicURL"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/title",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-title",
+    "https://atomicdata.dev/properties/description": "Language-tagged deck titles.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/json"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/description",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-description",
+    "https://atomicdata.dev/properties/description": "Language-tagged deck descriptions.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/json"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/formatVersion",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-format-version",
+    "https://atomicdata.dev/properties/description": "Source format version.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/integer"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/studyDirection",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-study-direction",
+    "https://atomicdata.dev/properties/description": "Study direction concept.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/atomicURL"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/textFormat",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-text-format",
+    "https://atomicdata.dev/properties/description": "Text format concept.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/atomicURL"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/retired",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-retired",
+    "https://atomicdata.dev/properties/description": "Whether the card is retired.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/boolean"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/subjects",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-subjects",
+    "https://atomicdata.dev/properties/description": "Concepts described by the card.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/resourceArray"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/distractors",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-distractors",
+    "https://atomicdata.dev/properties/description": "Linked distractors.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/resourceArray"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/created",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-created",
+    "https://atomicdata.dev/properties/description": "Lexical creation date-time.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/modified",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-modified",
+    "https://atomicdata.dev/properties/description": "Lexical modification date-time.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/newCardsPerDay",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-new-cards-per-day",
+    "https://atomicdata.dev/properties/description": "Deck new-card limit.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/integer"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/maxReviewsPerDay",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-max-reviews-per-day",
+    "https://atomicdata.dev/properties/description": "Deck review limit.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/integer"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/card",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-card",
+    "https://atomicdata.dev/properties/description": "Card associated with review state.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/atomicURL"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/reviewDirection",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-review-direction",
+    "https://atomicdata.dev/properties/description": "Direction of review state.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/atomicURL"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/scheduler",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-scheduler",
+    "https://atomicdata.dev/properties/description": "Scheduler concept.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/atomicURL"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/due",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-due",
+    "https://atomicdata.dev/properties/description": "Lexical due value.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/easeFactor",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-ease-factor",
+    "https://atomicdata.dev/properties/description": "SM-2 ease factor.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/float"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/intervalDays",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-interval-days",
+    "https://atomicdata.dev/properties/description": "Scheduled interval in days.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/integer"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/repetitions",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-repetitions",
+    "https://atomicdata.dev/properties/description": "Repetition count.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/integer"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/stability",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-stability",
+    "https://atomicdata.dev/properties/description": "FSRS stability.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/float"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/difficulty",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-difficulty",
+    "https://atomicdata.dev/properties/description": "FSRS difficulty.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/float"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/firstReviewedAt",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-first-reviewed-at",
+    "https://atomicdata.dev/properties/description": "First review date-time.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/lastReviewedAt",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-last-reviewed-at",
+    "https://atomicdata.dev/properties/description": "Last review date-time.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/answeredCard",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-answered-card",
+    "https://atomicdata.dev/properties/description": "Card answered.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/atomicURL"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/answeredDeck",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-answered-deck",
+    "https://atomicdata.dev/properties/description": "Deck answered.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/atomicURL"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/answeredDirection",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-answered-direction",
+    "https://atomicdata.dev/properties/description": "Direction answered.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/atomicURL"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/grade",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-grade",
+    "https://atomicdata.dev/properties/description": "Answer grade.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/integer"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/answeredAt",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-answered-at",
+    "https://atomicdata.dev/properties/description": "Lexical answer date-time.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/priorIntervalDays",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-prior-interval-days",
+    "https://atomicdata.dev/properties/description": "Interval before answer.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/integer"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/nextIntervalDays",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-next-interval-days",
+    "https://atomicdata.dev/properties/description": "Interval after answer.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/integer"
+  },
+  {
+    "@id": "https://pondersource.com/ns/flashcards/sources",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "flashcards-sources",
+    "https://atomicdata.dev/properties/description": "Lossless source snapshots for unsupported fields and RDF terms.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/json"
+  }
+]
