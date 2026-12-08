@@ -1,0 +1,131 @@
+[
+  {
+    "@id": "https://pondersource.com/ns/tasks/Task",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Class"
+    ],
+    "https://atomicdata.dev/properties/shortname": "tasks-task",
+    "https://atomicdata.dev/properties/description": "A task using the shared Atomic task vocabulary.",
+    "https://atomicdata.dev/properties/requires": [
+      "https://atomicdata.dev/properties/name"
+    ],
+    "https://atomicdata.dev/properties/recommends": [
+      "https://atomicdata.dev/task/v1/body",
+      "https://atomicdata.dev/task/v1/status",
+      "https://atomicdata.dev/task/v1/due-date",
+      "https://pondersource.com/ns/tasks/priority",
+      "https://pondersource.com/ns/tasks/completedAt",
+      "https://pondersource.com/ns/tasks/list",
+      "https://pondersource.com/ns/tasks/workspace",
+      "https://pondersource.com/ns/tasks/sourceId",
+      "https://pondersource.com/ns/tasks/sourceDocument",
+      "https://pondersource.com/ns/tasks/dueDateTime"
+    ]
+  },
+  {
+    "@id": "https://pondersource.com/ns/tasks/List",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Class"
+    ],
+    "https://atomicdata.dev/properties/shortname": "tasks-list",
+    "https://atomicdata.dev/properties/description": "A task list.",
+    "https://atomicdata.dev/properties/requires": [
+      "https://atomicdata.dev/properties/name"
+    ],
+    "https://atomicdata.dev/properties/recommends": [
+      "https://atomicdata.dev/properties/description",
+      "https://pondersource.com/ns/tasks/workspace",
+      "https://pondersource.com/ns/tasks/sourceId",
+      "https://pondersource.com/ns/tasks/sourceDocument"
+    ]
+  },
+  {
+    "@id": "https://pondersource.com/ns/tasks/Workspace",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Class"
+    ],
+    "https://atomicdata.dev/properties/shortname": "tasks-workspace",
+    "https://atomicdata.dev/properties/description": "A workspace containing task lists.",
+    "https://atomicdata.dev/properties/requires": [
+      "https://atomicdata.dev/properties/name"
+    ],
+    "https://atomicdata.dev/properties/recommends": [
+      "https://atomicdata.dev/properties/description",
+      "https://pondersource.com/ns/tasks/color",
+      "https://pondersource.com/ns/tasks/sourceId",
+      "https://pondersource.com/ns/tasks/sourceDocument"
+    ]
+  },
+  {
+    "@id": "https://pondersource.com/ns/tasks/priority",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "tasks-priority",
+    "https://atomicdata.dev/properties/description": "iCalendar task priority (0–9; 0 means undefined).",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/integer"
+  },
+  {
+    "@id": "https://pondersource.com/ns/tasks/completedAt",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "tasks-completed-at",
+    "https://atomicdata.dev/properties/description": "Time at which a task was completed.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/timestamp"
+  },
+  {
+    "@id": "https://pondersource.com/ns/tasks/list",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "tasks-list",
+    "https://atomicdata.dev/properties/description": "Task list resource.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/atomicUrl"
+  },
+  {
+    "@id": "https://pondersource.com/ns/tasks/workspace",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "tasks-workspace",
+    "https://atomicdata.dev/properties/description": "Workspace resource.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/atomicUrl"
+  },
+  {
+    "@id": "https://pondersource.com/ns/tasks/sourceId",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "tasks-source-id",
+    "https://atomicdata.dev/properties/description": "Stable source document or resource identifier.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  },
+  {
+    "@id": "https://pondersource.com/ns/tasks/sourceDocument",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "tasks-source-document",
+    "https://atomicdata.dev/properties/description": "Lossless source document including RDF history and unknown fields.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/json"
+  },
+  {
+    "@id": "https://pondersource.com/ns/tasks/color",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "tasks-color",
+    "https://atomicdata.dev/properties/description": "Workspace display color.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  },
+  {
+    "@id": "https://pondersource.com/ns/tasks/dueDateTime",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "tasks-due-date-time",
+    "https://atomicdata.dev/properties/description": "Original lexical due date/time when a calendar date alone is insufficient.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  }
+]
