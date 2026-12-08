@@ -1,0 +1,252 @@
+[
+  {
+    "field": "front",
+    "atomic": "https://pondersource.com/ns/flashcards/front",
+    "datatype": "json",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#front"
+  },
+  {
+    "field": "back",
+    "atomic": "https://pondersource.com/ns/flashcards/back",
+    "datatype": "json",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#back"
+  },
+  {
+    "field": "frontImage",
+    "atomic": "https://pondersource.com/ns/flashcards/frontImage",
+    "datatype": "atomicURL",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#frontImage"
+  },
+  {
+    "field": "backImage",
+    "atomic": "https://pondersource.com/ns/flashcards/backImage",
+    "datatype": "atomicURL",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#backImage"
+  },
+  {
+    "field": "frontImageDescription",
+    "atomic": "https://pondersource.com/ns/flashcards/frontImageDescription",
+    "datatype": "json",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#frontImageDescription"
+  },
+  {
+    "field": "backImageDescription",
+    "atomic": "https://pondersource.com/ns/flashcards/backImageDescription",
+    "datatype": "json",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#backImageDescription"
+  },
+  {
+    "field": "frontNote",
+    "atomic": "https://pondersource.com/ns/flashcards/frontNote",
+    "datatype": "json",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#frontNote"
+  },
+  {
+    "field": "backNote",
+    "atomic": "https://pondersource.com/ns/flashcards/backNote",
+    "datatype": "json",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#backNote"
+  },
+  {
+    "field": "frontLabel",
+    "atomic": "https://pondersource.com/ns/flashcards/frontLabel",
+    "datatype": "json",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#frontLabel"
+  },
+  {
+    "field": "backLabel",
+    "atomic": "https://pondersource.com/ns/flashcards/backLabel",
+    "datatype": "json",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#backLabel"
+  },
+  {
+    "field": "deck",
+    "atomic": "https://pondersource.com/ns/flashcards/deck",
+    "datatype": "atomicURL"
+  },
+  {
+    "field": "title",
+    "atomic": "https://pondersource.com/ns/flashcards/title",
+    "datatype": "json",
+    "rdf": "http://purl.org/dc/terms/title"
+  },
+  {
+    "field": "description",
+    "atomic": "https://pondersource.com/ns/flashcards/description",
+    "datatype": "json",
+    "rdf": "http://purl.org/dc/terms/description"
+  },
+  {
+    "field": "formatVersion",
+    "atomic": "https://pondersource.com/ns/flashcards/formatVersion",
+    "datatype": "integer",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#formatVersion"
+  },
+  {
+    "field": "studyDirection",
+    "atomic": "https://pondersource.com/ns/flashcards/studyDirection",
+    "datatype": "atomicURL",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#studyDirection"
+  },
+  {
+    "field": "textFormat",
+    "atomic": "https://pondersource.com/ns/flashcards/textFormat",
+    "datatype": "atomicURL",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#textFormat"
+  },
+  {
+    "field": "retired",
+    "atomic": "https://pondersource.com/ns/flashcards/retired",
+    "datatype": "boolean",
+    "rdf": "http://www.w3.org/2002/07/owl#deprecated"
+  },
+  {
+    "field": "subjects",
+    "atomic": "https://pondersource.com/ns/flashcards/subjects",
+    "datatype": "resourceArray",
+    "rdf": "http://purl.org/dc/terms/subject"
+  },
+  {
+    "field": "distractors",
+    "atomic": "https://pondersource.com/ns/flashcards/distractors",
+    "datatype": "resourceArray",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#distractor"
+  },
+  {
+    "field": "created",
+    "atomic": "https://pondersource.com/ns/flashcards/created",
+    "datatype": "string",
+    "rdf": "http://purl.org/dc/terms/created"
+  },
+  {
+    "field": "modified",
+    "atomic": "https://pondersource.com/ns/flashcards/modified",
+    "datatype": "string",
+    "rdf": "http://purl.org/dc/terms/modified"
+  },
+  {
+    "field": "newCardsPerDay",
+    "atomic": "https://pondersource.com/ns/flashcards/newCardsPerDay",
+    "datatype": "integer",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#deckNewCardsPerDay"
+  },
+  {
+    "field": "maxReviewsPerDay",
+    "atomic": "https://pondersource.com/ns/flashcards/maxReviewsPerDay",
+    "datatype": "integer",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#deckMaxReviewsPerDay"
+  },
+  {
+    "field": "card",
+    "atomic": "https://pondersource.com/ns/flashcards/card",
+    "datatype": "atomicURL",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#reviewOf"
+  },
+  {
+    "field": "reviewDirection",
+    "atomic": "https://pondersource.com/ns/flashcards/reviewDirection",
+    "datatype": "atomicURL",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#reviewDirection"
+  },
+  {
+    "field": "scheduler",
+    "atomic": "https://pondersource.com/ns/flashcards/scheduler",
+    "datatype": "atomicURL",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#scheduler"
+  },
+  {
+    "field": "due",
+    "atomic": "https://pondersource.com/ns/flashcards/due",
+    "datatype": "string",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#due"
+  },
+  {
+    "field": "easeFactor",
+    "atomic": "https://pondersource.com/ns/flashcards/easeFactor",
+    "datatype": "float",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#easeFactor"
+  },
+  {
+    "field": "intervalDays",
+    "atomic": "https://pondersource.com/ns/flashcards/intervalDays",
+    "datatype": "integer",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#intervalDays"
+  },
+  {
+    "field": "repetitions",
+    "atomic": "https://pondersource.com/ns/flashcards/repetitions",
+    "datatype": "integer",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#repetitions"
+  },
+  {
+    "field": "stability",
+    "atomic": "https://pondersource.com/ns/flashcards/stability",
+    "datatype": "float",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#stability"
+  },
+  {
+    "field": "difficulty",
+    "atomic": "https://pondersource.com/ns/flashcards/difficulty",
+    "datatype": "float",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#difficulty"
+  },
+  {
+    "field": "firstReviewedAt",
+    "atomic": "https://pondersource.com/ns/flashcards/firstReviewedAt",
+    "datatype": "string",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#firstReviewedAt"
+  },
+  {
+    "field": "lastReviewedAt",
+    "atomic": "https://pondersource.com/ns/flashcards/lastReviewedAt",
+    "datatype": "string",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#lastReviewedAt"
+  },
+  {
+    "field": "answeredCard",
+    "atomic": "https://pondersource.com/ns/flashcards/answeredCard",
+    "datatype": "atomicURL",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#answeredCard"
+  },
+  {
+    "field": "answeredDeck",
+    "atomic": "https://pondersource.com/ns/flashcards/answeredDeck",
+    "datatype": "atomicURL",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#answeredDeck"
+  },
+  {
+    "field": "answeredDirection",
+    "atomic": "https://pondersource.com/ns/flashcards/answeredDirection",
+    "datatype": "atomicURL",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#answeredDirection"
+  },
+  {
+    "field": "grade",
+    "atomic": "https://pondersource.com/ns/flashcards/grade",
+    "datatype": "integer",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#grade"
+  },
+  {
+    "field": "answeredAt",
+    "atomic": "https://pondersource.com/ns/flashcards/answeredAt",
+    "datatype": "string",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#answeredAt"
+  },
+  {
+    "field": "priorIntervalDays",
+    "atomic": "https://pondersource.com/ns/flashcards/priorIntervalDays",
+    "datatype": "integer",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#priorIntervalDays"
+  },
+  {
+    "field": "nextIntervalDays",
+    "atomic": "https://pondersource.com/ns/flashcards/nextIntervalDays",
+    "datatype": "integer",
+    "rdf": "https://solid-memo.com/ns/vocab/v1.ttl#nextIntervalDays"
+  },
+  {
+    "field": "sources",
+    "atomic": "https://pondersource.com/ns/flashcards/sources",
+    "datatype": "json"
+  }
+]
