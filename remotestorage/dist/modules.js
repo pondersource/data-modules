@@ -20604,23 +20604,28 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
   }
 
   // ../native/src/records.js
+  var OWN_RECORD = "#it";
   var key = (term) => term.termType + ":" + term.value;
-  function holdsOnly(subject, document2, Parser) {
+  function separate(subject, document2, Parser, partOf) {
     const quads = new Parser({ baseIRI: document2.address, blankNodePrefix: "" }).parse(document2.text);
-    if (quads.some((quad4) => quad4.graph.termType !== "DefaultGraph")) return false;
     const part = (term) => term.termType === "BlankNode" || document2.ownedPrefix && term.termType === "NamedNode" && term.value.startsWith(document2.ownedPrefix);
     const owned = /* @__PURE__ */ new Set(["NamedNode:" + subject]);
+    for (const quad4 of quads) {
+      if (partOf.includes(quad4.predicate.value) && quad4.object.value === subject) owned.add(key(quad4.subject));
+    }
     for (const current of owned) {
       for (const quad4 of quads) if (key(quad4.subject) === current && part(quad4.object)) owned.add(key(quad4.object));
     }
-    return quads.every((quad4) => owned.has(key(quad4.subject)));
+    const others = quads.filter((quad4) => quad4.graph.termType !== "DefaultGraph" || !owned.has(key(quad4.subject)));
+    return { others, entangled: others.some((quad4) => part(quad4.object) && owned.has(key(quad4.object))) };
   }
-  function rdfRecords({ documents, codec, Parser, onUnreadable = (address, error) => console.warn("Skipped " + address + ": " + error.message) }) {
+  function rdfRecords({ documents, codec, Parser, Writer, onUnreadable = (address, error) => console.warn("Skipped " + address + ": " + error.message) }) {
     async function open(id) {
       const document2 = await documents.read(id);
       const entries = codec.read(document2.text, { baseIRI: document2.address });
       const entry = entries.find((item) => item.id === id) || (!id.includes("#") && entries.length === 1 ? entries[0] : void 0);
       if (!entry) throw Error("This document does not hold the requested record");
+      if (entry.error) throw entry.error;
       return { document: document2, ...entry };
     }
     return {
@@ -20634,7 +20639,10 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
         for (const address of await documents.list(codec.types)) {
           try {
             const { text } = await documents.read(address);
-            for (const { id, record } of codec.read(text, { baseIRI: address })) result[id] = record;
+            for (const { id, record, error } of codec.read(text, { baseIRI: address })) {
+              if (error) onUnreadable(id, error);
+              else result[id] = record;
+            }
           } catch (error) {
             onUnreadable(address, error);
           }
@@ -20642,8 +20650,8 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
         return result;
       },
       async create(record) {
-        const address = await documents.create((id) => codec.write(record, { id: id + "#it" }), codec.types[0]);
-        return address + "#it";
+        const address = await documents.create((id) => codec.write(record, { id: id + OWN_RECORD }), codec.types[0]);
+        return address + OWN_RECORD;
       },
       async update(id, changes) {
         const current = await open(id);
@@ -20654,10 +20662,13 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
       },
       async delete(id) {
         const current = await open(id);
-        if (!holdsOnly(current.id, current.document, Parser)) {
+        const { others, entangled } = separate(current.id, current.document, Parser, codec.partOf || []);
+        if (others.length && (!codec.shared || entangled)) {
           throw Error("This document also contains other data, so it is not deleted");
         }
-        await documents.remove(current.document);
+        if (others.length || codec.shared && !current.id.endsWith(OWN_RECORD)) {
+          await documents.replace(current.document, new Writer({ format: "N-Quads" }).quadsToString(others));
+        } else await documents.remove(current.document);
       }
     };
   }
@@ -20669,7 +20680,50 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
   var TABLE = "https://atomicdata.dev/classes/Table";
   function atomicRecords({ store, table, parent, codec, onUnreadable = (address, error) => console.warn("Skipped " + address + ": " + error.message) }) {
     const classesOf = (resource) => resource.get(IS_A) || [];
-    const record = (resource) => codec.read((property) => resource.get(property), { id: resource.subject });
+    const labels = codec.labels || {};
+    async function labelOf(subject, { read }) {
+      try {
+        const resource = await store.getResource(subject);
+        if (!resource.error) return { subject, text: read((property) => resource.get(property)) };
+      } catch {
+      }
+      return { subject };
+    }
+    async function load(id, known = /* @__PURE__ */ new Map()) {
+      const resource = await open(id), linked = {};
+      for (const [property, label] of Object.entries(labels)) {
+        linked[property] = await Promise.all((resource.get(property) || []).map((subject) => {
+          if (!known.has(subject)) known.set(subject, labelOf(subject, label));
+          return known.get(subject);
+        }));
+      }
+      return { resource, linked };
+    }
+    const texts = (entries) => [...new Set(entries.map(({ text }) => text).filter(Boolean))];
+    const record = ({ resource, linked }) => codec.read(
+      (property) => linked[property] ? texts(linked[property]) : resource.get(property),
+      { id: resource.subject }
+    );
+    async function subjectsFor(property, wanted, current, table2) {
+      const label = labels[property], left = new Set(wanted);
+      const kept = current.filter(({ text }) => !text || wanted.includes(text));
+      for (const { text } of kept) left.delete(text);
+      const subjects = kept.map(({ subject }) => subject);
+      if (!left.size) return subjects;
+      for (const subject of await query(IS_A, label.class)) {
+        if (!left.size) break;
+        const found = await store.getResource(subject).catch(() => void 0);
+        if (!found || found.error || ![table2, parent].filter(Boolean).includes(found.get(PARENT2))) continue;
+        const text = label.read((name) => found.get(name));
+        if (left.delete(text)) subjects.push(subject);
+      }
+      for (const text of left) {
+        const made = await store.newResource({ parent: table2, isA: [label.class], propVals: label.write(text) });
+        check(made)(await made.save());
+        subjects.push(made.subject);
+      }
+      return subjects;
+    }
     const check = (resource) => (outcome) => {
       if (outcome === "queued" || outcome === "failed") throw Error("Atomic did not save " + resource.subject);
     };
@@ -20704,13 +20758,13 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
     return {
       backend: "atomic",
       async get(id) {
-        return record(await open(id));
+        return record(await load(id));
       },
       async getAll() {
-        const result = {};
+        const result = {}, known = /* @__PURE__ */ new Map();
         for (const subject of await query(IS_A, codec.class)) {
           try {
-            result[subject] = record(await open(subject));
+            result[subject] = record(await load(subject, known));
           } catch (error) {
             onUnreadable(subject, error);
           }
@@ -20718,24 +20772,28 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
         return result;
       },
       async create(value) {
-        const propVals = codec.write(value);
-        const made = await store.newResource({ parent: await findTable(), isA: [codec.class], propVals });
+        const propVals = codec.write(value), table2 = await findTable();
+        for (const property of Object.keys(labels)) {
+          if (propVals[property]) propVals[property] = await subjectsFor(property, propVals[property], [], table2);
+        }
+        const made = await store.newResource({ parent: table2, isA: [codec.class], propVals });
         check(made)(await made.save());
         return made.subject;
       },
       async update(id, changes) {
-        const resource = await open(id), before = record(resource);
+        const current = await load(id), { resource } = current, before = record(current);
         const old = codec.write(before), next = codec.write({ ...before, ...structuredClone(changes) });
         let changed = false;
         for (const property of codec.properties) {
           if (JSON.stringify(old[property]) === JSON.stringify(next[property])) continue;
           codec.checkChange?.(property, (name) => resource.get(name));
           changed = true;
-          if (next[property] === void 0) await resource.remove(property);
-          else await resource.set(property, next[property]);
+          const value = labels[property] ? await subjectsFor(property, next[property] || [], current.linked[property], resource.get(PARENT2)) : next[property];
+          if (value === void 0 || labels[property] && !value.length) await resource.remove(property);
+          else await resource.set(property, value);
         }
         if (changed) check(resource)(await resource.save());
-        return record(resource);
+        return record(await load(id));
       },
       async delete(id) {
         await (await open(id)).destroy();
@@ -20743,11 +20801,26 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
     };
   }
 
+  // ../native/src/fields.js
+  var RDF_TYPE2 = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
+  var CRDT = ["https://vocab.noeldemartin.com/crdt/", "http://soukai-solid.com/crdt/"];
+  var soukai = {
+    partOf: CRDT.map((terms) => terms + "resource"),
+    createdAt: CRDT.map((terms) => terms + "createdAt"),
+    updatedAt: CRDT.map((terms) => terms + "updatedAt"),
+    /** Such an app builds the record again from its edits, so a change that is not one of them would get lost. */
+    checkChange(parts) {
+      if (parts.some(({ predicate, object }) => predicate.value === RDF_TYPE2 && CRDT.some((terms) => object.value.startsWith(terms) && object.value !== terms + "Metadata"))) {
+        throw Error("Another app keeps the edit history of this record. Change it there.");
+      }
+    }
+  };
+
   // ../native/src/index.js
   var READS = ["get", "getAll"];
   function openNative(connection, type, { N3, permission = () => true }) {
     const { onUnreadable } = connection;
-    const rdf3 = (documents) => rdfRecords({ documents, codec: type.rdf, Parser: N3.Parser, onUnreadable });
+    const rdf3 = (documents) => rdfRecords({ documents, codec: type.rdf, Parser: N3.Parser, Writer: N3.Writer, onUnreadable });
     const backends = {
       solid: () => rdf3(solidDocuments({ container: new URL(type.folder, connection.root).href, ...connection }, N3)),
       lws: () => rdf3(lwsDocuments(connection, N3)),
