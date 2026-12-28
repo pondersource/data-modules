@@ -7,6 +7,8 @@ const TYPE='http://www.w3.org/1999/02/22-rdf-syntax-ns#type';
 const META='x-pondersource-calendar-sources';
 const timed = name => ['start','end','recurrenceId'].includes(name);
 const clone = value => structuredClone(value);
+/** Other apps also write times without seconds, or with fractions of a second. */
+const lexicalTime = value => value.replace(/T(\d{2}:\d{2})(?=$|Z|[+-])/,'T$1:00').replace(/(T\d{2}:\d{2}:\d{2})\.\d+/,'$1');
 // Sibling origins must survive shared-document edits, but their redundant
 // document-wide sidecar maps must not recursively embed each other.
 function originSources(sources) {
@@ -177,7 +179,7 @@ function fromRDF(text,{baseIRI}={}) {
       selected[field.field]=own.filter(q=>q.predicate.value===field[vocabulary]).indexOf(statement);
       if(timed(field.field)) {
         const timezone=own.find(q=>q.predicate.value===CAL+field.field+'Timezone')?.object.value;
-        result[field.field]={value:statement.object.value,...(timezone?{timezone}:{})};
+        result[field.field]={value:lexicalTime(statement.object.value),...(timezone?{timezone}:{})};
       } else result[field.field]=statement.object.value;
     }
     result.uid ||= subject.termType==='NamedNode'?subject.value:undefined;
@@ -211,7 +213,9 @@ function toRDF(event,{id}={}) {
     if(event[field.field]!==undefined) {
       const value=event[field.field];
       const object=timed(field.field)?literal(value.value,namedNode(XSD+(value.value.length===10?'date':'dateTime'))):literal(value,selected?.object.language||selected?.object.datatype);
-      const statement=quad(subject,namedNode(predicate),object,graph);
+      const written=selected?.object.value;
+      const unchanged=timed(field.field)&&written!==undefined&&written!==value.value&&lexicalTime(written)===value.value;
+      const statement=unchanged?selected:quad(subject,namedNode(predicate),object,graph);
       if(selected?.object.termType==='Literal')quads[quads.indexOf(selected)]=statement;
       else quads.push(statement);
     }

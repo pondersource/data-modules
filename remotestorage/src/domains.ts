@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {openScopedChat} from './chats-ldo.js';
-import { dataModule } from './index.js';
+import { dataModule, withNative } from './index.js';
 import LegacyBookmarksImport from 'remotestorage-module-bookmarks';
 import {parseVCard,parseICalendarTasks} from './text-formats.js';
 export {parseVCard,parseICalendarTasks};
@@ -14,6 +14,10 @@ import * as tasks from '../../tasks/vanilla/src/main.js';
 export const focusSchemas=tasks.focusSchemas;
 import { BookmarksModuleRdfLib } from '../../bookmarks/rdflib/src/module/BookmarksModuleRdfLib.js';
 import { Bookmark } from '../../bookmarks/vanilla/src/modules/Bookmark';
+import * as N3 from 'n3';
+import {createNativeBookmarks} from '../../bookmarks/native/src/index.js';
+import {createNativeContacts} from '../../contacts/native/src/index.js';
+const nativeBookmarks=createNativeBookmarks(N3);
 
 /** Reuse each Solid module's domain operations with a fetch owned by its rs scope. */
 function rdfDomain(api, Class, methods) {
@@ -24,11 +28,11 @@ function rdfDomain(api, Class, methods) {
   return Object.fromEntries(methods.map(key=>[key,instance[key].bind(instance)]));
 }
 
-export const Contacts=dataModule('contacts',['http://www.w3.org/2006/vcard/ns#AddressBook'],{parseVCard},api=>rdfDomain(api,ContactsModuleRdfLib,[
+export const Contacts=withNative(dataModule('contacts',['http://www.w3.org/2006/vcard/ns#AddressBook'],{parseVCard},api=>rdfDomain(api,ContactsModuleRdfLib,[
   'listAddressBooks','createAddressBook','readAddressBook','createNewContact','readContact','renameContact',
   'createNewGroup','readGroup','addContactToGroup','removeContactFromGroup','addNewPhoneNumber','addNewEmailAddress',
   'removePhoneNumber','updatePhoneNumber','updateEmailAddress','removeEmailAddress'
-]));
+])),createNativeContacts(N3));
 export const Chats=dataModule('chats',['http://www.w3.org/ns/pim/meeting#LongChat'],{},api=>({
   ...rdfDomain(api,ChatsModuleRdfLib,['createChat','readChat','postMessage']),
   openChat:container=>openScopedChat(api,container)
@@ -40,6 +44,7 @@ export const Tasks=dataModule('tasks',[
   openFocus:models=>tasks.openFocus(api.fetch,models),
   readFocusDocument:url=>tasks.readFocusDocument(url,api.fetch),
   parseSchemaTasks:tasks.parseSchemaTasks,
+  openBoard:url=>tasks.openBoard(url,api.fetch),
   fetchTracker:uri=>tasks.fetchTracker(uri,api.fetch),
   fetchContainer:uri=>tasks.fetchContainer(uri,api.fetch),
   fetchContainerAndTracker:uri=>tasks.fetchContainerAndTracker(uri,api.fetch),
@@ -66,6 +71,9 @@ export const Bookmarks={name:'bookmarks',builder(privateClient,publicClient){
   const {client,...domain}=legacy;
   const api=SolidBookmarks.builder(privateClient,publicClient).exports;
   for(const [key,value] of Object.entries(domain))if(!(key in api))api[key]=value;
+  const permission=mode=>privateClient.storage?.access ? privateClient.storage.access.checkPermission('bookmarks',mode) : true;
+  // Bookmarks in the backend's own format, so that other apps there can use them too.
+  api.native=connection=>nativeBookmarks(connection,{permission});
   return {exports:api};
 }};
 

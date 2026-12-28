@@ -26,6 +26,16 @@ export function createResourceStore(client, scope) {
   };
   let queue = Promise.resolve();
   return {
+    /** Read a record without its folder listing. maxAge is BaseClient's: false
+     * reads only what this device has, 0 asks the server and rejects if it can't. */
+    async peek(url,maxAge) {
+      for(const path of [await compactPath(url),legacyPath(url)]) {
+        const record=await client.getObject(path,maxAge);
+        if(!record)continue;
+        if(record.url!==url)throw Error('Resource identity does not match its storage key');
+        return record.resource;
+      }
+    },
     async get(url) {
       const {record} = await locate(url);
       if (!record) return undefined;

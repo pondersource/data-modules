@@ -44,6 +44,24 @@ test('contacts reuses Solid address books, groups, names, emails and phone opera
   assert.deepEqual((await (await opened(Contacts,data)).readGroup(groupUri)).members,[]);
 });
 
+test('contacts in the format of the backend are in the same address book as the other functions use',async()=>{
+  const data=new Map(),api=await opened(Contacts,data);
+  const native=api.native({backend:'solid',fetch:api.fetch,root:api.root,webId:api.webId});
+  const contactUri=await native.create({name:'Ada',emails:[{value:'ada@example.test'}]});
+  const [addressBookUri]=(await api.listAddressBooks(api.webId)).privateUris;
+  const groupUri=await api.createNewGroup({addressBookUri,groupName:'People'});
+  await api.addContactToGroup({contactUri,groupUri});
+  const other=await api.createNewContact({addressBookUri,contact:{name:'Bob',phoneNumber:'+12345'}});
+  assert.equal((await native.getAll())[other].phoneNumbers[0].value,'+12345');
+  await native.update(contactUri,{name:'Ada Lovelace'});
+  const fresh=await opened(Contacts,data);
+  assert.deepEqual((await fresh.readContact(contactUri)).emails.map(item=>item.value),['ada@example.test']);
+  assert.deepEqual((await fresh.readAddressBook(addressBookUri)).contacts.map(item=>item.name).sort(),['Ada Lovelace','Bob']);
+  assert.equal((await fresh.readGroup(groupUri)).members[0].name,'Ada Lovelace');
+  await native.delete(contactUri);
+  assert.deepEqual((await (await opened(Contacts,data)).readGroup(groupUri)).members,[]);
+});
+
 test('chats creates a SolidOS chat and retains dated messages across instances',async()=>{
   const data=new Map(),api=await opened(Chats,data);
   const chatUri=await api.createChat({containerUri:api.root+'chats/',name:'Our chat'});
@@ -67,6 +85,26 @@ test('tasks reuses the SolidOS N3 writer and the tracker reader',async()=>{
   assert.match(await (await api.fetch(state)).text(),/A comment/);
 });
 
+test('tasks keeps a Solid Kanban board and a SolidOS board through one interface',async()=>{
+  const data=new Map(),api=await opened(Tasks,data),folder=api.root+'tasks/board/';
+  const kanban=await api.openBoard(folder),todo=await kanban.addColumn('To do'),doing=await kanban.addColumn('Doing');
+  const one=await kanban.addTask({title:'One',column:todo,dueDate:'2027-01-15'});
+  await kanban.addTask({title:'Two',column:doing});
+  await kanban.updateTask(await kanban.moveTask(one,{column:doing}),{done:true});
+  const board=await (await (await opened(Tasks,data)).openBoard(folder)).read();
+  assert.deepEqual(board.columns.map(column=>column.title),['Doing','To do']);
+  assert.deepEqual(board.tasks.map(task=>[task.title,task.column,task.done,task.dueDate]),[['Two',doing,false,undefined],['One',doing,true,'2027-01-15']]);
+
+  const index=api.root+'tasks/os/index.ttl';
+  await api.fetch(index,{method:'PUT',headers:{'Content-Type':'text/turtle'},body:'@prefix wf: <http://www.w3.org/2005/01/wf/flow#>. <#this> a wf:Tracker; wf:issueClass wf:Task; wf:initialState wf:Open; wf:stateStore <state.ttl>.'});
+  await api.fetch(api.root+'tasks/os/state.ttl',{method:'PUT',headers:{'Content-Type':'text/turtle'},body:''});
+  const solidOs=await api.openBoard(index+'#this'),id=await solidOs.addTask({title:'Three'});
+  await solidOs.updateTask(id,{done:true,title:'Four'});
+  assert.deepEqual((await solidOs.read()).tasks.map(task=>[task.title,task.done]),[['Four',true]]);
+  await solidOs.removeTask(id);
+  assert.equal((await solidOs.read()).tasks.length,0);
+});
+
 test('tasks reads schema Action and iCalendar Vtodo without losing source predicates',async()=>{
   const api=await opened(Tasks),url=api.root+'tasks/one.ttl';
   await put(api,url,'@prefix s:<https://schema.org/>. @prefix i:<http://www.w3.org/2002/12/cal/ical#>. <#t> a s:Action,i:Vtodo;s:name "Read";i:priority 3;i:completed "2026-11-20T10:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>; <https://unknown.test/field> "untouched".');
@@ -88,6 +126,20 @@ test('bookmarks retains Solid CRUD and returns source-native RDF',async()=>{
   assert.equal((await (await opened(Bookmarks,data)).solid.get(bookmark.url)).title,'Changed');
   await api.solid.delete(bookmark.url);
   assert.deepEqual(await (await opened(Bookmarks,data)).solid.getAll(),[]);
+});
+
+test('bookmarks in the format of the backend are the same ones that api.solid reads',async()=>{
+  const api=await opened(Bookmarks);
+  await api.solid.create({title:'Example',link:'https://example.test/',topic:'https://example.test/reading'});
+  const native=api.native({backend:'solid',fetch:api.fetch,root:api.root,webId:api.webId});
+  const [[id,bookmark]]=Object.entries(await native.getAll());
+  assert.deepEqual([bookmark.title,bookmark.url,bookmark.tags],['Example','https://example.test/',['https://example.test/reading']]);
+  await native.update(id,{title:'Changed'});
+  assert.equal((await api.solid.getAll())[0].title,'Changed');
+  const made=await native.create({title:'Second',url:'https://second.test/'});
+  assert.ok((await api.solid.getAll()).some(item=>item.url===made&&item.link==='https://second.test/'));
+  await native.delete(id);
+  assert.deepEqual((await api.solid.getAll()).map(item=>item.title),['Second']);
 });
 
 test('profile uses FOAF name before VCARD fallback',async()=>{

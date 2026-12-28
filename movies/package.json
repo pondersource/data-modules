@@ -1,0 +1,13 @@
+{
+  "name": "solid-data-module-movies-native",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./native.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "n3": "1.26.0"
+  }
+}
