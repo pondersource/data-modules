@@ -1,0 +1,18 @@
+name: Notes data module
+on:
+  push:
+    paths: ['notes/**', '.github/workflows/notes.yml']
+  pull_request:
+    paths: ['notes/**', '.github/workflows/notes.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix notes
+      - run: npm test --prefix notes

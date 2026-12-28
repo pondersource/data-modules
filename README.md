@@ -21,6 +21,7 @@ Data types for which we will produce Solid Data Modules:
 * [tasks](./tasks) (coming soon)
 
 * [recipes](./recipes) (Umai read adapter)
+* [notes](./notes) (remoteStorage format shared by Litewrite, Hyperdraft and Notes Together)
 * [movies](./movies) (Media Kraken; reading, and native storage on Solid, LWS and NextGraph)
 
 ## Paradigms covered
