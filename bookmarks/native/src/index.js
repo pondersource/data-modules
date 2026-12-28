@@ -5,12 +5,11 @@
  * `description`, `tags`, `creator`, `createdAt` and `updatedAt`.
  */
 import {openNative} from '../../../native/src/index.js';
-import {fieldsCodec} from '../../../native/src/fields.js';
+import {fieldsCodec, soukai} from '../../../native/src/fields.js';
 
 const BOOKMARK = 'http://www.w3.org/2002/01/bookmark#';
 const DCTERMS = 'http://purl.org/dc/terms/';
 const AS = 'https://www.w3.org/ns/activitystreams#';
-const CRDT = 'http://soukai-solid.com/crdt/';
 
 function checkBookmark(bookmark) {
   const {url, title, tags = []} = bookmark;
@@ -29,18 +28,14 @@ export function bookmarkRdfCodec(N3) {
       description: {predicates: [DCTERMS + 'description', AS + 'summary']},
       tags: {predicates: [BOOKMARK + 'hasTopic'], as: 'topic', many: true},
       creator: {predicates: [DCTERMS + 'creator', AS + 'actor', 'http://xmlns.com/foaf/0.1/maker'], as: 'link'},
-      createdAt: {predicates: [DCTERMS + 'created', AS + 'published', CRDT + 'createdAt'], as: 'date'},
-      updatedAt: {predicates: [DCTERMS + 'updated', AS + 'updated', CRDT + 'updatedAt'], as: 'date'}
+      createdAt: {predicates: [DCTERMS + 'created', AS + 'published', ...soukai.createdAt], as: 'date'},
+      updatedAt: {predicates: [DCTERMS + 'updated', AS + 'updated', ...soukai.updatedAt], as: 'date'}
     },
-    partOf: [CRDT + 'resource'],
+    partOf: soukai.partOf,
+    checkChange: soukai.checkChange,
     // A Solid note is only a bookmark if it has a link. A title may be missing in other apps' data.
     skip: bookmark => !bookmark.url,
     check: bookmark => checkBookmark({title: '', ...bookmark}),
-    checkChange(parts) {
-      if (parts.some(quad => quad.predicate.value === CRDT + 'property')) {
-        throw Error('Another app keeps the edit history of this bookmark. Change it there.');
-      }
-    },
     // Many Solid apps keep all bookmarks in one document.
     shared: true
   }, N3);

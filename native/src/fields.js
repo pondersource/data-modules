@@ -12,6 +12,24 @@ const isWebAddress = value => /^https?:\/\/\S+$/i.test(value) && URL.canParse(va
 const iri = value => value.replace(/[\s<>"{}|^`\\]/g, character => encodeURIComponent(character));
 
 /**
+ * Apps made with Soukai (Umai, Media Kraken) keep dates, and sometimes every edit,
+ * in resources next to a record. Older versions used another address for the terms.
+ */
+const CRDT = ['https://vocab.noeldemartin.com/crdt/', 'http://soukai-solid.com/crdt/'];
+export const soukai = {
+  partOf: CRDT.map(terms => terms + 'resource'),
+  createdAt: CRDT.map(terms => terms + 'createdAt'),
+  updatedAt: CRDT.map(terms => terms + 'updatedAt'),
+  /** Such an app builds the record again from its edits, so a change that is not one of them would get lost. */
+  checkChange(parts) {
+    if (parts.some(({predicate, object}) => predicate.value === RDF_TYPE &&
+      CRDT.some(terms => object.value.startsWith(terms) && object.value !== terms + 'Metadata'))) {
+      throw Error('Another app keeps the edit history of this record. Change it there.');
+    }
+  }
+};
+
+/**
  * `types`: the classes it reads; the first is used for new records.
  *
  * `fields`: for each field of the record

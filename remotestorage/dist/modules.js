@@ -20801,6 +20801,21 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
     };
   }
 
+  // ../native/src/fields.js
+  var RDF_TYPE2 = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
+  var CRDT = ["https://vocab.noeldemartin.com/crdt/", "http://soukai-solid.com/crdt/"];
+  var soukai = {
+    partOf: CRDT.map((terms) => terms + "resource"),
+    createdAt: CRDT.map((terms) => terms + "createdAt"),
+    updatedAt: CRDT.map((terms) => terms + "updatedAt"),
+    /** Such an app builds the record again from its edits, so a change that is not one of them would get lost. */
+    checkChange(parts) {
+      if (parts.some(({ predicate, object }) => predicate.value === RDF_TYPE2 && CRDT.some((terms) => object.value.startsWith(terms) && object.value !== terms + "Metadata"))) {
+        throw Error("Another app keeps the edit history of this record. Change it there.");
+      }
+    }
+  };
+
   // ../native/src/index.js
   var READS = ["get", "getAll"];
   function openNative(connection, type, { N3, permission = () => true }) {
