@@ -26,3 +26,19 @@ Rules that hold for every type:
 - Atomic rows change only in the properties whose meaning changed.
 - A document that can not be read is skipped and passed to `onUnreadable`.
 - Signing in is up to the caller, who passes the backend's own fetch, session or store.
+
+## Atomic drives without a server
+
+Most drives on atomic.place have no server. No other program can reach them, so
+native saving works there only for an app that runs inside Atomic. Such an app
+passes the `store` that Atomic gives its `view`, and needs no permission or
+parent. Its table then goes under the app:
+
+```js
+export async function view({root, store}) {
+  const calendar = nativeCalendar({backend: 'atomic', store}, {timeZone: 'Europe/Amsterdam'});
+}
+```
+
+Saving needs the published definitions of the type, so the device must be able
+to load those from the site that has them.

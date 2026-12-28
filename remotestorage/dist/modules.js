@@ -20670,9 +20670,17 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
   function atomicRecords({ store, table, parent, codec, onUnreadable = (address, error) => console.warn("Skipped " + address + ": " + error.message) }) {
     const classesOf = (resource) => resource.get(IS_A) || [];
     const record = (resource) => codec.read((property) => resource.get(property), { id: resource.subject });
-    const check = (resource, action) => (outcome) => {
-      if (outcome && outcome !== "persisted") throw Error("Atomic did not confirm " + action + " " + resource.subject);
+    const check = (resource) => (outcome) => {
+      if (outcome === "queued" || outcome === "failed") throw Error("Atomic did not save " + resource.subject);
     };
+    async function query(property, value) {
+      const found = /* @__PURE__ */ new Set(), pageSize = 100;
+      for (let page = 0; ; page++) {
+        const subjects = await store.query({ property, value, page, pageSize }), before = found.size;
+        for (const subject of subjects) found.add(subject);
+        if (subjects.length !== pageSize || found.size === before) return found;
+      }
+    }
     async function open(id) {
       const resource = await store.getResource(id);
       if (resource.error) throw resource.error;
@@ -20681,13 +20689,12 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
     }
     async function target() {
       if (table) return table;
-      if (!parent) throw Error("Choose an Atomic table or a parent for new rows");
-      for (const subject of await store.query({ property: CLASSTYPE, value: codec.class })) {
+      for (const subject of await query(CLASSTYPE, codec.class)) {
         const found = await store.getResource(subject);
-        if (!found.error && classesOf(found).includes(TABLE) && found.get(PARENT2) === parent) return table = subject;
+        if (!found.error && classesOf(found).includes(TABLE) && (!parent || found.get(PARENT2) === parent)) return table = subject;
       }
-      const made = await store.newResource({ parent, isA: [TABLE], propVals: { [NAME]: codec.title, [CLASSTYPE]: codec.class } });
-      check(made, "saving")(await made.save());
+      const made = await store.newResource({ ...parent ? { parent } : {}, isA: [TABLE], propVals: { [NAME]: codec.title, [CLASSTYPE]: codec.class } });
+      check(made)(await made.save());
       return table = made.subject;
     }
     let finding;
@@ -20701,7 +20708,7 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
       },
       async getAll() {
         const result = {};
-        for (const subject of await store.query({ property: IS_A, value: codec.class })) {
+        for (const subject of await query(IS_A, codec.class)) {
           try {
             result[subject] = record(await open(subject));
           } catch (error) {
@@ -20713,7 +20720,7 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
       async create(value) {
         const propVals = codec.write(value);
         const made = await store.newResource({ parent: await findTable(), isA: [codec.class], propVals });
-        check(made, "saving")(await made.save());
+        check(made)(await made.save());
         return made.subject;
       },
       async update(id, changes) {
@@ -20727,7 +20734,7 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
           if (next[property] === void 0) await resource.remove(property);
           else await resource.set(property, next[property]);
         }
-        if (changed) check(resource, "saving")(await resource.save());
+        if (changed) check(resource)(await resource.save());
         return record(resource);
       },
       async delete(id) {

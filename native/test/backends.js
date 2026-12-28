@@ -97,29 +97,39 @@ function nextgraphEngine() {
   return {ng, session: {session_id: 1, private_store_id: 'o:private'}, documents, updates};
 }
 
-function atomicStore() {
+/**
+ * `inApp` behaves like the store that an app inside Atomic gets: `save()`
+ * gives the resource, a query without pages stops at 500, a page has at most
+ * 100, and a new resource without a parent goes under the app.
+ */
+function atomicStore({inApp = false, outcome = 'persisted'} = {}) {
   const rows = new Map();
   let count = 0;
-  const resource = (subject, values) => ({
+  const resource = (subject, values) => { const self = {
     subject,
     get: property => values[property],
     async set(property, value) { values[property] = value; },
     remove(property) { delete values[property]; },
-    async save() { rows.set(subject, {...values}); return 'persisted'; },
+    async save() {
+      if (outcome !== 'queued') rows.set(subject, {...values});
+      return inApp ? self : outcome;
+    },
     async destroy() { rows.delete(subject); }
-  });
+  }; return self; };
   const store = {
     async getResource(subject) {
       if (!rows.has(subject)) throw Error('Not found');
       return resource(subject, {...rows.get(subject)});
     },
-    async newResource({parent, isA, propVals}) {
+    async newResource({parent = inApp ? 'did:ad:app' : undefined, isA, propVals}) {
       return resource('did:ad:' + ++count, {
         'https://atomicdata.dev/properties/parent': parent, 'https://atomicdata.dev/properties/isA': isA, ...propVals
       });
     },
-    async query({property, value}) {
-      return [...rows].filter(([, row]) => [row[property]].flat().includes(value)).map(([subject]) => subject);
+    async query({property, value, page, pageSize}) {
+      const found = [...rows].filter(([, row]) => [row[property]].flat().includes(value)).map(([subject]) => subject);
+      if (!inApp) return found;
+      return page === undefined ? found.slice(0, 500) : found.slice(page * pageSize, (page + 1) * pageSize);
     }
   };
   return {store, rows};

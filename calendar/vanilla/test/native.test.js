@@ -138,6 +138,23 @@ test('Atomic rows use the published Event class with exact times, in one table',
   assert.equal(server.rows.size, 4, 'the table is found again');
 });
 
+test('Atomic: inside an app, without a parent and with more rows than one query gives', async () => {
+  const {store, rows} = atomicStore({inApp: true}), calendar = nativeCalendar({backend: 'atomic', store}, zone);
+  const id = await calendar.create(meeting);
+  await calendar.update(id, {title: 'Changed'});
+  const row = rows.get(id), table = row['https://atomicdata.dev/properties/parent'];
+  assert.equal(rows.get(table)['https://atomicdata.dev/properties/parent'], 'did:ad:app');
+  for (let i = 0; i < 520; i++) rows.set('did:ad:more' + i, {...row});
+  assert.equal(Object.keys(await calendar.getAll()).length, 521);
+  assert.equal((await calendar.getAll())[id].title, 'Changed');
+});
+
+test('Atomic: a save for later is kept, a save that is not stored is an error', async () => {
+  const calendar = outcome => nativeCalendar({backend: 'atomic', store: atomicStore({outcome}).store, parent: 'did:ad:drive'}, zone);
+  assert.ok(await calendar('offline').create(meeting));
+  await assert.rejects(calendar('queued').create(meeting), /did not save/);
+});
+
 test('Atomic series keep wall time in their zone, and read back as they were', async () => {
   const {server, connection} = backends.atomic(), calendar = nativeCalendar(connection, zone);
   const recurrence = {rules: ['FREQ=WEEKLY;UNTIL=20270401'], dates: [], excludedDates: [{value: '2026-12-01T09:00:00', timezone: 'Europe/Amsterdam'}]};
