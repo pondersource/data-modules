@@ -7,6 +7,7 @@ Data schemas supported:
   with the standard Open and Closed states or a tracker's own states
 * [Solid Tasks](https://github.com/solid-apps/tasks) and [Solid Kanban](https://github.com/solid-apps/kanban)
   (one `wf:Tracker` file per list or column, with `ical:Vtodo` tasks in it)
+* Tables with a select column in [Atomic](https://atomicdata.dev), for apps that run inside it (see [Boards](#boards-in-atomic))
 * [Solid Hello World](https://hello.0data.app/solid/) (using one file per task, with `schema:Action`)
 
 ### Usage
@@ -79,6 +80,31 @@ await board.updateTask(moved, { done: true });
   When that is not possible, the call throws `BoardConflict`.
 * Moving a Solid Kanban card saves two files, the new column first. If the second save fails, the board shows the
   card once, in its new column, and the next change to the card removes the old copy.
+
+#### Boards in Atomic
+
+An app in [Atomic](https://docs.atomicdata.dev/plugins/custom-views.html) opens the board of a table with the `store`
+that Atomic gives it, and then uses it in the same way:
+
+```js
+import { atomicBoard } from 'solid-data-module-tasks';
+
+export async function view({ root, store }) {
+  const { table, rowClass } = await store.getData();
+  const board = atomicBoard({ store, table, rowClass });
+}
+```
+
+* The columns are the options of a select column: the one of the table's own board, or `groupBy`.
+* Rows are changed in place, in the fields that Atomic's own board uses, so both can be used side by side.
+* When a table says which option means done (or uses the shared task status), that column is `closed`: moving a task
+  there completes it. With another select column, `done` stands apart from the column.
+* A board that Atomic adds to a table without a select column gets its own "Todo", "Doing" and "Done". Atomic does not
+  count that "Done" as done, so setting `done` throws an error there.
+* An app is offered as a tab on a table when it says that it shows the class of the table's rows.
+* Due dates are days, without a time. Repeating tasks can't be checked off or reopened here, because Atomic keeps a log of those.
+* There is no `addColumn`: Atomic does not let an app change the options of a table.
+* It needs no server: it works in a drive that is only kept in the browser and Cloud Vault.
 
 ### SolidFocus / Schema.org task reader
 

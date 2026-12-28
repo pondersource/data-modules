@@ -8,7 +8,7 @@
 export interface BoardColumn {
   id: string;
   title: string;
-  /** Tasks in this column are done, and tasks in the others are not. */
+  /** Whether moving a task here completes it. Moving it out reopens it. */
   closed?: boolean;
 }
 
