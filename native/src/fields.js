@@ -52,7 +52,9 @@ export const soukai = {
  *               record an item is {id, ...fields}; one without an id is new. Without
  *               `of`, `predicates` are the links from the record to its items, such as
  *               the phone numbers of a person. Some apps write such an item without an
- *               address, so that it has no id here either
+ *               address, so that it has no id here either. With a `type`, only
+ *               linked resources of that class are items. A list of classes is
+ *               read too; the first is used for new items
  *   scheme      the value is an address of this scheme, such as 'mailto:', and the
  *               record holds the text after it
  *
@@ -142,6 +144,7 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
       .map(link => ({link, node: link.subject, item: {id: link.subject.value, ...recordOf(link.subject.value, quads, items.fields)}})) :
       quads.filter(quad => quad.subject.value === id && predicates.includes(quad.predicate.value)).flatMap(link => {
         const node = link.object, {value} = items.fields;
+        if (items.type && ![].concat(items.type).some(type => isType(node, type, quads))) return [];
         // Some apps write the value itself instead of a resource that has it.
         if (isLiteral(node) || value?.scheme && node.value.startsWith(value.scheme)) return [{link, item: {value: textOf(node, value)}}];
         const item = recordOf(node.value, quads, items.fields);
@@ -161,7 +164,7 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
       if (found && !known) continue;
       const before = found?.item || {}, node = found ? known : id.split('#')[0] + '#' + crypto.randomUUID();
       if (!found) {
-        quads = [...quads, ...(items.type ? [statement(namedNode(node), namedNode(RDF_TYPE), namedNode(items.type), graph)] : []),
+        quads = [...quads, ...(items.type ? [statement(namedNode(node), namedNode(RDF_TYPE), namedNode([].concat(items.type)[0]), graph)] : []),
           items.of ? statement(namedNode(node), namedNode(items.of), namedNode(id), graph) :
             statement(namedNode(id), namedNode(field.predicates[0]), namedNode(node), graph)];
       }

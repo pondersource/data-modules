@@ -20910,6 +20910,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       const rank = (item) => JSON.stringify([...Object.keys(items.fields).map((name) => item[name] ?? ""), item.id]);
       const found = items.of ? quads.filter((quad4) => quad4.predicate.value === items.of && quad4.object.value === id && quad4.subject.termType === "NamedNode" && isType(quad4.subject, items.type, quads)).map((link) => ({ link, node: link.subject, item: { id: link.subject.value, ...recordOf(link.subject.value, quads, items.fields) } })) : quads.filter((quad4) => quad4.subject.value === id && predicates.includes(quad4.predicate.value)).flatMap((link) => {
         const node = link.object, { value } = items.fields;
+        if (items.type && ![].concat(items.type).some((type) => isType(node, type, quads))) return [];
         if (isLiteral2(node) || value?.scheme && node.value.startsWith(value.scheme)) return [{ link, item: { value: textOf(node, value) } }];
         const item = recordOf(node.value, quads, items.fields);
         return Object.keys(item).length ? [{ link, node, item: node.termType === "BlankNode" ? item : { id: node.value, ...item } }] : [];
@@ -20929,7 +20930,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         if (!found) {
           quads = [
             ...quads,
-            ...items.type ? [statement(namedNode5(node), namedNode5(RDF_TYPE3), namedNode5(items.type), graph)] : [],
+            ...items.type ? [statement(namedNode5(node), namedNode5(RDF_TYPE3), namedNode5([].concat(items.type)[0]), graph)] : [],
             items.of ? statement(namedNode5(node), namedNode5(items.of), namedNode5(id), graph) : statement(namedNode5(id), namedNode5(field4.predicates[0]), namedNode5(node), graph)
           ];
         }
