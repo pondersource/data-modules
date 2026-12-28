@@ -93,7 +93,7 @@ const register=(api,forClass=RECIPE)=>api.fetch(api.root+'settings/privateTypeIn
 
 test('unless-copied opens the originals when the Pod has no copy, or one without a collection',async t=>{
   const visited=new Map(),earlier=Recipes.builder(client(visited)).exports;
-  await earlier.initialize();await register(earlier,'https://schema.org/Movie');
+  await earlier.initialize();
   for(const data of [new Map(),visited]) {
     const size=data.size,{connection,webId,nativeCalls}=fixture(t,{data,module:Recipes,nativeSolid:'unless-copied'});
     const user=await connection.restore();
@@ -102,8 +102,8 @@ test('unless-copied opens the originals when the Pod has no copy, or one without
   }
 });
 
-test('unless-copied keeps an existing copy, including one registered under http',async t=>{
-  for(const forClass of [RECIPE,'http://schema.org/Recipe']) {
+test('unless-copied keeps an existing copy, also of a class the module does not know',async t=>{
+  for(const forClass of [RECIPE,'https://schema.org/TVSeries']) {
     const data=new Map(),earlier=Recipes.builder(client(data)).exports;
     await earlier.initialize();await register(earlier,forClass);
     data.set('_rs/migration',{complete:true});

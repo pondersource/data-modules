@@ -20477,9 +20477,8 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
     return { exports: api };
   } };
   var FOR_CLASS = "http://www.w3.org/ns/solid/terms#forClass";
-  function registers(resource, classes) {
-    const names = new Set(classes.map((name) => name.replace(/^https?:/, "")));
-    return new N3Parser().parse((resource?.triples || []).join("\n")).some(({ predicate, object }) => predicate.value === FOR_CLASS && names.has(object.value.replace(/^https?:/, "")));
+  function registers(resource) {
+    return new N3Parser().parse((resource?.triples || []).join("\n")).some(({ predicate }) => predicate.value === FOR_CLASS);
   }
   function dataModule(name, classes, helpers2 = {}, domain = () => ({})) {
     return { name, builder(privateClient, publicClient) {
@@ -20500,7 +20499,7 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
         /** Whether the module's own records include a registered collection. */
         async hasCollection() {
           const url = root + "settings/privateTypeIndex";
-          for (const maxAge of [false, 0]) if (registers(await store.peek(url, maxAge), classes)) return true;
+          for (const maxAge of [false, 0]) if (registers(await store.peek(url, maxAge))) return true;
           return false;
         },
         root,

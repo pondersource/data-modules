@@ -18,11 +18,9 @@ export const Calendar = {name:'calendar',builder(client){
   return {exports:api};
 }};
 const FOR_CLASS='http://www.w3.org/ns/solid/terms#forClass';
-/** Whether a stored type index registers one of the classes, under http or https. */
-function registers(resource,classes) {
-  const names=new Set(classes.map(name=>name.replace(/^https?:/,'')));
-  return new Parser().parse((resource?.triples||[]).join('\n'))
-    .some(({predicate,object})=>predicate.value===FOR_CLASS&&names.has(object.value.replace(/^https?:/,'')));
+/** Whether a stored type index registers anything. An app may keep more than the module knows, such as TV shows next to movies. */
+function registers(resource) {
+  return new Parser().parse((resource?.triples||[]).join('\n')).some(({predicate})=>predicate.value===FOR_CLASS);
 }
 /** The module owns the storage API; apps receive only its domain and RDF interfaces. */
 export function dataModule(name, classes, helpers={}, domain=()=>({})) {
@@ -43,7 +41,7 @@ export function dataModule(name, classes, helpers={}, domain=()=>({})) {
       async hasCollection() {
         const url=root+'settings/privateTypeIndex';
         // Local records first, so an unsent one counts; then the server's own answer, which rs.js retries until there is one.
-        for(const maxAge of [false,0])if(registers(await store.peek(url,maxAge),classes))return true;
+        for(const maxAge of [false,0])if(registers(await store.peek(url,maxAge)))return true;
         return false;
       },
       root,webId:root+'profile/card#me',classes,fetch,

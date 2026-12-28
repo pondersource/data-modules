@@ -143,8 +143,8 @@ not absent documents.
 
 An application that reads one collection, not both, uses
 `connectApp(..., {nativeSolid:'unless-copied'})`. It opens the original documents,
-unless the module's own records in that Pod already register a collection; then it
-keeps editing that copy, exactly as before. `api.hasCollection()` makes the check.
+unless the module's own records in that Pod already register a collection, of any
+class; then it keeps editing that copy, exactly as before. `api.hasCollection()` makes the check.
 It looks on the device first and then asks the server. Without an answer from the
 server the connection does not open: it waits for the next sync, or fails with a
 message when rs.js is offline. Nothing is moved from a copy to the
