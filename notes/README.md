@@ -55,14 +55,14 @@ notes in the backend's own format, so that other apps there can use them:
 
 ```js
 import * as N3 from 'n3';
-import {nativeNotes} from './native.js';
+import {nativeNotes} from '@pondersource/notes-module/native';
 const notes = nativeNotes({backend: 'solid', fetch, root, webId}, {N3});
 const id = await notes.create({content: '# Shopping'});
 await notes.update(id, {content: '# Shopping\nMilk'});
 ```
 
 [`native/README.md`](../native/README.md) describes the connections and what
-holds for every type. No app uses this yet, and it is not in the npm package.
+holds for every type. No app uses this yet.
 It never moves or copies the JSON notes; an app has to ask the person first.
 
 | Field | Solid, LWS, NextGraph | Atomic |
