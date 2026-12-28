@@ -34,11 +34,16 @@ export const soukai = {
  *
  * `fields`: for each field of the record
  *   predicates  where it is read; the first is used for a new value
- *   as          'text' (default), 'date', 'link', or 'topic', which is a link
- *               when the value is a web address and otherwise text
+ *   as          'text' (default), 'date', 'link', 'topic', which is a link when the
+ *               value is a web address and otherwise text, or 'day', which is a
+ *               calendar day that other apps write as a moment at midnight
  *   many        the field is a list. RDF does not keep its order
  *   steps       instead of `as` and `many`: a list that keeps its order, because each
  *               item is a resource of its own: {type, text, position}
+ *   items       instead of all others: a list of resources with fields of their own,
+ *               {type, of, fields}, such as the times that a movie was watched. `of`
+ *               is the predicate with which an item points to the record. In the
+ *               record an item is {id, ...fields}; one without an id is new
  *
  * `partOf`: predicates with which other resources in the document say that they
  * belong to the record. Fields are read from those too, and they go with it.
@@ -114,18 +119,53 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
     return [...quads.filter(quad => !dropped.has(quad) && !nodes.has(quad.subject.value)), ...added];
   }
 
+  const isType = (node, type, quads) => quads.some(quad => quad.subject.equals(node) &&
+    quad.predicate.value === RDF_TYPE && quad.object.value === type);
+
+  /** The items in a fixed order, because the order in a document means nothing. */
+  function itemsOf(id, {items}, quads) {
+    const compare = (left, right) => left < right ? -1 : left > right ? 1 : 0;
+    const rank = item => JSON.stringify([...Object.keys(items.fields).map(name => item[name] ?? ''), item.id]);
+    return quads.filter(quad => quad.predicate.value === items.of && quad.object.value === id &&
+      quad.subject.termType === 'NamedNode' && isType(quad.subject, items.type, quads))
+      .map(quad => ({id: quad.subject.value, ...recordOf(quad.subject.value, quads, items.fields)}))
+      .sort((left, right) => compare(rank(left), rank(right)));
+  }
+
+  function changeItems(quads, id, field, value = [], graph) {
+    const {items} = field, left = new Map(itemsOf(id, field, quads).map(item => [item.id, item]));
+    for (const {id: known, ...item} of value) {
+      const unknown = Object.keys(item).find(name => !Object.hasOwn(items.fields, name) && item[name] !== undefined);
+      if (unknown) throw Error('This format has no place for "' + unknown + '"');
+      const before = left.get(known) || {}, node = left.has(known) ? known : id.split('#')[0] + '#' + crypto.randomUUID();
+      if (!left.delete(known)) {
+        quads = [...quads, statement(namedNode(node), namedNode(RDF_TYPE), namedNode(items.type), graph),
+          statement(namedNode(node), namedNode(items.of), namedNode(id), graph)];
+      }
+      for (const [name, part] of Object.entries(items.fields)) {
+        if (!same(before[name], item[name] || undefined)) quads = change(quads, node, part, item[name] || undefined, graph);
+      }
+    }
+    const removed = new Set([...left.keys()].flatMap(node => [node, ...partsOf(node, quads)]));
+    return quads.filter(quad => !removed.has(quad.subject.value));
+  }
+
   function valueOf(id, field, quads) {
+    if (field.items) {
+      const items = itemsOf(id, field, quads);
+      return items.length ? items : undefined;
+    }
     if (field.steps) {
       const texts = stepsOf(id, field, quads).map(step => step.text).filter(text => text !== undefined);
       return texts.length ? texts : undefined;
     }
     const values = [...new Set(statementsOf(id, field, quads).map(quad => quad.object.value))];
     if (field.many) return values.length ? values : undefined;
-    return values[0];
+    return field.as === 'day' ? values[0]?.slice(0, 10) : values[0];
   }
 
-  function recordOf(id, quads) {
-    return Object.fromEntries(Object.entries(fields)
+  function recordOf(id, quads, of = fields) {
+    return Object.fromEntries(Object.entries(of)
       .map(([name, field]) => [name, valueOf(id, field, quads)])
       .filter(([, value]) => value !== undefined));
   }
@@ -134,12 +174,14 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
     // Keep the way in which the other app wrote it.
     if (as === 'link' && before?.termType === 'Literal') return literal(value, before.datatype);
     if (as === 'link' || as === 'topic' && isWebAddress(value)) return namedNode(iri(value));
+    if (as === 'day' && before?.datatype?.value !== XSD + 'date') return literal(value + 'T00:00:00.000Z', namedNode(XSD + 'dateTime'));
     if (before?.termType === 'Literal') return literal(value, before.language || before.datatype);
     return as === 'date' ? literal(value, namedNode(XSD + 'dateTime')) : literal(value);
   }
 
   function change(quads, id, field, value, graph) {
     if (field.steps) return changeSteps(quads, id, field, value, graph);
+    if (field.items) return changeItems(quads, id, field, value, graph);
     const current = statementsOf(id, field, quads);
     const add = (text, predicate = field.predicates[0]) =>
       statement(namedNode(id), namedNode(predicate), term(text, field), graph);
@@ -159,6 +201,7 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
 
   return {
     types, partOf, shared,
+    partItems: Object.values(fields).flatMap(field => field.items ? [field.items] : []),
     hasPart: Object.values(fields).flatMap(field => field.steps ? field.predicates : []),
     read(text, {baseIRI}) {
       const quads = parse(text, baseIRI);
@@ -178,8 +221,9 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
         parse(text, id.split('#')[0]);
       const type = quads.find(quad => quad.subject.value === id && quad.predicate.value === RDF_TYPE && types.includes(quad.object.value));
       if (!type) throw Error('This document does not hold the record');
-      const steps = Object.values(fields).flatMap(field => field.steps ? stepsOf(id, field, quads) : []);
-      const parts = new Set([id, ...steps.map(step => step.link.object.value)].flatMap(item => [...partsOf(item, quads)]));
+      const inside = Object.values(fields).flatMap(field => field.steps ? stepsOf(id, field, quads).map(step => step.link.object.value) :
+        field.items ? itemsOf(id, field, quads).map(item => item.id) : []);
+      const parts = new Set([id, ...inside].flatMap(item => [...partsOf(item, quads)]));
       checkChange(quads.filter(quad => parts.has(quad.subject.value)));
       const before = recordOf(id, quads);
       for (const [name, field] of Object.entries(fields)) {

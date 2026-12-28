@@ -30,6 +30,9 @@ Optional parts of a codec:
   record, so that it is deleted along with it.
 - `rdf.hasPart`: the other way round, such as the steps of a recipe. A `steps`
   field of `fieldsCodec` is a list that keeps its order.
+- `rdf.partItems`: resources of one class that point to a record and belong to
+  it, such as the times that a movie was watched. An `items` field of
+  `fieldsCodec` is a list of those, with fields of their own.
 - `atomic.labels`: a list of Atomic resources that the record holds as texts,
   such as tags. Existing ones are used again and missing ones are made.
 
@@ -39,6 +42,8 @@ Rules that hold for every type:
   gives a `NativeConflict`, and nothing is overwritten.
 - `delete` refuses a document that also holds other data, unless the codec is `shared`.
 - NextGraph gets only the triples that changed, so that edits on two devices merge.
+- A server may write a time in another way, such as `19:30:00Z` for `19:30:00.000Z`.
+  Compare times as dates, not as texts.
 - Atomic rows change only in the properties whose meaning changed.
 - A document that can not be read is skipped and passed to `onUnreadable`.
 - Signing in is up to the caller, who passes the backend's own fetch, session or store.
