@@ -94,3 +94,4 @@ export const Flashcards = {name:'flashcards',builder(client,publicClient){
 }};
 
 export {connectApp} from './connection.js';
+export {nativeSession} from '../../native/src/index.js';

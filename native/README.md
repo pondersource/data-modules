@@ -57,6 +57,61 @@ Rules that hold for every type:
 - A document that can not be read is skipped and passed to `onUnreadable`.
 - Signing in is up to the caller, who passes the backend's own fetch, session or store.
 
+## Without a connection
+
+The records above need a connection for every call. `nativeSession` puts a copy
+on the device in front of them, for apps that must keep working offline:
+
+```js
+const session = nativeSession(remoteStorage, {
+  name: 'notes',                              // one for each data type
+  open: connection => nativeNotes(connection, {N3}),
+  identity: ['content'],                      // tells whether two records are the same one
+  onChange: ({id, record, origin}) => {},     // origin is 'device' or 'storage'
+  onStatus: ({connected, syncing, unsent, errors, error}) => {}
+});
+const notes = session.current;                // undefined on a storage without a format of its own
+```
+
+`notes` has `list`, `get`, `create`, `update` and `delete`, which answer from the
+device and need no connection. `notesSession` and `bookmarksSession` have the
+options filled in, and N3 included.
+
+- `session.current` changes with the storage that is connected, so ask for it on
+  every use. It is there again when the page opens, before the login is done.
+- `list()` gives entries with an `id` that stays the same on this device, also
+  after the storage chose an address. Other devices know a record by its
+  `nativeId`, so use that for state that an app shares between devices.
+- A record that changed in two places, in one of the `keepBoth` fields, is kept
+  twice. A change wins over a delete.
+- What a storage refuses stays on the device and has an `error`. Show it. A
+  record that it refuses to delete comes back with one. `revert(id)` gives up a
+  change that was not sent.
+- `onChange` also tells about changes that another tab of the browser made.
+- A change is sent within a second or two. What others changed is read every five
+  minutes and when the person returns to the page, because that takes a request
+  for each record. `session.sync()` does it at once.
+- Fields that the storage has no place for are gone after a save. Keep those in
+  another way, such as the cursor position.
+- After a disconnect only unsent changes stay on the device. They are sent when
+  the same account is connected again.
+- Two devices that make the same record before they sync make two.
+
+### Existing data
+
+Nothing is moved by itself. An app shows its old records next to the native
+ones, saves a change where the record came from, and may offer to move them:
+
+```js
+const id = await notes.adopt(record, {except: ['cursorPos']});
+// Only now the original may be deleted.
+```
+
+`adopt` resolves when the record was read back complete. It rejects, and leaves
+no copy, when the storage has no place for a field, and then `error.lost` names
+the fields. Leave such a record where it is. After an interruption `adopt` finds
+the copy it already made.
+
 ## Atomic drives without a server
 
 Most drives on atomic.place have no server. No other program can reach them, so

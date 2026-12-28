@@ -23,6 +23,9 @@ use them, on Solid, LWS, NextGraph and Atomic. In the remoteStorage.js module it
 is `rs.bookmarks.native(connection)`. See [`native/README.md`](../native/README.md)
 for `connection`.
 
+`bookmarksSession(remoteStorage, {onChange, onStatus})` from
+`@pondersource/bookmarks-native/session` also works without a connection.
+
 A record has `url` and `title`, and optionally `description`, `tags`, `creator`,
 `createdAt` and `updatedAt`. These are the names that the Webmarks module uses.
 

@@ -118,7 +118,7 @@ function atomicStore({inApp = false, outcome = 'persisted'} = {}) {
   }; return self; };
   const store = {
     async getResource(subject) {
-      if (!rows.has(subject)) throw Error('Not found');
+      if (!rows.has(subject)) throw Object.assign(Error('Not found'), {type: 'NotFound'});
       return resource(subject, {...rows.get(subject)});
     },
     async newResource({parent = inApp ? 'did:ad:app' : undefined, isA, propVals}) {

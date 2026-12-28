@@ -4,7 +4,17 @@
  * supplies a codec; the functions here never look at the fields themselves.
  *
  *   get(id), getAll(), create(record) -> id, update(id, changes), delete(id)
+ *
+ * `changes` is an object, or a function that gets the record as it is stored now
+ * and returns one. `isGone(error)` tells whether a record no longer exists.
  */
+export function isGone(error) {
+  return error?.gone === true || error?.status === 404 || error?.status === 410 || error?.type === 'NotFound';
+}
+
+const apply = (record, changes) =>
+  ({...record, ...structuredClone(typeof changes === 'function' ? changes(structuredClone(record)) : changes)});
+
 /** The record in a document that was made here, which holds nothing else. A codec may choose another name. */
 const OWN_RECORD = '#it';
 const RDF_TYPE = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type';
@@ -56,7 +66,7 @@ export function rdfRecords({documents, codec, Parser, Writer, onUnreadable = (ad
     const document = await documents.read(id);
     const entries = codec.read(document.text, {baseIRI: document.address});
     const entry = entries.find(item => item.id === id) || (!id.includes('#') && entries.length === 1 ? entries[0] : undefined);
-    if (!entry) throw Error('This document does not hold the requested record');
+    if (!entry) throw Object.assign(Error('This document does not hold the requested record'), {gone: true});
     if (entry.error) throw entry.error;
     return {document, ...entry};
   }
@@ -83,7 +93,7 @@ export function rdfRecords({documents, codec, Parser, Writer, onUnreadable = (ad
     },
     async update(id, changes) {
       const current = await open(id);
-      const next = {...current.record, ...structuredClone(changes)};
+      const next = apply(current.record, changes);
       const text = codec.write(next, {id: current.id, text: current.document.text});
       await documents.replace(current.document, text);
       return codec.read(text, {baseIRI: current.document.address}).find(item => item.id === current.id).record;
@@ -224,7 +234,7 @@ export function atomicRecords({store, table, parent, codec, onUnreadable = (addr
     },
     async update(id, changes) {
       const current = await load(id), {resource} = current, before = record(current);
-      const old = codec.write(before), next = codec.write({...before, ...structuredClone(changes)});
+      const old = codec.write(before), next = codec.write(apply(before, changes));
       let changed = false;
       // Leave every property alone whose meaning did not change.
       for (const property of codec.properties) {

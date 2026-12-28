@@ -149,14 +149,13 @@ export function nativeNotes(connection, {N3, permission} = {}) {
         title: titleOf(fields.content), created: now.toISOString(), lastEdited: now.getTime(), ...fields
       });
     },
-    async update(id, changes) {
-      if (!('content' in changes)) return records.update(id, changes);
-      const current = await records.get(id);
-      if (changes.content === current.content) return records.update(id, changes);
-      // A title that a person wrote apart from the text stays.
-      const derived = [titleOf(current.content), UNTITLED].includes(current.title);
-      return records.update(id, {
-        lastEdited: Date.now(), ...(derived && {title: titleOf(changes.content)}), ...changes
+    update(id, changes) {
+      return records.update(id, current => {
+        const next = typeof changes === 'function' ? changes(current) : changes;
+        if (!('content' in next) || next.content === current.content) return next;
+        // A title that a person wrote apart from the text stays.
+        const derived = [titleOf(current.content), UNTITLED].includes(current.title);
+        return {lastEdited: Date.now(), ...(derived && {title: titleOf(next.content)}), ...next};
       });
     }
   };

@@ -1,13 +1,28 @@
 {
   "name": "@pondersource/bookmarks-native",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "type": "module",
   "license": "MIT",
-  "exports": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./session": {
+      "import": "./dist/session.js",
+      "require": "./dist/session.cjs"
+    }
+  },
   "scripts": {
+    "build": "esbuild src/session.js --bundle --target=es2018 --minify --legal-comments=inline --format=esm --outfile=dist/session.js && esbuild src/session.js --bundle --target=es2018 --minify --legal-comments=inline --format=cjs --outfile=dist/session.cjs",
+    "prepack": "npm run build",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "n3": "1.26.0"
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "devDependencies": {
+    "esbuild": "^0.25.12"
   }
 }

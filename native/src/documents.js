@@ -286,7 +286,7 @@ export function nextgraphDocuments({ng, session}, {Parser, Writer}) {
       const address = document(value);
       const triples = await ng.sparql_query(session.session_id,
         `CONSTRUCT { ?s ?p ?o } WHERE { GRAPH <${address}> { ?s ?p ?o } }`, undefined, address);
-      if (!triples.length) throw Error('This NextGraph document is empty or was deleted');
+      if (!triples.length) throw Object.assign(Error('This NextGraph document is empty or was deleted'), {gone: true});
       // The engine names blank nodes itself: did:ng:o:<document>:u:<node>.
       return {address, text: triples.map(triple => triple + ' .').join('\n'), ownedPrefix: address.split(':v:')[0] + ':u:'};
     },

@@ -11,3 +11,4 @@ soukai-solid-utils
 remotestorage/dist/domains.js
 remotestorage/dist/domains.mjs
 remotestorage/dist/domains.browser.mjs
+bookmarks/native/dist
