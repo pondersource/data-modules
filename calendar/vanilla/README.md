@@ -4,7 +4,7 @@ The `calendar` remoteStorage scope has one event API and explicit format codecs.
 JSON Schema describes the JSON documents used by remoteStorage, Dropbox, Google
 Drive, OneDrive and the current NextGraph document backend. Open ShEx shapes
 describe equivalent iCalendar-RDF `Vevent` and schema.org `Event` documents for
-Solid, LWS and a future native NextGraph graph integration. Atomic definitions
+Solid, LWS and NextGraph graphs. Atomic definitions
 use native Classes, Properties and datatypes. No backend is silently migrated.
 
 The readable contracts are [event.schema.json](schemas/event.schema.json),
@@ -37,10 +37,41 @@ readers return arrays because a source document may contain multiple events.
 The caller chooses a destination document/resource URL when creating native
 RDF or Atomic data. Codecs perform no authentication or remote writes.
 
+## Events in the backend's own format
+
+`rs.calendar.native(connection)` gives the same `get`, `getAll`, `create`,
+`update` and `delete`, but on data that other apps on that backend can use too:
+
+| `connection` | What is stored |
+| --- | --- |
+| `{backend:'solid',fetch,root,webId}` | One Turtle document per event, found and registered through the private type index |
+| `{backend:'lws',fetch,root}` | One Turtle document per event in an LWS container |
+| `{backend:'nextgraph',ng,session}` | One graph document per event in the private store, as ordinary triples |
+| `{backend:'atomic',store,parent}` or `{…,table}` | Rows of the published `event-v1` class, as in Atomic's calendar view |
+
+The app chooses this explicitly. Events saved with `rs.calendar.create` stay
+where they are, and nothing is moved or copied between the two. The generic part
+is in [`native/`](../../native/README.md), for use by other data modules.
+
+- On Solid, LWS and NextGraph an event is an iCalendar-RDF `Vevent`; schema.org
+  `Event` is read and edited too. Unknown data of other apps is kept. JSON-LD
+  files are read but not overwritten.
+- `event-v1` has no field for the UID, for a time zone outside a series, or for
+  one changed occurrence of a series. The UID becomes the row's address, a time
+  is stored with its UTC offset, and saving a changed occurrence is refused.
+  Fields without a column there are not stored. An event without a title
+  is named "Untitled event". The `toAtomic` codec uses the proposed,
+  unpublished vocabulary instead.
+- `rs.calendar.native(connection, {timeZone})` sets the zone for times that have
+  none on Atomic. The default is the zone of the device.
+- NextGraph has no call to delete a document, so an empty one stays behind.
+
+## Other access to native documents
+
 `rs.calendar.nativeSolid({fetch,webId,root})` uses the active rs.js Solid session's
 scoped fetch and exposes the same CRUD names on the original Pod documents.
-`calendarRDF({fetch,root})` from `src/rdf.js` can also use another backend-owned
-RDF fetch, including an LWS service. Updates and deletes require an ETag and use
+`calendarRDF({fetch,root})` from `src/rdf.js` takes any fetch for a server that
+lists containers as LDP does. LWS servers do not, so use `native` there. Updates and deletes require an ETag and use
 If-Match; creates use If-None-Match. Writes outside the selected root are refused.
 Use an event's fragment IRI when a document contains multiple events. Editing
 one preserves its sibling events. Deletion refuses a document that also contains
@@ -76,9 +107,8 @@ values belonging to the event can be deleted with it.
 The pinned NextGraph `@ng-org/shex-orm` 0.1.2-alpha.12 compiler rejects the
 `xsd:string OR rdf:langString` union because both map to TypeScript strings.
 The portable shape passes independent ShEx validation. Do not narrow it and
-lose language-tagged data just to satisfy that compiler. A native graph binding
-still needs this compiler limitation handled, plus lexical date preservation;
-the current rs.js NextGraph adapter continues to preserve complete documents.
+lose language-tagged data just to satisfy that compiler. `native` does not use
+that compiler: it reads and writes triples with SPARQL.
 
 ## Validation
 
