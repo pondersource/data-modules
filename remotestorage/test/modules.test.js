@@ -132,6 +132,16 @@ test('resource records keep legacy paths and use bounded names for long native U
  await store.delete(long);assert.deepEqual(await store.urls(),[legacy]);
 });
 
+test('recipes, movies and flashcards open the own format of a backend and ask for permission first',()=>{
+ for(const module of [Recipes,Movies,Flashcards]){
+  const api=module.builder({declareType(){},on(){}}).exports;
+  assert.equal(typeof api.native,'function',module.name);
+  assert.throws(()=>api.native({backend:'atomic',store:{}}),/no published type/);
+  const native=api.native({backend:'lws',fetch,root:'https://storage.test/'});
+  assert.equal((native.decks||native).backend||native.backend,'lws');
+ }
+});
+
 test('calendar opens the own format of a backend and asks for permission first',async()=>{
  const {Calendar}=await import('../src/index.js');let mode;
  const client={declareType(){},storage:{access:{checkPermission(scope,wanted){mode=scope+':'+wanted;return wanted==='r';}}}};

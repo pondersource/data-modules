@@ -29,6 +29,9 @@ Optional parts of a codec:
 - `solid(documents, N3)`: wraps the documents of a Solid Pod, for data that other
   Solid apps spread over several documents. See
   [`contacts/native`](../contacts/native/src/address-books.js).
+- A record API that does not fit one record for each document can use
+  `openDocuments` and `withPermission` directly. See
+  [`flashcards/native`](../flashcards/native/src/index.js).
 - `rdf.shared`: records may share a document with others. Deleting one then
   removes only its own statements. Set this when other apps keep all records in
   one document.
