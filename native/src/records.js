@@ -10,20 +10,23 @@ const OWN_RECORD = '#it';
 const key = term => term.termType + ':' + term.value;
 
 /** Splits the document into the statements about this record and all others. */
-function separate(subject, document, Parser, partOf) {
+function separate(subject, document, Parser, {partOf = [], hasPart = []}) {
   const quads = new Parser({baseIRI: document.address, blankNodePrefix: ''}).parse(document.text);
   const part = term => term.termType === 'BlankNode' ||
     document.ownedPrefix && term.termType === 'NamedNode' && term.value.startsWith(document.ownedPrefix);
   const owned = new Set(['NamedNode:' + subject]);
-  for (const quad of quads) {
-    if (partOf.includes(quad.predicate.value) && quad.object.value === subject) owned.add(key(quad.subject));
-  }
+  // Another document is never a part, only a link.
+  const linked = quad => hasPart.includes(quad.predicate.value) && quad.object.value.startsWith(document.address + '#');
   // A set also visits the members that are added while it is iterated.
   for (const current of owned) {
-    for (const quad of quads) if (key(quad.subject) === current && part(quad.object)) owned.add(key(quad.object));
+    for (const quad of quads) {
+      if (key(quad.subject) === current && (part(quad.object) || linked(quad))) owned.add(key(quad.object));
+      if (key(quad.object) === current && partOf.includes(quad.predicate.value)) owned.add(key(quad.subject));
+    }
   }
   const others = quads.filter(quad => quad.graph.termType !== 'DefaultGraph' || !owned.has(key(quad.subject)));
-  return {others, entangled: others.some(quad => part(quad.object) && owned.has(key(quad.object)))};
+  return {others, entangled: others.some(quad => quad.object.termType !== 'Literal' &&
+    key(quad.object) !== 'NamedNode:' + subject && owned.has(key(quad.object)))};
 }
 
 /**
@@ -33,6 +36,7 @@ function separate(subject, document, Parser, partOf) {
  *                              or {id, error} for a record that can not be read
  *   write(record, {id, text})  -> the full RDF text; `text` is the current document
  *   partOf                     optional; predicates that make a resource part of a record
+ *   hasPart                    optional; the other way round, such as the steps of a recipe
  *   shared                     optional; delete a record from a document that holds
  *                              more. Without it, such a document is left alone.
  */
@@ -76,7 +80,7 @@ export function rdfRecords({documents, codec, Parser, Writer, onUnreadable = (ad
     },
     async delete(id) {
       const current = await open(id);
-      const {others, entangled} = separate(current.id, current.document, Parser, codec.partOf || []);
+      const {others, entangled} = separate(current.id, current.document, Parser, codec);
       if (others.length && (!codec.shared || entangled)) {
         throw Error('This document also contains other data, so it is not deleted');
       }

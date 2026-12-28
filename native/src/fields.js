@@ -36,7 +36,9 @@ export const soukai = {
  *   predicates  where it is read; the first is used for a new value
  *   as          'text' (default), 'date', 'link', or 'topic', which is a link
  *               when the value is a web address and otherwise text
- *   many        the field is a list
+ *   many        the field is a list. RDF does not keep its order
+ *   steps       instead of `as` and `many`: a list that keeps its order, because each
+ *               item is a resource of its own: {type, text, position}
  *
  * `partOf`: predicates with which other resources in the document say that they
  * belong to the record. Fields are read from those too, and they go with it.
@@ -72,7 +74,51 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
       .map(item => item.quad);
   }
 
+  const isLiteral = term => term.termType === 'Literal';
+  /** The items of an ordered list, in order. Some apps write them as plain texts. */
+  function stepsOf(id, {predicates, steps}, quads) {
+    const of = (node, predicate) => quads.find(quad => quad.subject.equals(node) && quad.predicate.value === predicate && isLiteral(quad.object));
+    return quads.filter(quad => quad.subject.value === id && predicates.includes(quad.predicate.value)).map(link => {
+      if (isLiteral(link.object)) return {link, text: link.object.value, at: Infinity};
+      const position = of(link.object, steps.position), at = Number(position?.object.value ?? NaN);
+      return {link, text: of(link.object, steps.text)?.object.value, position, at: Number.isNaN(at) ? Infinity : at};
+    }).sort((left, right) => left.at === right.at ? 0 : left.at - right.at);
+  }
+
+  /** Steps with the same text stay as they are, with what other apps wrote about them. */
+  function changeSteps(quads, id, field, value = [], graph) {
+    const {steps, predicates} = field, left = stepsOf(id, field, quads);
+    if (left.length === 1 && isLiteral(left[0].link.object) && value.length === 1) {
+      return quads.map(quad => quad === left[0].link ? statement(quad.subject, quad.predicate, literal(value[0]), quad.graph) : quad);
+    }
+    const added = [], dropped = new Set();
+    value.forEach((text, index) => {
+      const position = node => statement(node, namedNode(steps.position), literal(String(index + 1), namedNode(XSD + 'integer')), graph);
+      const at = left.findIndex(step => step.text === text && !isLiteral(step.link.object));
+      if (at >= 0) {
+        const [kept] = left.splice(at, 1);
+        if (kept.at === index + 1) return;
+        if (kept.position) dropped.add(kept.position);
+        added.push(position(kept.link.object));
+        return;
+      }
+      const node = namedNode(id.split('#')[0] + '#' + crypto.randomUUID());
+      added.push(statement(namedNode(id), namedNode(predicates[0]), node, graph), statement(node, namedNode(RDF_TYPE), namedNode(steps.type), graph),
+        statement(node, namedNode(steps.text), literal(text), graph), position(node));
+    });
+    // A step without a text is not shown, so it may not go away unseen.
+    const removed = left.filter(step => step.text !== undefined);
+    const nodes = new Set(removed.filter(step => !isLiteral(step.link.object)).map(step => step.link.object.value));
+    for (const node of [...nodes]) for (const part of partsOf(node, quads)) nodes.add(part);
+    for (const {link} of removed) dropped.add(link);
+    return [...quads.filter(quad => !dropped.has(quad) && !nodes.has(quad.subject.value)), ...added];
+  }
+
   function valueOf(id, field, quads) {
+    if (field.steps) {
+      const texts = stepsOf(id, field, quads).map(step => step.text).filter(text => text !== undefined);
+      return texts.length ? texts : undefined;
+    }
     const values = [...new Set(statementsOf(id, field, quads).map(quad => quad.object.value))];
     if (field.many) return values.length ? values : undefined;
     return values[0];
@@ -93,6 +139,7 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
   }
 
   function change(quads, id, field, value, graph) {
+    if (field.steps) return changeSteps(quads, id, field, value, graph);
     const current = statementsOf(id, field, quads);
     const add = (text, predicate = field.predicates[0]) =>
       statement(namedNode(id), namedNode(predicate), term(text, field), graph);
@@ -112,6 +159,7 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
 
   return {
     types, partOf, shared,
+    hasPart: Object.values(fields).flatMap(field => field.steps ? field.predicates : []),
     read(text, {baseIRI}) {
       const quads = parse(text, baseIRI);
       const subjects = new Set(quads.filter(quad => quad.predicate.value === RDF_TYPE && types.includes(quad.object.value) &&
@@ -130,7 +178,8 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
         parse(text, id.split('#')[0]);
       const type = quads.find(quad => quad.subject.value === id && quad.predicate.value === RDF_TYPE && types.includes(quad.object.value));
       if (!type) throw Error('This document does not hold the record');
-      const parts = partsOf(id, quads);
+      const steps = Object.values(fields).flatMap(field => field.steps ? stepsOf(id, field, quads) : []);
+      const parts = new Set([id, ...steps.map(step => step.link.object.value)].flatMap(item => [...partsOf(item, quads)]));
       checkChange(quads.filter(quad => parts.has(quad.subject.value)));
       const before = recordOf(id, quads);
       for (const [name, field] of Object.entries(fields)) {

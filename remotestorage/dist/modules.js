@@ -8881,8 +8881,8 @@ var PonderSourceModules = (() => {
       return !!other && this._subject.equals(other.subject) && this._predicate.equals(other.predicate) && this._object.equals(other.object) && this._graph.equals(other.graph);
     }
   };
-  function namedNode(iri) {
-    return new NamedNode(iri);
+  function namedNode(iri2) {
+    return new NamedNode(iri2);
   }
   function blankNode(name) {
     return new BlankNode(name || `n3-${_blankNodeCounter++}`);
@@ -8959,7 +8959,7 @@ var PonderSourceModules = (() => {
       this._isImpliedBy = options.isImpliedBy;
       this._supportsRDFStar = format === "" || /star|\*$/.test(format);
       if (isLineMode)
-        this._resolveRelativeIRI = (iri) => {
+        this._resolveRelativeIRI = (iri2) => {
           return null;
         };
       this._blankNodePrefix = typeof options.blankNodePrefix !== "string" ? "" : options.blankNodePrefix.replace(/^(?!_:)/, "_:");
@@ -9065,10 +9065,10 @@ var PonderSourceModules = (() => {
         // Read a relative or absolute IRI
         case "IRI":
         case "typeIRI":
-          const iri = this._resolveIRI(token.value);
-          if (iri === null)
+          const iri2 = this._resolveIRI(token.value);
+          if (iri2 === null)
             return this._error("Invalid IRI", token);
-          value = this._factory.namedNode(iri);
+          value = this._factory.namedNode(iri2);
           break;
         // Read a prefixed name
         case "type":
@@ -9534,10 +9534,10 @@ var PonderSourceModules = (() => {
     }
     // ### `_readBaseIRI` reads the IRI of a base declaration
     _readBaseIRI(token) {
-      const iri = token.type === "IRI" && this._resolveIRI(token.value);
-      if (!iri)
+      const iri2 = token.type === "IRI" && this._resolveIRI(token.value);
+      if (!iri2)
         return this._error("Expected valid IRI to follow base declaration", token);
-      this._setBase(iri);
+      this._setBase(iri2);
       return this._readDeclarationPunctuation;
     }
     // ### `_readNamedGraphLabel` reads the label of a named graph
@@ -9726,42 +9726,42 @@ var PonderSourceModules = (() => {
       this._callback = noop;
     }
     // ### `_resolveIRI` resolves an IRI against the base path
-    _resolveIRI(iri) {
-      return /^[a-z][a-z0-9+.-]*:/i.test(iri) ? iri : this._resolveRelativeIRI(iri);
+    _resolveIRI(iri2) {
+      return /^[a-z][a-z0-9+.-]*:/i.test(iri2) ? iri2 : this._resolveRelativeIRI(iri2);
     }
     // ### `_resolveRelativeIRI` resolves an IRI against the base path,
     // assuming that a base path has been set and that the IRI is indeed relative
-    _resolveRelativeIRI(iri) {
-      if (!iri.length)
+    _resolveRelativeIRI(iri2) {
+      if (!iri2.length)
         return this._base;
-      switch (iri[0]) {
+      switch (iri2[0]) {
         // Resolve relative fragment IRIs against the base IRI
         case "#":
-          return this._base + iri;
+          return this._base + iri2;
         // Resolve relative query string IRIs by replacing the query string
         case "?":
-          return this._base.replace(/(?:\?.*)?$/, iri);
+          return this._base.replace(/(?:\?.*)?$/, iri2);
         // Resolve root-relative IRIs at the root of the base IRI
         case "/":
-          return (iri[1] === "/" ? this._baseScheme : this._baseRoot) + this._removeDotSegments(iri);
+          return (iri2[1] === "/" ? this._baseScheme : this._baseRoot) + this._removeDotSegments(iri2);
         // Resolve all other IRIs at the base IRI's path
         default:
-          return /^[^/:]*:/.test(iri) ? null : this._removeDotSegments(this._basePath + iri);
+          return /^[^/:]*:/.test(iri2) ? null : this._removeDotSegments(this._basePath + iri2);
       }
     }
     // ### `_removeDotSegments` resolves './' and '../' path segments in an IRI as per RFC3986
-    _removeDotSegments(iri) {
-      if (!/(^|\/)\.\.?($|[/#?])/.test(iri))
-        return iri;
-      const length = iri.length;
+    _removeDotSegments(iri2) {
+      if (!/(^|\/)\.\.?($|[/#?])/.test(iri2))
+        return iri2;
+      const length = iri2.length;
       let result = "", i = -1, pathStart = -1, segmentStart = 0, next = "/";
       while (i < length) {
         switch (next) {
           // The path starts with the first slash after the authority
           case ":":
             if (pathStart < 0) {
-              if (iri[++i] === "/" && iri[++i] === "/")
-                while ((pathStart = i + 1) < length && iri[pathStart] !== "/")
+              if (iri2[++i] === "/" && iri2[++i] === "/")
+                while ((pathStart = i + 1) < length && iri2[pathStart] !== "/")
                   i = pathStart;
             }
             break;
@@ -9772,36 +9772,36 @@ var PonderSourceModules = (() => {
             break;
           // Handle '/.' or '/..' path segments
           case "/":
-            if (iri[i + 1] === ".") {
-              next = iri[++i + 1];
+            if (iri2[i + 1] === ".") {
+              next = iri2[++i + 1];
               switch (next) {
                 // Remove a '/.' segment
                 case "/":
-                  result += iri.substring(segmentStart, i - 1);
+                  result += iri2.substring(segmentStart, i - 1);
                   segmentStart = i + 1;
                   break;
                 // Remove a trailing '/.' segment
                 case void 0:
                 case "?":
                 case "#":
-                  return result + iri.substring(segmentStart, i) + iri.substr(i + 1);
+                  return result + iri2.substring(segmentStart, i) + iri2.substr(i + 1);
                 // Remove a '/..' segment
                 case ".":
-                  next = iri[++i + 1];
+                  next = iri2[++i + 1];
                   if (next === void 0 || next === "/" || next === "?" || next === "#") {
-                    result += iri.substring(segmentStart, i - 2);
+                    result += iri2.substring(segmentStart, i - 2);
                     if ((segmentStart = result.lastIndexOf("/")) >= pathStart)
                       result = result.substr(0, segmentStart);
                     if (next !== "/")
-                      return `${result}/${iri.substr(i + 1)}`;
+                      return `${result}/${iri2.substr(i + 1)}`;
                     segmentStart = i + 1;
                   }
               }
             }
         }
-        next = iri[++i];
+        next = iri2[++i];
       }
-      return result + iri.substring(segmentStart);
+      return result + iri2.substring(segmentStart);
     }
     // ## Public methods
     // ### `parse` parses the N3 input and emits each parsed quad through the onQuad callback.
@@ -9911,19 +9911,19 @@ var PonderSourceModules = (() => {
   function inDefaultGraph(quad4) {
     return isDefaultGraph(quad4.graph);
   }
-  function prefix(iri, factory) {
-    return prefixes({ "": iri.value || iri }, factory)("");
+  function prefix(iri2, factory) {
+    return prefixes({ "": iri2.value || iri2 }, factory)("");
   }
   function prefixes(defaultPrefixes, factory) {
     const prefixes2 = /* @__PURE__ */ Object.create(null);
     for (const prefix2 in defaultPrefixes)
       processPrefix(prefix2, defaultPrefixes[prefix2]);
     factory = factory || N3DataFactory_default;
-    function processPrefix(prefix2, iri) {
-      if (typeof iri === "string") {
+    function processPrefix(prefix2, iri2) {
+      if (typeof iri2 === "string") {
         const cache = /* @__PURE__ */ Object.create(null);
         prefixes2[prefix2] = (local) => {
-          return cache[local] || (cache[local] = factory.namedNode(iri + local));
+          return cache[local] || (cache[local] = factory.namedNode(iri2 + local));
         };
       } else if (!(prefix2 in prefixes2)) {
         throw new Error(`Unknown prefix: ${prefix2}`);
@@ -9990,23 +9990,23 @@ var PonderSourceModules = (() => {
       );
       return this._baseMatcher = new RegExp([...regexHead, ...regexTail].join(""));
     }
-    toRelative(iri) {
-      const match = this._getBaseMatcher().exec(iri);
+    toRelative(iri2) {
+      const match = this._getBaseMatcher().exec(iri2);
       if (!match)
-        return iri;
+        return iri2;
       const length = match[0].length;
-      if (length === this._baseLength && length === iri.length)
+      if (length === this._baseLength && length === iri2.length)
         return "";
       const parentPath = this._pathReplacements[length];
       if (parentPath) {
-        const suffix = iri.substring(length);
+        const suffix = iri2.substring(length);
         if (parentPath !== QUERY && !SUFFIX_SUPPORTED.test(suffix))
-          return iri;
+          return iri2;
         if (parentPath === CURRENT && /^[^?#]/.test(suffix))
           return suffix;
         return parentPath + suffix;
       }
-      return iri.substring(length - 1);
+      return iri2.substring(length - 1);
     }
   };
 
@@ -10126,14 +10126,14 @@ var PonderSourceModules = (() => {
           entity = this.list(this._lists[entity.value]);
         return "id" in entity ? entity.id : `_:${entity.value}`;
       }
-      let iri = entity.value;
+      let iri2 = entity.value;
       if (this._baseIri) {
-        iri = this._baseIri.toRelative(iri);
+        iri2 = this._baseIri.toRelative(iri2);
       }
-      if (escape.test(iri))
-        iri = iri.replace(escapeAll, characterReplacer);
-      const prefixMatch = this._prefixRegex.exec(iri);
-      return !prefixMatch ? `<${iri}>` : !prefixMatch[1] ? iri : this._prefixIRIs[prefixMatch[1]] + prefixMatch[2];
+      if (escape.test(iri2))
+        iri2 = iri2.replace(escapeAll, characterReplacer);
+      const prefixMatch = this._prefixRegex.exec(iri2);
+      return !prefixMatch ? `<${iri2}>` : !prefixMatch[1] ? iri2 : this._prefixIRIs[prefixMatch[1]] + prefixMatch[2];
     }
     // ### `_encodeLiteral` represents a literal
     _encodeLiteral(literal2) {
@@ -10207,9 +10207,9 @@ var PonderSourceModules = (() => {
         this.addQuad(quads[i]);
     }
     // ### `addPrefix` adds the prefix to the output stream
-    addPrefix(prefix2, iri, done) {
+    addPrefix(prefix2, iri2, done) {
       const prefixes2 = {};
-      prefixes2[prefix2] = iri;
+      prefixes2[prefix2] = iri2;
       this.addPrefixes(prefixes2, done);
     }
     // ### `addPrefixes` adds the prefixes to the output stream
@@ -10218,16 +10218,16 @@ var PonderSourceModules = (() => {
         return done && done();
       let hasPrefixes = false;
       for (let prefix2 in prefixes2) {
-        let iri = prefixes2[prefix2];
-        if (typeof iri !== "string")
-          iri = iri.value;
+        let iri2 = prefixes2[prefix2];
+        if (typeof iri2 !== "string")
+          iri2 = iri2.value;
         hasPrefixes = true;
         if (this._subject !== null) {
           this._write(this._inDefaultGraph ? ".\n" : "\n}\n");
           this._subject = null, this._graph = "";
         }
-        this._prefixIRIs[iri] = prefix2 += ":";
-        this._write(`@prefix ${prefix2} <${iri}>.
+        this._prefixIRIs[iri2] = prefix2 += ":";
+        this._write(`@prefix ${prefix2} <${iri2}>.
 `);
       }
       if (hasPrefixes) {
@@ -11589,8 +11589,8 @@ var PonderSourceModules = (() => {
       stream.on("error", (error) => {
         this.emit("error", error);
       });
-      stream.on("prefix", (prefix2, iri) => {
-        this._writer.addPrefix(prefix2, iri);
+      stream.on("prefix", (prefix2, iri2) => {
+        this._writer.addPrefix(prefix2, iri2);
       });
       return this;
     }
@@ -12327,11 +12327,11 @@ var PonderSourceModules = (() => {
   var { namedNode: namedNode4 } = N3DataFactory_default;
   var schema = "https://schema.org/";
   var rdfType = namedNode4("http://www.w3.org/1999/02/22-rdf-syntax-ns#type");
-  function values(graph, subject, field) {
-    return graph.getObjects(subject, namedNode4(schema + field), null);
+  function values(graph, subject, field2) {
+    return graph.getObjects(subject, namedNode4(schema + field2), null);
   }
-  function literals(graph, subject, field) {
-    return values(graph, subject, field).filter((term) => term.termType === "Literal").map((term) => term.value);
+  function literals(graph, subject, field2) {
+    return values(graph, subject, field2).filter((term) => term.termType === "Literal").map((term) => term.value);
   }
   function parseRecipes(turtle2, documentUrl) {
     const graph = new N3Store(new N3Parser({ baseIRI: documentUrl }).parse(turtle2));
@@ -12354,13 +12354,13 @@ var PonderSourceModules = (() => {
         ingredients: literals(graph, subject, "recipeIngredient"),
         instructions
       };
-      for (const [property, field] of [
+      for (const [property, field2] of [
         ["yield", "recipeYield"],
         ["prepTime", "prepTime"],
         ["cookTime", "cookTime"],
         ["totalTime", "totalTime"]
       ]) {
-        const [value] = literals(graph, subject, field);
+        const [value] = literals(graph, subject, field2);
         if (value !== void 0) recipe[property] = value;
       }
       return { source: subject.termType === "NamedNode" ? subject.value : void 0, recipe };
@@ -19889,7 +19889,7 @@ var PonderSourceModules = (() => {
     { field: "start", ical: "dtstart", rdf: ICAL + "dtstart", schema: SCHEMA + "startDate", atomic: CAL + "start" },
     { field: "end", ical: "dtend", rdf: ICAL + "dtend", schema: SCHEMA + "endDate", atomic: CAL + "end" },
     { field: "recurrenceId", ical: "recurrence-id", rdf: ICAL + "recurrenceId", schema: CAL + "recurrenceId", atomic: CAL + "recurrenceId" }
-  ].map((field) => ({ ...field, schemaHttp: field.schema.startsWith(SCHEMA) ? field.schema.replace(SCHEMA, "http://schema.org/") : field.schema }));
+  ].map((field2) => ({ ...field2, schemaHttp: field2.schema.startsWith(SCHEMA) ? field2.schema.replace(SCHEMA, "http://schema.org/") : field2.schema }));
   var prolog = `PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 PREFIX ical: <${ICAL}>
 PREFIX s: <${SCHEMA}>
@@ -19902,7 +19902,7 @@ PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
     ["SchemaHttpEvent", "<http://schema.org/Event>", "schemaHttp"]
   ].map(([name, type, vocabulary]) => `<${CAL + name}> EXTRA a {
   a [${type}] ;
-${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "recurrenceId"].includes(field.field) ? "(xsd:date OR xsd:dateTime)" : field.field === "uid" ? "xsd:string" : "(xsd:string OR rdf:langString)"}${field.field === "start" || field.field === "uid" && vocabulary === "rdf" ? "" : field.field === "uid" ? "?" : "*"} ;`).join("\n")}
+${fieldMappings.map((field2) => `  <${field2[vocabulary]}> ${["start", "end", "recurrenceId"].includes(field2.field) ? "(xsd:date OR xsd:dateTime)" : field2.field === "uid" ? "xsd:string" : "(xsd:string OR rdf:langString)"}${field2.field === "start" || field2.field === "uid" && vocabulary === "rdf" ? "" : field2.field === "uid" ? "?" : "*"} ;`).join("\n")}
   cal:startTimezone xsd:string? ; cal:endTimezone xsd:string? ; cal:recurrenceIdTimezone xsd:string? ;
   cal:recurrence xsd:string? ; cal:sources xsd:string?
 }`).join("\n") + "\n";
@@ -19921,7 +19921,7 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
     [SOURCE_KEY]: "Lossless source-format snapshots used to preserve unknown fields and native representations."
   };
   var definitions = [
-    ...fieldMappings.filter((field) => !field.atomic.startsWith(prop)).map((field) => [field.atomic, "string"]),
+    ...fieldMappings.filter((field2) => !field2.atomic.startsWith(prop)).map((field2) => [field2.atomic, "string"]),
     ...["startTimezone", "endTimezone", "recurrenceIdTimezone"].map((name) => [CAL + name, "string"]),
     [CAL + "recurrence", "json"],
     [SOURCE_KEY, "json"]
@@ -19933,7 +19933,7 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
       [prop + "shortname"]: "calendar-event",
       [prop + "description"]: "A calendar event with a stable UID and lexical start, preserving all-day, floating and timezone-aware values.",
       [prop + "requires"]: [CAL + "uid", CAL + "start"],
-      [prop + "recommends"]: fieldMappings.slice(1).map((field) => field.atomic)
+      [prop + "recommends"]: fieldMappings.slice(1).map((field2) => field2.atomic)
     },
     ...definitions.map(([id, type]) => ({
       "@id": id,
@@ -19947,7 +19947,7 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
   // ../calendar/vanilla/src/codecs.js
   function createCalendarCodecs(ICALJS, { Parser, Writer, DataFactory: DataFactory2 }) {
     const { namedNode: namedNode5, literal: literal2, quad: quad4, defaultGraph: defaultGraph2, blankNode: blankNode2 } = DataFactory2;
-    const XSD2 = "http://www.w3.org/2001/XMLSchema#";
+    const XSD3 = "http://www.w3.org/2001/XMLSchema#";
     const TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
     const META = "x-pondersource-calendar-sources";
     const timed = (name) => ["start", "end", "recurrenceId"].includes(name);
@@ -19981,7 +19981,7 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
     };
     function validateEvent(event) {
       if (!event || typeof event.uid !== "string" || !event.uid || !event.start) throw Error("A calendar event needs a UID and start");
-      for (const field of ["title", "description", "location"]) if (event[field] !== void 0 && typeof event[field] !== "string") throw Error("Invalid " + field);
+      for (const field2 of ["title", "description", "location"]) if (event[field2] !== void 0 && typeof event[field2] !== "string") throw Error("Invalid " + field2);
       for (const value of [event.start, event.end, event.recurrenceId, ...event.recurrence?.dates || [], ...event.recurrence?.excludedDates || []].filter(Boolean)) {
         if (typeof value.value !== "string" || !/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})?)?$/.test(value.value)) throw Error("Invalid calendar date");
         const [year, month, day] = value.value.slice(0, 10).split("-").map(Number);
@@ -20008,9 +20008,9 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
     function toJSON(event) {
       validateEvent(event);
       const original = clone2(event.sources?.json || {});
-      for (const name of [...fieldMappings.map((field) => field.field), "recurrence"]) delete original[name];
+      for (const name of [...fieldMappings.map((field2) => field2.field), "recurrence"]) delete original[name];
       const result = { ...original, ...clone2(event) };
-      for (const field of ["start", "end", "recurrenceId"]) if (event[field] !== void 0) result[field] = preserveFields(event.sources?.json?.[field], event[field], ["value", "timezone"]);
+      for (const field2 of ["start", "end", "recurrenceId"]) if (event[field2] !== void 0) result[field2] = preserveFields(event.sources?.json?.[field2], event[field2], ["value", "timezone"]);
       if (event.recurrence !== void 0) result.recurrence = preserveRecurrence(event.sources?.json?.recurrence, event.recurrence);
       return result;
     }
@@ -20040,9 +20040,9 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
       const source = hadMetadata.some(Boolean) ? calendar.toString() : text;
       return events.map((component, index) => {
         const result = {};
-        for (const field of fieldMappings) {
-          const value = timed(field.field) ? timeFromProperty(component.getFirstProperty(field.ical)) : component.getFirstPropertyValue(field.ical);
-          if (value !== null && value !== void 0) result[field.field] = field.field === "duration" ? value.toString() : value;
+        for (const field2 of fieldMappings) {
+          const value = timed(field2.field) ? timeFromProperty(component.getFirstProperty(field2.ical)) : component.getFirstPropertyValue(field2.ical);
+          if (value !== null && value !== void 0) result[field2.field] = field2.field === "duration" ? value.toString() : value;
         }
         const rules = component.getAllProperties("rrule").map((property) => property.getFirstValue().toString());
         const dates = (name) => component.getAllProperties(name).flatMap((property) => property.getValues().map((time) => ({ value: time.toString(), ...property.getParameter("tzid") ? { timezone: property.getParameter("tzid") } : {} })));
@@ -20072,14 +20072,14 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
         calendar.addSubcomponent(component);
         component.addPropertyWithValue("dtstamp", ICALJS.Time.fromJSDate(/* @__PURE__ */ new Date(), true));
       }
-      for (const field of fieldMappings) {
-        const parameters = clone2(component.getFirstProperty(field.ical)?.toJSON()[1] || {});
-        component.removeAllProperties(field.ical);
-        if (event[field.field] === void 0) continue;
-        if (timed(field.field)) writeTime(component, field.ical, event[field.field], parameters);
+      for (const field2 of fieldMappings) {
+        const parameters = clone2(component.getFirstProperty(field2.ical)?.toJSON()[1] || {});
+        component.removeAllProperties(field2.ical);
+        if (event[field2.field] === void 0) continue;
+        if (timed(field2.field)) writeTime(component, field2.ical, event[field2.field], parameters);
         else {
-          const property = new ICALJS.Property(field.ical);
-          property.setValue(field.field === "duration" ? ICALJS.Duration.fromString(event[field.field]) : event[field.field]);
+          const property = new ICALJS.Property(field2.ical);
+          property.setValue(field2.field === "duration" ? ICALJS.Duration.fromString(event[field2.field]) : event[field2.field]);
           for (const [key2, item] of Object.entries(parameters)) property.setParameter(key2, item);
           component.addProperty(property);
         }
@@ -20119,14 +20119,14 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
         const sources = envelope ? sourcesOf(JSON.parse(envelope.object.value)) : {};
         const result = {};
         const selected = {};
-        for (const field of fieldMappings) {
-          const statement = own.find((q) => q.predicate.value === field[vocabulary] && q.object.termType === "Literal");
+        for (const field2 of fieldMappings) {
+          const statement = own.find((q) => q.predicate.value === field2[vocabulary] && q.object.termType === "Literal");
           if (!statement) continue;
-          selected[field.field] = own.filter((q) => q.predicate.value === field[vocabulary]).indexOf(statement);
-          if (timed(field.field)) {
-            const timezone = own.find((q) => q.predicate.value === CAL + field.field + "Timezone")?.object.value;
-            result[field.field] = { value: lexicalTime(statement.object.value), ...timezone ? { timezone } : {} };
-          } else result[field.field] = statement.object.value;
+          selected[field2.field] = own.filter((q) => q.predicate.value === field2[vocabulary]).indexOf(statement);
+          if (timed(field2.field)) {
+            const timezone = own.find((q) => q.predicate.value === CAL + field2.field + "Timezone")?.object.value;
+            result[field2.field] = { value: lexicalTime(statement.object.value), ...timezone ? { timezone } : {} };
+          } else result[field2.field] = statement.object.value;
         }
         result.uid || (result.uid = subject.termType === "NamedNode" ? subject.value : void 0);
         const recurrence = own.find((q) => q.predicate.value === CAL + "recurrence");
@@ -20150,23 +20150,23 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
       let quads = source ? parse2(source.text) : [quad4(subject, namedNode5(TYPE), namedNode5(ICAL + "Vevent"), graph)];
       for (const sibling of source?.envelopes || []) quads.push(quad4(restoreTerm(sibling.subject), namedNode5(SOURCE_KEY), literal2(JSON.stringify(originSources(sibling.sources))), restoreTerm(sibling.graph)));
       const own = (q) => q.subject.equals(subject) && q.graph.equals(graph);
-      for (const field of fieldMappings) {
-        const predicate = field[vocabulary], existing = quads.filter((q) => own(q) && q.predicate.value === predicate);
-        const selected = existing[source?.selected?.[field.field] ?? 0];
-        if (selected?.object.termType === "Literal" && event[field.field] === void 0) quads = quads.filter((q) => q !== selected);
-        else if (selected?.object.termType !== "Literal" && existing.length && event[field.field] !== void 0) throw Error("Cannot replace a structured RDF " + field.field + " implicitly");
-        if (event[field.field] !== void 0) {
-          const value = event[field.field];
-          const object = timed(field.field) ? literal2(value.value, namedNode5(XSD2 + (value.value.length === 10 ? "date" : "dateTime"))) : literal2(value, selected?.object.language || selected?.object.datatype);
+      for (const field2 of fieldMappings) {
+        const predicate = field2[vocabulary], existing = quads.filter((q) => own(q) && q.predicate.value === predicate);
+        const selected = existing[source?.selected?.[field2.field] ?? 0];
+        if (selected?.object.termType === "Literal" && event[field2.field] === void 0) quads = quads.filter((q) => q !== selected);
+        else if (selected?.object.termType !== "Literal" && existing.length && event[field2.field] !== void 0) throw Error("Cannot replace a structured RDF " + field2.field + " implicitly");
+        if (event[field2.field] !== void 0) {
+          const value = event[field2.field];
+          const object = timed(field2.field) ? literal2(value.value, namedNode5(XSD3 + (value.value.length === 10 ? "date" : "dateTime"))) : literal2(value, selected?.object.language || selected?.object.datatype);
           const written = selected?.object.value;
-          const unchanged = timed(field.field) && written !== void 0 && written !== value.value && lexicalTime(written) === value.value;
+          const unchanged = timed(field2.field) && written !== void 0 && written !== value.value && lexicalTime(written) === value.value;
           const statement = unchanged ? selected : quad4(subject, namedNode5(predicate), object, graph);
           if (selected?.object.termType === "Literal") quads[quads.indexOf(selected)] = statement;
           else quads.push(statement);
         }
-        if (timed(field.field)) {
-          quads = quads.filter((q) => !(own(q) && q.predicate.value === CAL + field.field + "Timezone"));
-          if (event[field.field]?.timezone) quads.push(quad4(subject, namedNode5(CAL + field.field + "Timezone"), literal2(event[field.field].timezone), graph));
+        if (timed(field2.field)) {
+          quads = quads.filter((q) => !(own(q) && q.predicate.value === CAL + field2.field + "Timezone"));
+          if (event[field2.field]?.timezone) quads.push(quad4(subject, namedNode5(CAL + field2.field + "Timezone"), literal2(event[field2.field].timezone), graph));
         }
       }
       const previousRecurrence = quads.find((q) => own(q) && q.predicate.value === CAL + "recurrence")?.object.value;
@@ -20183,8 +20183,8 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
       const value = clone2(document2), sources = sourcesOf(value[SOURCE_KEY]);
       delete value[SOURCE_KEY];
       const result = {};
-      for (const field of fieldMappings) if (value[field.atomic] !== void 0) {
-        result[field.field] = timed(field.field) ? { value: value[field.atomic], ...value[CAL + field.field + "Timezone"] ? { timezone: value[CAL + field.field + "Timezone"] } : {} } : value[field.atomic];
+      for (const field2 of fieldMappings) if (value[field2.atomic] !== void 0) {
+        result[field2.field] = timed(field2.field) ? { value: value[field2.atomic], ...value[CAL + field2.field + "Timezone"] ? { timezone: value[CAL + field2.field + "Timezone"] } : {} } : value[field2.atomic];
       }
       if (value[CAL + "recurrence"]) result.recurrence = clone2(value[CAL + "recurrence"]);
       result.sources = { ...sources, atomic: value };
@@ -20197,11 +20197,11 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
       if (!result["@id"] || !/^https?:\/\//.test(result["@id"])) throw Error("An Atomic resource URL is required");
       const isA = ATOMIC + "properties/isA";
       result[isA] = [.../* @__PURE__ */ new Set([...result[isA] || [], CAL + "Event"])];
-      for (const field of fieldMappings) {
-        delete result[field.atomic];
-        delete result[CAL + field.field + "Timezone"];
-        if (event[field.field] !== void 0) result[field.atomic] = timed(field.field) ? event[field.field].value : event[field.field];
-        if (timed(field.field) && event[field.field]?.timezone) result[CAL + field.field + "Timezone"] = event[field.field].timezone;
+      for (const field2 of fieldMappings) {
+        delete result[field2.atomic];
+        delete result[CAL + field2.field + "Timezone"];
+        if (event[field2.field] !== void 0) result[field2.atomic] = timed(field2.field) ? event[field2.field].value : event[field2.field];
+        if (timed(field2.field) && event[field2.field]?.timezone) result[CAL + field2.field + "Timezone"] = event[field2.field].timezone;
       }
       const previousRecurrence = result[CAL + "recurrence"];
       delete result[CAL + "recurrence"];
@@ -20606,18 +20606,19 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
   // ../native/src/records.js
   var OWN_RECORD = "#it";
   var key = (term) => term.termType + ":" + term.value;
-  function separate(subject, document2, Parser, partOf) {
+  function separate(subject, document2, Parser, { partOf = [], hasPart = [] }) {
     const quads = new Parser({ baseIRI: document2.address, blankNodePrefix: "" }).parse(document2.text);
     const part = (term) => term.termType === "BlankNode" || document2.ownedPrefix && term.termType === "NamedNode" && term.value.startsWith(document2.ownedPrefix);
     const owned = /* @__PURE__ */ new Set(["NamedNode:" + subject]);
-    for (const quad4 of quads) {
-      if (partOf.includes(quad4.predicate.value) && quad4.object.value === subject) owned.add(key(quad4.subject));
-    }
+    const linked = (quad4) => hasPart.includes(quad4.predicate.value) && quad4.object.value.startsWith(document2.address + "#");
     for (const current of owned) {
-      for (const quad4 of quads) if (key(quad4.subject) === current && part(quad4.object)) owned.add(key(quad4.object));
+      for (const quad4 of quads) {
+        if (key(quad4.subject) === current && (part(quad4.object) || linked(quad4))) owned.add(key(quad4.object));
+        if (key(quad4.object) === current && partOf.includes(quad4.predicate.value)) owned.add(key(quad4.subject));
+      }
     }
     const others = quads.filter((quad4) => quad4.graph.termType !== "DefaultGraph" || !owned.has(key(quad4.subject)));
-    return { others, entangled: others.some((quad4) => part(quad4.object) && owned.has(key(quad4.object))) };
+    return { others, entangled: others.some((quad4) => quad4.object.termType !== "Literal" && key(quad4.object) !== "NamedNode:" + subject && owned.has(key(quad4.object))) };
   }
   function rdfRecords({ documents, codec, Parser, Writer, onUnreadable = (address, error) => console.warn("Skipped " + address + ": " + error.message) }) {
     async function open(id) {
@@ -20662,7 +20663,7 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
       },
       async delete(id) {
         const current = await open(id);
-        const { others, entangled } = separate(current.id, current.document, Parser, codec.partOf || []);
+        const { others, entangled } = separate(current.id, current.document, Parser, codec);
         if (others.length && (!codec.shared || entangled)) {
           throw Error("This document also contains other data, so it is not deleted");
         }
@@ -20803,6 +20804,10 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
 
   // ../native/src/fields.js
   var RDF_TYPE2 = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
+  var XSD2 = "http://www.w3.org/2001/XMLSchema#";
+  var same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+  var isWebAddress = (value) => /^https?:\/\/\S+$/i.test(value) && URL.canParse(value);
+  var iri = (value) => value.replace(/[\s<>"{}|^`\\]/g, (character) => encodeURIComponent(character));
   var CRDT = ["https://vocab.noeldemartin.com/crdt/", "http://soukai-solid.com/crdt/"];
   var soukai = {
     partOf: CRDT.map((terms) => terms + "resource"),
@@ -20815,6 +20820,140 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
       }
     }
   };
+  function fieldsCodec({
+    types,
+    fields,
+    partOf = [],
+    check = (record) => record,
+    skip = () => false,
+    checkChange = () => {
+    },
+    shared = false
+  }, { Parser, Writer, DataFactory: DataFactory2 }) {
+    const { namedNode: namedNode5, literal: literal2, quad: statement } = DataFactory2;
+    const parse2 = (text, baseIRI) => new Parser({ baseIRI, blankNodePrefix: "" }).parse(text);
+    function partsOf(id, quads) {
+      return new Set(quads.filter((quad4) => partOf.includes(quad4.predicate.value) && quad4.object.value === id).map((quad4) => quad4.subject.value));
+    }
+    function statementsOf(id, { predicates }, quads) {
+      const subjects = [id, ...partsOf(id, quads)];
+      const rank = ({ subject, predicate, object }) => [subjects.indexOf(subject.value), predicates.indexOf(predicate.value), object.language || "", object.value];
+      return quads.filter((quad4) => subjects.includes(quad4.subject.value) && predicates.includes(quad4.predicate.value) && quad4.object.termType !== "BlankNode").map((quad4) => ({ quad: quad4, rank: rank(quad4) })).sort((left, right) => {
+        const at = left.rank.findIndex((value, index) => value !== right.rank[index]);
+        return at < 0 ? 0 : left.rank[at] < right.rank[at] ? -1 : 1;
+      }).map((item) => item.quad);
+    }
+    const isLiteral2 = (term2) => term2.termType === "Literal";
+    function stepsOf(id, { predicates, steps }, quads) {
+      const of = (node, predicate) => quads.find((quad4) => quad4.subject.equals(node) && quad4.predicate.value === predicate && isLiteral2(quad4.object));
+      return quads.filter((quad4) => quad4.subject.value === id && predicates.includes(quad4.predicate.value)).map((link) => {
+        if (isLiteral2(link.object)) return { link, text: link.object.value, at: Infinity };
+        const position = of(link.object, steps.position), at = Number(position?.object.value ?? NaN);
+        return { link, text: of(link.object, steps.text)?.object.value, position, at: Number.isNaN(at) ? Infinity : at };
+      }).sort((left, right) => left.at === right.at ? 0 : left.at - right.at);
+    }
+    function changeSteps(quads, id, field2, value = [], graph) {
+      const { steps, predicates } = field2, left = stepsOf(id, field2, quads);
+      if (left.length === 1 && isLiteral2(left[0].link.object) && value.length === 1) {
+        return quads.map((quad4) => quad4 === left[0].link ? statement(quad4.subject, quad4.predicate, literal2(value[0]), quad4.graph) : quad4);
+      }
+      const added = [], dropped = /* @__PURE__ */ new Set();
+      value.forEach((text, index) => {
+        const position = (node2) => statement(node2, namedNode5(steps.position), literal2(String(index + 1), namedNode5(XSD2 + "integer")), graph);
+        const at = left.findIndex((step) => step.text === text && !isLiteral2(step.link.object));
+        if (at >= 0) {
+          const [kept] = left.splice(at, 1);
+          if (kept.at === index + 1) return;
+          if (kept.position) dropped.add(kept.position);
+          added.push(position(kept.link.object));
+          return;
+        }
+        const node = namedNode5(id.split("#")[0] + "#" + crypto.randomUUID());
+        added.push(
+          statement(namedNode5(id), namedNode5(predicates[0]), node, graph),
+          statement(node, namedNode5(RDF_TYPE2), namedNode5(steps.type), graph),
+          statement(node, namedNode5(steps.text), literal2(text), graph),
+          position(node)
+        );
+      });
+      const removed = left.filter((step) => step.text !== void 0);
+      const nodes2 = new Set(removed.filter((step) => !isLiteral2(step.link.object)).map((step) => step.link.object.value));
+      for (const node of [...nodes2]) for (const part of partsOf(node, quads)) nodes2.add(part);
+      for (const { link } of removed) dropped.add(link);
+      return [...quads.filter((quad4) => !dropped.has(quad4) && !nodes2.has(quad4.subject.value)), ...added];
+    }
+    function valueOf(id, field2, quads) {
+      if (field2.steps) {
+        const texts = stepsOf(id, field2, quads).map((step) => step.text).filter((text) => text !== void 0);
+        return texts.length ? texts : void 0;
+      }
+      const values3 = [...new Set(statementsOf(id, field2, quads).map((quad4) => quad4.object.value))];
+      if (field2.many) return values3.length ? values3 : void 0;
+      return values3[0];
+    }
+    function recordOf(id, quads) {
+      return Object.fromEntries(Object.entries(fields).map(([name, field2]) => [name, valueOf(id, field2, quads)]).filter(([, value]) => value !== void 0));
+    }
+    function term(value, { as = "text" }, before) {
+      if (as === "link" && before?.termType === "Literal") return literal2(value, before.datatype);
+      if (as === "link" || as === "topic" && isWebAddress(value)) return namedNode5(iri(value));
+      if (before?.termType === "Literal") return literal2(value, before.language || before.datatype);
+      return as === "date" ? literal2(value, namedNode5(XSD2 + "dateTime")) : literal2(value);
+    }
+    function change(quads, id, field2, value, graph) {
+      if (field2.steps) return changeSteps(quads, id, field2, value, graph);
+      const current = statementsOf(id, field2, quads);
+      const add = (text, predicate = field2.predicates[0]) => statement(namedNode5(id), namedNode5(predicate), term(text, field2), graph);
+      if (field2.many) {
+        const wanted = new Set(value || []), had = new Set(current.map((quad4) => quad4.object.value));
+        const removed = new Set(current.filter((quad4) => !wanted.has(quad4.object.value)));
+        return [
+          ...quads.filter((quad4) => !removed.has(quad4)),
+          ...[...wanted].filter((text) => !had.has(text)).map((text) => add(text, current[0]?.predicate.value))
+        ];
+      }
+      if (value === void 0) return quads.filter((quad4) => !current.includes(quad4));
+      if (!current.length) return [...quads, add(value)];
+      const [{ object: old }] = current;
+      return quads.map((quad4) => current.includes(quad4) && quad4.object.value === old.value ? statement(quad4.subject, quad4.predicate, term(value, field2, quad4.object), quad4.graph) : quad4);
+    }
+    return {
+      types,
+      partOf,
+      shared,
+      hasPart: Object.values(fields).flatMap((field2) => field2.steps ? field2.predicates : []),
+      read(text, { baseIRI }) {
+        const quads = parse2(text, baseIRI);
+        const subjects = new Set(quads.filter((quad4) => quad4.predicate.value === RDF_TYPE2 && types.includes(quad4.object.value) && quad4.subject.termType === "NamedNode").map((quad4) => quad4.subject.value));
+        return [...subjects].flatMap((id) => {
+          const record = recordOf(id, quads);
+          if (skip(record)) return [];
+          try {
+            return [{ id, record: check(record) }];
+          } catch (error) {
+            return [{ id, error }];
+          }
+        });
+      },
+      write(record, { id, text }) {
+        const unknown = Object.keys(record).find((name) => !Object.hasOwn(fields, name) && record[name] !== void 0);
+        if (unknown) throw Error('This format has no place for "' + unknown + '"');
+        check(record);
+        let quads = text === void 0 ? [statement(namedNode5(id), namedNode5(RDF_TYPE2), namedNode5(types[0]))] : parse2(text, id.split("#")[0]);
+        const type = quads.find((quad4) => quad4.subject.value === id && quad4.predicate.value === RDF_TYPE2 && types.includes(quad4.object.value));
+        if (!type) throw Error("This document does not hold the record");
+        const steps = Object.values(fields).flatMap((field2) => field2.steps ? stepsOf(id, field2, quads) : []);
+        const parts = new Set([id, ...steps.map((step) => step.link.object.value)].flatMap((item) => [...partsOf(item, quads)]));
+        checkChange(quads.filter((quad4) => parts.has(quad4.subject.value)));
+        const before = recordOf(id, quads);
+        for (const [name, field2] of Object.entries(fields)) {
+          const value = record[name]?.length ? record[name] : void 0;
+          if (!same(before[name], value)) quads = change(quads, id, field2, value, type.graph);
+        }
+        return new Writer({ format: "N-Quads" }).quadsToString(quads);
+      }
+    };
+  }
 
   // ../native/src/index.js
   var READS = ["get", "getAll"];
@@ -20828,6 +20967,7 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
       atomic: () => atomicRecords({ ...connection, codec: type.atomic, onUnreadable })
     };
     if (!Object.hasOwn(backends, connection.backend)) throw Error("This storage has no data format of its own");
+    if (connection.backend === "atomic" && !type.atomic) throw Error("Atomic has no published type for this data yet");
     const records = backends[connection.backend]();
     return Object.fromEntries(Object.entries(records).map(([name, value]) => [name, typeof value !== "function" ? value : async (...parameters) => {
       if (!permission(READS.includes(name) ? "r" : "rw")) throw Error("This app has no permission for this data");
@@ -21062,6 +21202,55 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
   var calendarRDF = createCalendarRDF(codecs, N3Parser);
   var nativeCalendar = createNativeCalendar(codecs, ICALmodule, src_exports);
 
+  // ../recipes/native.js
+  var SCHEMA2 = "https://schema.org/";
+  var DCTERMS = "http://purl.org/dc/terms/";
+  var field = (name, options) => ({ predicates: [SCHEMA2 + name], ...options });
+  function checkRecipe(recipe) {
+    if (typeof recipe.title !== "string" || !recipe.title.trim()) throw Error("A recipe needs a title");
+    for (const name of ["ingredients", "instructions"]) {
+      const list = recipe[name] ?? [];
+      if (!Array.isArray(list) || list.some((item) => typeof item !== "string" || !item.trim())) throw Error("The " + name + " must be a list of texts");
+    }
+    return recipe;
+  }
+  function recipeRdfCodec(N3) {
+    const codec = fieldsCodec({
+      types: [SCHEMA2 + "Recipe"],
+      fields: {
+        title: field("name"),
+        description: field("description"),
+        ingredients: field("recipeIngredient", { many: true }),
+        instructions: field("recipeInstructions", {
+          steps: { type: SCHEMA2 + "HowToStep", text: SCHEMA2 + "text", position: SCHEMA2 + "position" }
+        }),
+        yield: field("recipeYield"),
+        prepTime: field("prepTime"),
+        cookTime: field("cookTime"),
+        totalTime: field("totalTime"),
+        image: field("image", { as: "link" }),
+        createdAt: { predicates: [DCTERMS + "created", ...soukai.createdAt], as: "date" },
+        updatedAt: { predicates: [DCTERMS + "modified", ...soukai.updatedAt], as: "date" }
+      },
+      partOf: soukai.partOf,
+      checkChange: soukai.checkChange,
+      check: checkRecipe
+    }, N3);
+    return {
+      ...codec,
+      read: (text, options) => codec.read(text, options).map(({ id, record, error }) => error ? { id, error } : { id, record: { ...record, ingredients: record.ingredients || [], instructions: record.instructions || [] } }),
+      write(recipe, options) {
+        const now = (/* @__PURE__ */ new Date()).toISOString();
+        const createdAt = recipe.createdAt || (options.text === void 0 ? now : void 0);
+        return codec.write({ ...recipe, createdAt, updatedAt: now }, options);
+      }
+    };
+  }
+  function createNativeRecipes(N3) {
+    const type = { rdf: recipeRdfCodec(N3), folder: "cookbook/" };
+    return (connection, { permission } = {}) => openNative(connection, type, { N3, permission });
+  }
+
   // src/oauth-home.js
   function useOAuthHome(rs, browser = window) {
     for (const name of ["dropbox", "googledrive"]) {
@@ -21177,6 +21366,7 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
   }
 
   // src/index.js
+  var nativeRecipes = createNativeRecipes(src_exports);
   var Calendar = { name: "calendar", builder(client) {
     const api = calendarModule(client);
     const permission = (mode) => client.storage?.access ? client.storage.access.checkPermission("calendar", mode) : true;
@@ -21222,7 +21412,13 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
       return { exports: Object.assign(api, domain(api)) };
     } };
   }
-  var Recipes = dataModule("recipes", ["https://schema.org/Recipe"], { parseRecipes });
+  var RecipesRdf = dataModule("recipes", ["https://schema.org/Recipe"], { parseRecipes });
+  var Recipes = { name: "recipes", builder(client, publicClient) {
+    const { exports } = RecipesRdf.builder(client, publicClient);
+    const permission = (mode) => client.storage?.access ? client.storage.access.checkPermission("recipes", mode) : true;
+    exports.native = (connection) => nativeRecipes(connection, { permission });
+    return { exports };
+  } };
   var Movies = dataModule("movies", ["https://schema.org/Movie", "https://schema.org/WatchAction"], { parseMovies });
   var FlashcardsRdf = dataModule("flashcards", ["https://solid-memo.com/ns/vocab/v1.ttl#Instance"], {}, flashcardsDomain);
   var Flashcards2 = { name: "flashcards", builder(client, publicClient) {

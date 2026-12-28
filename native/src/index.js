@@ -17,7 +17,7 @@ const READS = ['get', 'getAll'];
  *   {backend: 'nextgraph', ng, session}
  *   {backend: 'atomic', store, table?, parent?}
  *
- * `type` has the module's `rdf` and `atomic` codecs and the `folder` for new
+ * `type` has the module's `rdf` codec, its `atomic` codec if Atomic has a type for the data, and the `folder` for new
  * documents in a Solid Pod. `permission('r' | 'rw')` is asked on every call.
  */
 export function openNative(connection, type, {N3, permission = () => true}) {
@@ -30,6 +30,7 @@ export function openNative(connection, type, {N3, permission = () => true}) {
     atomic: () => atomicRecords({...connection, codec: type.atomic, onUnreadable})
   };
   if (!Object.hasOwn(backends, connection.backend)) throw Error('This storage has no data format of its own');
+  if (connection.backend === 'atomic' && !type.atomic) throw Error('Atomic has no published type for this data yet');
   const records = backends[connection.backend]();
   return Object.fromEntries(Object.entries(records).map(([name, value]) => [name, typeof value !== 'function' ? value :
     async (...parameters) => {
