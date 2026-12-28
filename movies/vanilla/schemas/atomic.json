@@ -1,0 +1,119 @@
+[
+  {
+    "@id": "https://pondersource.com/ns/movies/Movie",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Class"
+    ],
+    "https://atomicdata.dev/properties/shortname": "movie",
+    "https://atomicdata.dev/properties/description": "A movie in a personal collection.",
+    "https://atomicdata.dev/properties/requires": [
+      "https://atomicdata.dev/properties/name"
+    ],
+    "https://atomicdata.dev/properties/recommends": [
+      "https://atomicdata.dev/properties/description",
+      "https://pondersource.com/ns/movies/releaseDate",
+      "https://pondersource.com/ns/movies/releaseYear",
+      "https://pondersource.com/ns/movies/posterUrl",
+      "https://pondersource.com/ns/movies/externalUrls",
+      "https://pondersource.com/ns/movies/createdAt",
+      "https://pondersource.com/ns/movies/modifiedAt"
+    ]
+  },
+  {
+    "@id": "https://pondersource.com/ns/movies/WatchAction",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Class"
+    ],
+    "https://atomicdata.dev/properties/shortname": "watch-action",
+    "https://atomicdata.dev/properties/description": "An occasion on which a movie was watched.",
+    "https://atomicdata.dev/properties/requires": [
+      "https://pondersource.com/ns/movies/movie"
+    ],
+    "https://atomicdata.dev/properties/recommends": [
+      "https://pondersource.com/ns/movies/createdAt",
+      "https://pondersource.com/ns/movies/startTime",
+      "https://pondersource.com/ns/movies/endTime"
+    ]
+  },
+  {
+    "@id": "https://pondersource.com/ns/movies/releaseDate",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "movies-release-date",
+    "https://atomicdata.dev/properties/description": "ISO 8601 release date or date-time.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  },
+  {
+    "@id": "https://pondersource.com/ns/movies/releaseYear",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "movies-release-year",
+    "https://atomicdata.dev/properties/description": "Release year when known; may be used for year-only records.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/integer"
+  },
+  {
+    "@id": "https://pondersource.com/ns/movies/posterUrl",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "movies-poster-url",
+    "https://atomicdata.dev/properties/description": "Poster image URL.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  },
+  {
+    "@id": "https://pondersource.com/ns/movies/externalUrls",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "movies-external-urls",
+    "https://atomicdata.dev/properties/description": "Array of external movie identifier URLs.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/json"
+  },
+  {
+    "@id": "https://pondersource.com/ns/movies/createdAt",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "movies-created-at",
+    "https://atomicdata.dev/properties/description": "ISO 8601 creation timestamp.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  },
+  {
+    "@id": "https://pondersource.com/ns/movies/modifiedAt",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "movies-modified-at",
+    "https://atomicdata.dev/properties/description": "ISO 8601 modification timestamp.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  },
+  {
+    "@id": "https://pondersource.com/ns/movies/movie",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "movies-movie",
+    "https://atomicdata.dev/properties/description": "Reference to the watched movie.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/resource"
+  },
+  {
+    "@id": "https://pondersource.com/ns/movies/startTime",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "movies-start-time",
+    "https://atomicdata.dev/properties/description": "ISO 8601 start timestamp.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  },
+  {
+    "@id": "https://pondersource.com/ns/movies/endTime",
+    "https://atomicdata.dev/properties/isA": [
+      "https://atomicdata.dev/classes/Property"
+    ],
+    "https://atomicdata.dev/properties/shortname": "movies-end-time",
+    "https://atomicdata.dev/properties/description": "ISO 8601 end timestamp.",
+    "https://atomicdata.dev/properties/datatype": "https://atomicdata.dev/datatypes/string"
+  }
+]
