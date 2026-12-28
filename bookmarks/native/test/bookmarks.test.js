@@ -90,11 +90,20 @@ test('an empty shared document stays, because its registration points to it', as
 });
 
 test('a bookmark with an edit history of another app is read, not changed', async () => {
-  const {bookmarks} = shared(`<#one> a b:Bookmark ; dct:title "One" ; b:recalls <https://one.example/> .
-<#op> a crdt:SetPropertyOperation ; crdt:resource <#one> ; crdt:property dct:title ; crdt:value "One" .`);
-  const id = POD + 'bookmarks.ttl#one';
-  assert.equal((await bookmarks.get(id)).title, 'One');
-  await assert.rejects(bookmarks.update(id, {title: 'Two'}), /edit history/);
+  for (const terms of ['http://soukai-solid.com/crdt/', 'https://vocab.noeldemartin.com/crdt/']) {
+    const metadata = `<#one-metadata> a <${terms}Metadata> ; <${terms}resource> <#one> ; <${terms}createdAt> "2026-01-01T00:00:00Z" ; <${terms}updatedAt> "2026-01-01T00:00:00Z" .`;
+    const one = '<#one> a b:Bookmark ; dct:title "One" ; b:recalls <https://one.example/> .' + metadata;
+    const id = POD + 'bookmarks.ttl#one';
+    const plain = shared(one);
+    assert.equal((await plain.bookmarks.get(id)).createdAt, '2026-01-01T00:00:00Z');
+    await plain.bookmarks.update(id, {title: 'Two'});
+    assert.doesNotMatch(plain.text(), /updatedAt> "2026-01-01/, 'the date of the other app goes along');
+    await plain.bookmarks.delete(id);
+    assert.equal(plain.text(), '');
+    const {bookmarks} = shared(one + `<#op> a <${terms}SetPropertyOperation> ; <${terms}resource> <#one> ; <${terms}property> dct:title ; <${terms}value> "One" .`);
+    assert.equal((await bookmarks.get(id)).title, 'One');
+    await assert.rejects(bookmarks.update(id, {title: 'Two'}), /edit history/);
+  }
 });
 
 test('an address or title can not add statements', async () => {

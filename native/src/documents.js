@@ -40,7 +40,8 @@ function writtenType(text, Parser) {
 /** The reads and conditional writes that Solid and LWS have in common. */
 function httpDocuments({fetch, Parser, owned}) {
   const request = async (address, init) => {
-    const response = await fetch(address, init);
+    // A browser may keep an old copy, and saving on top of that fails again and again.
+    const response = await fetch(address, init.method ? init : {...init, cache: 'no-cache'});
     if (response.status === 412) throw new NativeConflict('This document changed elsewhere. Reload it before saving.');
     return response;
   };
@@ -55,7 +56,7 @@ function httpDocuments({fetch, Parser, owned}) {
     async read(address) {
       const url = owned(address);
       const response = await request(url, {headers: {Accept: ACCEPT}});
-      if (!response.ok) throw Error('Could not read the document: ' + response.status);
+      if (!response.ok) throw Object.assign(Error('Could not read the document: ' + response.status), {status: response.status});
       return {address: url, text: await response.text(), version: response.headers.get('ETag')};
     },
     async replace(document, text) {
@@ -135,22 +136,35 @@ export function solidDocuments({fetch, root, webId, container}, {Parser}) {
     return (listing?.objects(undefined, LDP + 'contains') || []).filter(child => !child.endsWith('/'));
   }
 
-  async function register(type) {
+  async function register(type, predicate = 'instanceContainer', target = folder) {
     const index = (await typeIndexes()).find(item => item.isPrivate);
     if (!index) return;
     const {address, version} = index.graph;
     if (!version || version.startsWith('W/')) return;
     const text = await (await http.request(address, {headers: {Accept: 'text/turtle'}})).text();
     const added = `\n<#${crypto.randomUUID()}> a <${SOLID}TypeRegistration> ; ` +
-      `<${SOLID}forClass> <${type}> ; <${SOLID}instanceContainer> <${folder}> .\n`;
+      `<${SOLID}forClass> <${type}> ; <${SOLID}${predicate}> <${target}> .\n`;
     const response = await http.request(address, {method: 'PUT', body: text + added,
       headers: {'Content-Type': 'text/turtle', 'If-Match': version}});
     if (!response.ok) throw Error('Could not register the data in the type index: ' + response.status);
   }
 
   return {
-    kind: 'solid',
+    kind: 'solid', folder,
     read: http.read, replace: http.replace, remove: http.remove,
+    /** Resources of a class that are registered by themselves, such as an address book. */
+    async instances(type, {containers = false} = {}) {
+      const found = (await typeIndexes()).flatMap(index => registrations(index, [type])
+        .flatMap(item => [...item.instances, ...(containers ? item.containers : [])].map(id => ({id, isPrivate: index.isPrivate}))));
+      return found.filter(({id}) => id.startsWith(pod.href));
+    },
+    registerInstance: (type, id) => register(type, id.endsWith('/') ? 'instanceContainer' : 'instance', id),
+    /** Makes a document at this address, which must be free. */
+    async add(address, text) {
+      const response = await http.request(owned(address), {method: 'PUT', body: text,
+        headers: {'Content-Type': writtenType(text, Parser), 'If-None-Match': '*'}});
+      if (!response.ok) throw Error('Could not create the document: ' + response.status);
+    },
     async list(types) {
       const found = (await typeIndexes()).flatMap(index => registrations(index, types));
       const containers = new Set([folder, ...found.flatMap(item => item.containers)]);
