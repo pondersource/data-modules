@@ -12,6 +12,7 @@ import {calendarModule,calendarRDF,nativeCalendar} from './calendar.js';
 import * as N3 from 'n3';
 import {createNativeRecipes} from '../../recipes/native.js';
 import {createNativeMovies} from '../../movies/native.js';
+import {createNativeFlashcards} from '../../flashcards/native/src/index.js';
 export { parseRecipes,parseMovies };
 /** Canonical JSON events plus lossless explicit RDF, Atomic and iCalendar codecs. */
 export const Calendar = {name:'calendar',builder(client){
@@ -67,7 +68,7 @@ export const withNative=({name,builder},open)=>({name,builder(client,publicClien
 }});
 export const Recipes = withNative(RecipesRdf,createNativeRecipes(N3));
 export const Movies = withNative(dataModule('movies',['https://schema.org/Movie','https://schema.org/WatchAction'],{parseMovies}),createNativeMovies(N3));
-const FlashcardsRdf = dataModule('flashcards',['https://solid-memo.com/ns/vocab/v1.ttl#Instance'],{},flashcardsDomain);
+const FlashcardsRdf = withNative(dataModule('flashcards',['https://solid-memo.com/ns/vocab/v1.ttl#Instance'],{},flashcardsDomain),createNativeFlashcards(N3));
 export const Flashcards = {name:'flashcards',builder(client,publicClient){
   const legacy=LegacyFlashcards.builder(client).exports;
   const api=FlashcardsRdf.builder(client,publicClient).exports;

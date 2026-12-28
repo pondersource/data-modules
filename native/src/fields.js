@@ -6,6 +6,9 @@
  */
 const RDF_TYPE = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type';
 const XSD = 'http://www.w3.org/2001/XMLSchema#';
+/** An empty text or list says as much as none. */
+const isEmpty = value => value === undefined || value === null || value === false ||
+  (typeof value === 'object' ? !Object.keys(value).length : value === '');
 const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
 const isWebAddress = value => /^https?:\/\/\S+$/i.test(value) && URL.canParse(value);
 /** An address with these characters is not a valid IRI. */
@@ -36,7 +39,10 @@ export const soukai = {
  *   predicates  where it is read; the first is used for a new value
  *   as          'text' (default), 'date', 'link', 'topic', which is a link when the
  *               value is a web address and otherwise text, or 'day', which is a
- *               calendar day that other apps write as a moment at midnight
+ *               calendar day that other apps write as a moment at midnight. 'texts' is
+ *               {language: text}, with 'und' for a text without a language. 'choice' is
+ *               one of `choices`, {value: address}. 'boolean' is true or left out, and
+ *               'integer' is a number
  *   many        the field is a list. RDF does not keep its order
  *   steps       instead of `as` and `many`: a list that keeps its order, because each
  *               item is a resource of its own: {type, text, position}
@@ -174,6 +180,13 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
     try { return decodeURIComponent(text); } catch { return text; }
   }
 
+  const readers = {
+    day: value => value.slice(0, 10),
+    boolean: value => value === 'true' || value === '1',
+    integer: Number,
+    choice: (value, {choices}) => Object.keys(choices).find(name => choices[name] === value)
+  };
+
   function valueOf(id, field, quads) {
     if (field.items) {
       const items = itemsOf(id, field, quads).map(({item}) => item);
@@ -183,9 +196,14 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
       const texts = stepsOf(id, field, quads).map(step => step.text).filter(text => text !== undefined);
       return texts.length ? texts : undefined;
     }
+    if (field.as === 'texts') {
+      const found = {};
+      for (const {object} of statementsOf(id, field, quads)) if (isLiteral(object)) found[object.language || 'und'] ??= object.value;
+      return isEmpty(found) ? undefined : found;
+    }
     const values = [...new Set(statementsOf(id, field, quads).map(quad => textOf(quad.object, field)))];
     if (field.many) return values.length ? values : undefined;
-    return field.as === 'day' ? values[0]?.slice(0, 10) : values[0];
+    return values.length && readers[field.as] ? readers[field.as](values[0], field) : values[0];
   }
 
   function recordOf(id, quads, of = fields) {
@@ -194,7 +212,12 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
       .filter(([, value]) => value !== undefined));
   }
 
-  function term(value, {as = 'text', scheme}, before) {
+  function term(value, {as = 'text', scheme, choices}, before) {
+    if (as === 'choice') {
+      if (!Object.hasOwn(choices, value)) throw Error('Choose one of ' + Object.keys(choices).join(', '));
+      return namedNode(choices[value]);
+    }
+    if (as === 'boolean' || as === 'integer') return literal(String(value), namedNode(XSD + as));
     if (scheme) return namedNode(iri(scheme + value.replaceAll('%', '%25')));
     // Keep the way in which the other app wrote it.
     if (as === 'link' && before?.termType === 'Literal') return literal(value, before.datatype);
@@ -204,7 +227,22 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
     return as === 'date' ? literal(value, namedNode(XSD + 'dateTime')) : literal(value);
   }
 
+  /** Changes only the languages whose text changed. */
+  function changeTexts(quads, id, field, value = {}, graph) {
+    const wanted = new Map(Object.entries(value).map(([language, text]) => [language === 'und' ? '' : language.toLowerCase(), text]));
+    const current = new Set(statementsOf(id, field, quads).filter(quad => isLiteral(quad.object)));
+    const kept = quads.flatMap(quad => {
+      if (!current.has(quad)) return [quad];
+      const language = quad.object.language.toLowerCase(), text = wanted.get(language);
+      if (!wanted.delete(language)) return [];
+      return [text === quad.object.value ? quad : statement(quad.subject, quad.predicate, literal(text, language || undefined), quad.graph)];
+    });
+    return [...kept, ...[...wanted].map(([language, text]) =>
+      statement(namedNode(id), namedNode(field.predicates[0]), literal(text, language || undefined), graph))];
+  }
+
   function change(quads, id, field, value, graph) {
+    if (field.as === 'texts') return changeTexts(quads, id, field, value, graph);
     if (field.steps) return changeSteps(quads, id, field, value, graph);
     if (field.items) return changeItems(quads, id, field, value, graph);
     const current = statementsOf(id, field, quads);
@@ -238,12 +276,14 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
         try { return [{id, record: check(record)}]; } catch (error) { return [{id, error}]; }
       });
     },
-    write(record, {id, text}) {
+    /** `added`: the record is new in a document that exists. */
+    write(record, {id, text, added = false}) {
       const unknown = Object.keys(record).find(name => !Object.hasOwn(fields, name) && record[name] !== undefined);
       if (unknown) throw Error('This format has no place for "' + unknown + '"');
       check(record);
       let quads = text === undefined ? [statement(namedNode(id), namedNode(RDF_TYPE), namedNode(types[0]))] :
         parse(text, id.split('#')[0]);
+      if (added) quads.push(statement(namedNode(id), namedNode(RDF_TYPE), namedNode(types[0])));
       const type = quads.find(quad => quad.subject.value === id && quad.predicate.value === RDF_TYPE && types.includes(quad.object.value));
       if (!type) throw Error('This document does not hold the record');
       const inside = Object.values(fields).flatMap(field => field.steps ? stepsOf(id, field, quads).map(step => step.link.object.value) :
@@ -252,8 +292,7 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
       checkChange(quads.filter(quad => parts.has(quad.subject.value)));
       const before = recordOf(id, quads);
       for (const [name, field] of Object.entries(fields)) {
-        // An empty text or list says as much as none.
-        const value = record[name]?.length ? record[name] : undefined;
+        const value = isEmpty(record[name]) ? undefined : record[name];
         if (!same(before[name], value)) quads = change(quads, id, field, value, type.graph);
       }
       return new Writer({format: 'N-Quads'}).quadsToString(quads);

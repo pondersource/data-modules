@@ -1,0 +1,16 @@
+{
+  "name": "@pondersource/flashcards-native",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./src/index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "n3": "1.26.0"
+  },
+  "devDependencies": {
+    "rdf-validate-shacl": "0.6.5"
+  }
+}

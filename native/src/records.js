@@ -11,7 +11,7 @@ const RDF_TYPE = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type';
 const key = term => term.termType + ':' + term.value;
 
 /** Splits the document into the statements about this record and all others. */
-function separate(subject, document, Parser, {partOf = [], hasPart = [], partItems = [], describesDocument = false}) {
+export function separate(subject, document, Parser, {partOf = [], hasPart = [], partItems = [], describesDocument = false}) {
   const quads = new Parser({baseIRI: document.address, blankNodePrefix: ''}).parse(document.text);
   const part = term => term.termType === 'BlankNode' ||
     document.ownedPrefix && term.termType === 'NamedNode' && term.value.startsWith(document.ownedPrefix);
