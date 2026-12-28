@@ -1,17 +1,21 @@
 {
   "name": "@pondersource/notes-module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "remoteStorage data module for notes, shared by Litewrite, Hyperdraft and Notes Together",
   "license": "MIT",
   "type": "module",
   "main": "./index.js",
   "exports": {
     ".": "./index.js",
-    "./native": "./dist/native.js"
+    "./native": "./dist/native.js",
+    "./session": {
+      "import": "./dist/session.js",
+      "require": "./dist/session.cjs"
+    }
   },
   "files": [
     "index.js",
-    "dist/native.js"
+    "dist"
   ],
   "repository": {
     "type": "git",
@@ -19,12 +23,13 @@
     "directory": "notes"
   },
   "scripts": {
-    "build": "esbuild native.js --bundle --format=esm --outfile=dist/native.js",
+    "build": "esbuild native.js --bundle --format=esm --outfile=dist/native.js && esbuild session.js --bundle --target=es2018 --minify --legal-comments=inline --format=esm --outfile=dist/session.js && esbuild session.js --bundle --target=es2018 --minify --legal-comments=inline --format=cjs --outfile=dist/session.cjs",
     "prepack": "npm run build",
     "test": "node --test test/*.test.js"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
+    "fake-indexeddb": "^6.2.9",
     "n3": "1.26.0",
     "remotestorage-module-documents": "0.2.1",
     "remotestoragejs": "2.0.0-beta.10",

@@ -62,7 +62,8 @@ await notes.update(id, {content: '# Shopping\nMilk'});
 ```
 
 [`native/README.md`](../native/README.md) describes the connections and what
-holds for every type. No app uses this yet.
+holds for every type. `notesSession(remoteStorage, {onChange, onStatus})` from
+`@pondersource/notes-module/session` also works without a connection.
 It never moves or copies the JSON notes; an app has to ask the person first.
 
 | Field | Solid, LWS, NextGraph | Atomic |

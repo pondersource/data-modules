@@ -8124,6 +8124,7 @@ var PonderSourceModules = (() => {
     Recipes: () => Recipes,
     connectApp: () => connectApp,
     dataModule: () => dataModule,
+    nativeSession: () => nativeSession,
     parseMovies: () => parseMovies,
     parseRecipes: () => parseRecipes,
     withNative: () => withNative
@@ -20616,7 +20617,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
           void 0,
           address
         );
-        if (!triples.length) throw Error("This NextGraph document is empty or was deleted");
+        if (!triples.length) throw Object.assign(Error("This NextGraph document is empty or was deleted"), { gone: true });
         return { address, text: triples.map((triple) => triple + " .").join("\n"), ownedPrefix: address.split(":v:")[0] + ":u:" };
       },
       async create(write) {
@@ -20631,6 +20632,10 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
   }
 
   // ../native/src/records.js
+  function isGone(error) {
+    return error?.gone === true || error?.status === 404 || error?.status === 410 || error?.type === "NotFound";
+  }
+  var apply = (record, changes) => ({ ...record, ...structuredClone(typeof changes === "function" ? changes(structuredClone(record)) : changes) });
   var OWN_RECORD = "#it";
   var RDF_TYPE2 = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
   var key = (term) => term.termType + ":" + term.value;
@@ -20656,7 +20661,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       const document2 = await documents.read(id);
       const entries = codec.read(document2.text, { baseIRI: document2.address });
       const entry = entries.find((item) => item.id === id) || (!id.includes("#") && entries.length === 1 ? entries[0] : void 0);
-      if (!entry) throw Error("This document does not hold the requested record");
+      if (!entry) throw Object.assign(Error("This document does not hold the requested record"), { gone: true });
       if (entry.error) throw entry.error;
       return { document: document2, ...entry };
     }
@@ -20687,7 +20692,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       },
       async update(id, changes) {
         const current = await open(id);
-        const next = { ...current.record, ...structuredClone(changes) };
+        const next = apply(current.record, changes);
         const text = codec.write(next, { id: current.id, text: current.document.text });
         await documents.replace(current.document, text);
         return codec.read(text, { baseIRI: current.document.address }).find((item) => item.id === current.id).record;
@@ -20814,7 +20819,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       },
       async update(id, changes) {
         const current = await load(id), { resource } = current, before = record(current);
-        const old = codec.write(before), next = codec.write({ ...before, ...structuredClone(changes) });
+        const old = codec.write(before), next = codec.write(apply(before, changes));
         let changed = false;
         for (const property of codec.properties) {
           if (JSON.stringify(old[property]) === JSON.stringify(next[property])) continue;
@@ -21069,6 +21074,454 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
           if (!same(before[name], value)) quads = change(quads, id, field4, value, type.graph);
         }
         return new Writer({ format: "N-Quads" }).quadsToString(quads);
+      }
+    };
+  }
+
+  // ../native/src/offline.js
+  var DATE = /^\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:\d\d)$/;
+  var ordered = (value) => Array.isArray(value) ? value.map(ordered) : value && typeof value === "object" ? Object.fromEntries(Object.keys(value).filter((key2) => value[key2] !== void 0).sort().map((key2) => [key2, ordered(value[key2])])) : (
+    // A server may write the same time in another way.
+    typeof value === "string" && DATE.test(value) ? new Date(value).toISOString() : value
+  );
+  var same2 = (one, other) => JSON.stringify(ordered(one)) === JSON.stringify(ordered(other));
+  var merge2 = (record, changes) => Object.fromEntries(Object.entries({ ...record, ...changes }).filter(([, value]) => value !== void 0));
+  var ChangedTwice = class extends Error {
+  };
+  function offlineRecords({
+    records,
+    keep,
+    identity,
+    keepBoth = identity,
+    unordered = [],
+    asCopy = (record) => record,
+    onChange = () => {
+    },
+    unreadable = () => [],
+    exclusive = inOrder()
+  }) {
+    const visible = (entry) => !entry || entry.deleted ? void 0 : entry.local || entry.base;
+    const unsent = (entry) => Boolean(entry.local || entry.deleted);
+    const sorted = (name, value) => unordered.includes(name) && Array.isArray(value) ? [...value].sort() : value;
+    const equal = (one, other, name) => same2(sorted(name, one[name]), sorted(name, other[name]));
+    const isSame = (one, other) => identity.every((name) => equal(one, other, name));
+    const difference2 = (before, after) => Object.fromEntries([.../* @__PURE__ */ new Set([...Object.keys(before), ...Object.keys(after)])].filter((name) => !equal(before, after, name)).map((name) => [name, after[name]]));
+    const newId = () => "new:" + crypto.randomUUID();
+    async function change(id, update, origin) {
+      let before;
+      const entry = await keep.change(id, (current) => {
+        before = visible(current);
+        return update(current);
+      });
+      if (!same2(before ?? null, visible(entry) ?? null)) onChange({ id, record: visible(entry), origin });
+      return entry;
+    }
+    const settle = (id, nativeId, sent, stored) => change(id, (entry) => {
+      if (!entry) return void 0;
+      const later = entry.local ? difference2(sent, entry.local) : {};
+      return {
+        id,
+        nativeId,
+        base: stored,
+        ...entry.deleted && { deleted: true },
+        ...Object.keys(later).length && { local: merge2(stored, later) }
+      };
+    }, "storage");
+    async function sendNew(entry) {
+      const { id, local, tried } = entry;
+      if (!local) return;
+      let nativeId;
+      if (tried) {
+        const known = new Set((await keep.all()).map((item) => item.nativeId));
+        nativeId = Object.entries(await records.getAll()).find(([key2, record]) => !known.has(key2) && isSame(record, local))?.[0];
+      }
+      if (!nativeId) {
+        await keep.change(id, (current) => current && { ...current, tried: true });
+        nativeId = await records.create(local);
+        await keep.change(id, (current) => current && { ...current, nativeId, base: local });
+      }
+      await settle(id, nativeId, local, await records.get(nativeId));
+    }
+    async function sendChanges({ id, nativeId, base, local }) {
+      const mine = difference2(base, local);
+      try {
+        const stored = await records.update(nativeId, (current) => {
+          const theirs = difference2(base, current);
+          if (keepBoth.some((name) => name in mine && name in theirs && !equal(mine, theirs, name))) throw new ChangedTwice();
+          return mine;
+        });
+        await settle(id, nativeId, local, stored);
+      } catch (error) {
+        if (error instanceof ChangedTwice) {
+          const theirs = await records.get(nativeId), other = "other:" + nativeId;
+          await change(other, () => ({ id: other, nativeId, base: theirs }), "storage");
+          await change(id, (entry) => entry && { id, local: asCopy(entry.local || local), copyOf: nativeId }, "storage");
+          await sendNew({ id, local: (await keep.get(id)).local });
+        } else if (isGone(error)) {
+          await change(id, (entry) => entry && { id, local: entry.local || local }, "storage");
+          await sendNew({ id, local: (await keep.get(id)).local });
+        } else throw error;
+      }
+    }
+    async function sendDelete({ id, nativeId, base }) {
+      try {
+        if (!Object.keys(difference2(base, await records.get(nativeId))).length) await records.delete(nativeId);
+        else {
+          await change(id, () => ({ id, nativeId, base }), "storage");
+          return;
+        }
+      } catch (error) {
+        if (!isGone(error)) throw error;
+      }
+      await change(id, () => void 0, "storage");
+    }
+    async function receive() {
+      const stored = await records.getAll();
+      const skipped = unreadable();
+      const known = /* @__PURE__ */ new Set();
+      for (const entry of await keep.all()) {
+        const { id, nativeId } = entry;
+        if (!nativeId) continue;
+        known.add(nativeId);
+        if (nativeId in stored) {
+          await change(id, (current) => current && !unsent(current) ? { id, nativeId, base: stored[nativeId] } : current, "storage");
+        } else if (!unsent(entry) && !skipped.some((address) => nativeId.split("#")[0] === address.split("#")[0])) {
+          try {
+            await records.get(nativeId);
+          } catch (error) {
+            if (isGone(error)) await change(id, (current) => current && unsent(current) ? current : void 0, "storage");
+          }
+        }
+      }
+      for (const [nativeId, base] of Object.entries(stored)) {
+        if (known.has(nativeId)) continue;
+        const mine = (await keep.all()).find((entry) => entry.tried && !entry.nativeId && entry.local && isSame(base, entry.local));
+        if (mine) await settle(mine.id, nativeId, mine.local, base);
+        else await change(nativeId, (current) => current || { id: nativeId, nativeId, base }, "storage");
+      }
+    }
+    async function run() {
+      for (const entry of (await keep.all()).filter(unsent)) {
+        try {
+          if (entry.deleted) await (entry.nativeId ? sendDelete(entry) : change(entry.id, () => void 0, "storage"));
+          else await (entry.nativeId ? sendChanges(entry) : sendNew(entry));
+        } catch (error) {
+          await keep.change(entry.id, (current) => current && { ...current, error: error.message });
+        }
+      }
+      await receive();
+    }
+    const list = async () => (await keep.all()).filter(visible).map((entry) => ({
+      id: entry.id,
+      nativeId: entry.nativeId,
+      record: visible(entry),
+      unsent: unsent(entry),
+      ...entry.copyOf && { copyOf: entry.copyOf },
+      ...entry.error && { error: entry.error }
+    }));
+    return {
+      /** [{id, nativeId, record, unsent, error?, copyOf?}]. `id` stays the same on this device; other devices know `nativeId`. */
+      list,
+      async get(id) {
+        return visible(await keep.get(id));
+      },
+      async create(record) {
+        const id = newId();
+        await change(id, () => ({ id, local: structuredClone(record) }), "device");
+        return id;
+      },
+      async update(id, changes) {
+        return visible(await change(id, (entry) => {
+          if (!visible(entry)) throw Error("This record no longer exists");
+          const { error, ...rest } = entry;
+          return { ...rest, local: merge2(visible(entry), structuredClone(changes)) };
+        }, "device"));
+      },
+      async delete(id) {
+        await change(id, (entry) => entry && (entry.nativeId || entry.tried) ? { ...entry, deleted: true } : void 0, "device");
+      },
+      /** Sends what is waiting and then reads what is new. Rejects without a connection. */
+      sync: () => exclusive(run),
+      /**
+       * Stores a record from elsewhere, and resolves with its id once it was read
+       * back complete. The caller may only then delete the original. It rejects,
+       * and leaves no copy, if the storage can not hold a field. `except` names the
+       * fields that the caller keeps in another way.
+       */
+      async adopt(record, { except = [] } = {}) {
+        const wanted = merge2(record, Object.fromEntries(except.map((name) => [name, void 0])));
+        const holds = (found) => found && Object.keys(wanted).every((name) => equal(found, wanted, name));
+        const saved = (await keep.all()).find((entry) => entry.nativeId && !unsent(entry) && holds(entry.base));
+        if (saved) return saved.id;
+        const id = newId();
+        await exclusive(async () => {
+          await keep.change(id, () => ({ id, local: structuredClone(wanted) }));
+          const drop = async () => {
+            const { nativeId } = await keep.get(id) || {};
+            if (nativeId) await records.delete(nativeId);
+            await keep.change(id, () => void 0);
+          };
+          try {
+            await sendNew({ id, local: wanted });
+            const { base } = await keep.get(id);
+            const lost = Object.keys(wanted).filter((name) => !equal(base, wanted, name));
+            if (lost.length) throw Object.assign(Error("This storage can not hold: " + lost.join(", ")), { lost });
+          } catch (error) {
+            await drop();
+            throw error;
+          }
+        });
+        onChange({ id, record: visible(await keep.get(id)), origin: "device" });
+        return id;
+      },
+      /** Forgets what is safely stored elsewhere, for when a person disconnects. Unsent changes stay for the next time. */
+      async clear() {
+        for (const entry of await keep.all()) await keep.change(entry.id, (current) => current && unsent(current) ? current : void 0);
+      }
+    };
+  }
+  function inOrder() {
+    let last = Promise.resolve();
+    return (task) => {
+      const result = last.then(task);
+      last = result.catch(() => {
+      });
+      return result;
+    };
+  }
+  function indexedDBKeep(account, { name = "native-records", indexedDB = globalThis.indexedDB } = {}) {
+    let opening;
+    const open = () => opening || (opening = new Promise((resolve, reject) => {
+      const request = indexedDB.open(name, 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("entries");
+      request.onsuccess = () => {
+        request.result.onversionchange = () => {
+          request.result.close();
+          opening = void 0;
+        };
+        request.result.onclose = () => {
+          opening = void 0;
+        };
+        resolve(request.result);
+      };
+      request.onerror = () => {
+        opening = void 0;
+        reject(request.error);
+      };
+    }));
+    async function transaction(mode, work) {
+      const database = await open();
+      return new Promise((resolve, reject) => {
+        const running = database.transaction("entries", mode);
+        let result, failure;
+        running.oncomplete = () => resolve(result);
+        running.onabort = () => reject(failure || running.error);
+        work(running.objectStore("entries"), (value) => {
+          result = value;
+        }, (error) => {
+          failure = error;
+          running.abort();
+        });
+      });
+    }
+    return {
+      all: () => transaction("readonly", (entries, done) => {
+        const range = globalThis.IDBKeyRange.bound([account], [account, []]);
+        entries.getAll(range).onsuccess = (event) => done(event.target.result);
+      }),
+      get: (id) => transaction("readonly", (entries, done) => {
+        entries.get([account, id]).onsuccess = (event) => done(event.target.result);
+      }),
+      change: (id, update) => transaction("readwrite", (entries, done, fail) => {
+        entries.get([account, id]).onsuccess = (event) => {
+          try {
+            const next = update(event.target.result);
+            if (next) entries.put(next, [account, id]);
+            else entries.delete([account, id]);
+            done(next || void 0);
+          } catch (error) {
+            fail(error);
+          }
+        };
+      })
+    };
+  }
+
+  // ../native/src/session.js
+  async function nativeConnection(remoteStorage) {
+    const { backend } = remoteStorage;
+    if (backend === "solid") {
+      const session = remoteStorage.solid.getSession(), root = remoteStorage.solid.getPodURL();
+      if (!session?.info.isLoggedIn || !root) return void 0;
+      const { webId } = session.info;
+      return { account: JSON.stringify([backend, webId, root]), connection: { backend, webId, root, async fetch(...request) {
+        const response = await session.fetch(...request);
+        if (response.status === 401) throw Error("Your Solid login has ended. Connect again.");
+        return response;
+      } } };
+    }
+    if (!["lws", "nextgraph", "atomic"].includes(backend)) return void 0;
+    const connection = await remoteStorage[backend].getNativeConnection();
+    const place = { lws: () => connection.root, nextgraph: () => connection.session.private_store_id, atomic: () => connection.parent };
+    return { account: JSON.stringify([backend, place[backend]()]), connection };
+  }
+  function nativeSession(remoteStorage, {
+    name,
+    open,
+    identity,
+    keepBoth,
+    unordered,
+    asCopy,
+    onChange,
+    onStatus = () => {
+    },
+    every = 3e5,
+    keepFor = indexedDBKeep,
+    storage = globalThis.localStorage
+  }) {
+    const remembered = "native-records:" + name;
+    let current, generation = 0, timer, soon;
+    async function report() {
+      const mine = current;
+      const entries = mine ? await mine.records.list() : [];
+      if (mine !== current) return;
+      onStatus({
+        connected: Boolean(mine?.live),
+        syncing: Boolean(mine?.running),
+        unsent: entries.filter((entry) => entry.unsent).length,
+        errors: entries.filter((entry) => entry.error).map(({ id, error }) => ({ id, error })),
+        error: mine?.error
+      });
+    }
+    function select(backend, account) {
+      const mine = { backend, account, live: void 0, skipped: [] };
+      const remote = (method) => async (...parameters) => {
+        if (!mine.live) throw Error("Not connected");
+        if (method === "getAll") mine.skipped = [];
+        return mine.live[method](...parameters);
+      };
+      const locks = globalThis.navigator?.locks;
+      mine.records = offlineRecords({
+        records: Object.fromEntries(["get", "getAll", "create", "update", "delete"].map((method) => [method, remote(method)])),
+        keep: keepFor(account),
+        identity,
+        keepBoth,
+        unordered,
+        asCopy,
+        unreadable: () => mine.skipped,
+        ...locks && { exclusive: (task) => locks.request("native " + account, task) },
+        onChange(event) {
+          if (mine !== current) return;
+          if (event.origin === "device") syncSoon();
+          onChange?.(event);
+        }
+      });
+      return mine;
+    }
+    function sync() {
+      const mine = current;
+      if (!mine?.live) return Promise.resolve();
+      if (mine.running) {
+        mine.again = true;
+        return mine.running;
+      }
+      mine.running = (async () => {
+        do {
+          mine.again = false;
+          try {
+            await mine.records.sync();
+            mine.error = void 0;
+          } catch (error) {
+            mine.error = error.message;
+          }
+        } while (mine.again && !mine.error && mine === current);
+      })().finally(() => {
+        mine.running = void 0;
+        return report();
+      });
+      report();
+      return mine.running;
+    }
+    const syncSoon = () => {
+      clearTimeout(soon);
+      soon = setTimeout(sync, 1e3);
+    };
+    async function leave() {
+      const mine = current;
+      current = void 0;
+      storage?.removeItem(remembered);
+      if (mine) {
+        mine.live = void 0;
+        await mine.running;
+        await mine.records.clear();
+      }
+    }
+    async function connected() {
+      const turn = ++generation;
+      let found, failure;
+      try {
+        found = await nativeConnection(remoteStorage);
+      } catch (error) {
+        failure = error.message;
+      }
+      if (turn !== generation) return;
+      if (failure) {
+        onStatus({ connected: false, syncing: false, unsent: 0, errors: [], error: failure });
+        return;
+      }
+      const account = found && name + " " + found.account;
+      if (current && current.account !== account) await leave();
+      if (turn !== generation) return;
+      if (!found) {
+        await report();
+        return;
+      }
+      const { backend } = found.connection;
+      const mine = current || (current = select(backend, account));
+      mine.live = open({ ...found.connection, onUnreadable(address, error) {
+        mine.skipped.push(address);
+        console.warn("Skipped " + address + ": " + error.message);
+      } });
+      storage?.setItem(remembered, JSON.stringify({ backend, account }));
+      clearInterval(timer);
+      timer = setInterval(returned, every);
+      await sync();
+    }
+    async function disconnected() {
+      generation++;
+      clearInterval(timer);
+      clearTimeout(soon);
+      await leave();
+      await report();
+    }
+    const returned = () => {
+      if (!globalThis.document?.hidden) sync();
+    };
+    const listeners = [["connected", connected], ["disconnected", disconnected]];
+    for (const [event, listener] of listeners) remoteStorage.on(event, listener);
+    globalThis.addEventListener?.("online", sync);
+    globalThis.document?.addEventListener("visibilitychange", returned);
+    const last = JSON.parse(storage?.getItem(remembered) || "null");
+    if (last && last.backend === remoteStorage.backend) current = select(last.backend, last.account);
+    const ready = remoteStorage.connected ? connected() : report();
+    return {
+      /** The records of the account: list, get, create, update, delete and adopt. Undefined for other storages. */
+      get current() {
+        return current?.records;
+      },
+      get backend() {
+        return current?.backend;
+      },
+      ready,
+      sync,
+      close() {
+        generation++;
+        clearInterval(timer);
+        clearTimeout(soon);
+        current = void 0;
+        for (const [event, listener] of listeners) remoteStorage.removeEventListener(event, listener);
+        globalThis.removeEventListener?.("online", sync);
+        globalThis.document?.removeEventListener("visibilitychange", returned);
       }
     };
   }
