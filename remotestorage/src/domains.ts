@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {openScopedChat} from './chats-ldo.js';
-import { dataModule } from './index.js';
+import { dataModule, withNative } from './index.js';
 import LegacyBookmarksImport from 'remotestorage-module-bookmarks';
 import {parseVCard,parseICalendarTasks} from './text-formats.js';
 export {parseVCard,parseICalendarTasks};
@@ -16,6 +16,7 @@ import { BookmarksModuleRdfLib } from '../../bookmarks/rdflib/src/module/Bookmar
 import { Bookmark } from '../../bookmarks/vanilla/src/modules/Bookmark';
 import * as N3 from 'n3';
 import {createNativeBookmarks} from '../../bookmarks/native/src/index.js';
+import {createNativeContacts} from '../../contacts/native/src/index.js';
 const nativeBookmarks=createNativeBookmarks(N3);
 
 /** Reuse each Solid module's domain operations with a fetch owned by its rs scope. */
@@ -27,11 +28,11 @@ function rdfDomain(api, Class, methods) {
   return Object.fromEntries(methods.map(key=>[key,instance[key].bind(instance)]));
 }
 
-export const Contacts=dataModule('contacts',['http://www.w3.org/2006/vcard/ns#AddressBook'],{parseVCard},api=>rdfDomain(api,ContactsModuleRdfLib,[
+export const Contacts=withNative(dataModule('contacts',['http://www.w3.org/2006/vcard/ns#AddressBook'],{parseVCard},api=>rdfDomain(api,ContactsModuleRdfLib,[
   'listAddressBooks','createAddressBook','readAddressBook','createNewContact','readContact','renameContact',
   'createNewGroup','readGroup','addContactToGroup','removeContactFromGroup','addNewPhoneNumber','addNewEmailAddress',
   'removePhoneNumber','updatePhoneNumber','updateEmailAddress','removeEmailAddress'
-]));
+])),createNativeContacts(N3));
 export const Chats=dataModule('chats',['http://www.w3.org/ns/pim/meeting#LongChat'],{},api=>({
   ...rdfDomain(api,ChatsModuleRdfLib,['createChat','readChat','postMessage']),
   openChat:container=>openScopedChat(api,container)

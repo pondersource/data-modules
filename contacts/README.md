@@ -148,6 +148,35 @@ npm run pod:clean
 
 and repeat from start of the section.
 
+## Contacts in the backend's own format
+
+[`native`](./native/src/index.js) creates, changes and deletes contacts on Solid,
+LWS and NextGraph as vCard data. In the remoteStorage.js module it is
+`rs.contacts.native(connection)`. See [`native/README.md`](../native/README.md)
+for `connection`.
+
+```js
+const contacts = rs.contacts.native(connection);
+const id = await contacts.create({name: 'Ada', emails: [{value: 'ada@example.com'}], phoneNumbers: [{value: '+31 6 1234 5678'}]});
+const {emails} = await contacts.get(id);
+await contacts.update(id, {emails: [...emails, {value: 'ada@work.example'}]});
+```
+
+A contact has `name`, `emails` and `phoneNumbers` (lists of `{id, value}`),
+`organization`, `role` and `note`. Other vCard data, such as whether a number is
+for work, is kept but not shown.
+
+- On Solid, contacts are in the address books of SolidOS: all registered ones, and
+  `contacts/index.ttl`. A new contact goes to the first private address book. If
+  there is none, one is made in `contacts/` and registered, never a public one.
+- A new name also goes to the list of the address book and to its groups. A
+  deleted contact leaves those too. If such a list can not be saved, you get an
+  error that says that the contact itself was saved.
+- LWS and NextGraph have no convention for address books, so there each contact is
+  a document of its own.
+- Atomic has no published type for contacts yet, so `native` refuses there.
+- Existing data is not moved or copied.
+
 ## Funding
 
 This project is funded through [NGI0 Entrust](https://nlnet.nl/entrust), a fund established by [NLnet](https://nlnet.nl) with financial support from the European Commission's [Next Generation Internet](https://ngi.eu) program. Learn more at the [NLnet project page](https://nlnet.nl/SolidDataModules).

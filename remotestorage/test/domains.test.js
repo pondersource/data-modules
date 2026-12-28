@@ -44,6 +44,24 @@ test('contacts reuses Solid address books, groups, names, emails and phone opera
   assert.deepEqual((await (await opened(Contacts,data)).readGroup(groupUri)).members,[]);
 });
 
+test('contacts in the format of the backend are in the same address book as the other functions use',async()=>{
+  const data=new Map(),api=await opened(Contacts,data);
+  const native=api.native({backend:'solid',fetch:api.fetch,root:api.root,webId:api.webId});
+  const contactUri=await native.create({name:'Ada',emails:[{value:'ada@example.test'}]});
+  const [addressBookUri]=(await api.listAddressBooks(api.webId)).privateUris;
+  const groupUri=await api.createNewGroup({addressBookUri,groupName:'People'});
+  await api.addContactToGroup({contactUri,groupUri});
+  const other=await api.createNewContact({addressBookUri,contact:{name:'Bob',phoneNumber:'+12345'}});
+  assert.equal((await native.getAll())[other].phoneNumbers[0].value,'+12345');
+  await native.update(contactUri,{name:'Ada Lovelace'});
+  const fresh=await opened(Contacts,data);
+  assert.deepEqual((await fresh.readContact(contactUri)).emails.map(item=>item.value),['ada@example.test']);
+  assert.deepEqual((await fresh.readAddressBook(addressBookUri)).contacts.map(item=>item.name).sort(),['Ada Lovelace','Bob']);
+  assert.equal((await fresh.readGroup(groupUri)).members[0].name,'Ada Lovelace');
+  await native.delete(contactUri);
+  assert.deepEqual((await (await opened(Contacts,data)).readGroup(groupUri)).members,[]);
+});
+
 test('chats creates a SolidOS chat and retains dated messages across instances',async()=>{
   const data=new Map(),api=await opened(Chats,data);
   const chatUri=await api.createChat({containerUri:api.root+'chats/',name:'Our chat'});

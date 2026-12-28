@@ -1,0 +1,13 @@
+{
+  "name": "@pondersource/contacts-native",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./src/index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "n3": "1.26.0"
+  }
+}

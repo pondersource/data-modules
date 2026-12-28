@@ -18,13 +18,17 @@ const READS = ['get', 'getAll'];
  *   {backend: 'atomic', store, table?, parent?}
  *
  * `type` has the module's `rdf` codec, its `atomic` codec if Atomic has a type for the data, and the `folder` for new
- * documents in a Solid Pod. `permission('r' | 'rw')` is asked on every call.
+ * documents in a Solid Pod. With `solid(documents, N3)` it can wrap the documents of a Pod, for data that other Solid
+ * apps spread over several documents. `permission('r' | 'rw')` is asked on every call.
  */
 export function openNative(connection, type, {N3, permission = () => true}) {
   const {onUnreadable} = connection;
   const rdf = documents => rdfRecords({documents, codec: type.rdf, Parser: N3.Parser, Writer: N3.Writer, onUnreadable});
   const backends = {
-    solid: () => rdf(solidDocuments({container: new URL(type.folder, connection.root).href, ...connection}, N3)),
+    solid: () => {
+      const documents = solidDocuments({container: new URL(type.folder, connection.root).href, ...connection}, N3);
+      return rdf(type.solid ? type.solid(documents, N3) : documents);
+    },
     lws: () => rdf(lwsDocuments(connection, N3)),
     nextgraph: () => rdf(nextgraphDocuments(connection, N3)),
     atomic: () => atomicRecords({...connection, codec: type.atomic, onUnreadable})

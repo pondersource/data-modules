@@ -59,7 +59,7 @@ export function dataModule(name, classes, helpers={}, domain=()=>({})) {
 }
 const RecipesRdf = dataModule('recipes',['https://schema.org/Recipe'],{parseRecipes});
 /** Adds records in the backend's own format, so that other apps there can use them too. */
-const withNative=({name,builder},open)=>({name,builder(client,publicClient){
+export const withNative=({name,builder},open)=>({name,builder(client,publicClient){
   const {exports}=builder(client,publicClient);
   const permission=mode=>client.storage?.access?client.storage.access.checkPermission(name,mode):true;
   exports.native=connection=>open(connection,{permission});
