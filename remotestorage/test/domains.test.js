@@ -90,6 +90,20 @@ test('bookmarks retains Solid CRUD and returns source-native RDF',async()=>{
   assert.deepEqual(await (await opened(Bookmarks,data)).solid.getAll(),[]);
 });
 
+test('bookmarks in the format of the backend are the same ones that api.solid reads',async()=>{
+  const api=await opened(Bookmarks);
+  await api.solid.create({title:'Example',link:'https://example.test/',topic:'https://example.test/reading'});
+  const native=api.native({backend:'solid',fetch:api.fetch,root:api.root,webId:api.webId});
+  const [[id,bookmark]]=Object.entries(await native.getAll());
+  assert.deepEqual([bookmark.title,bookmark.url,bookmark.tags],['Example','https://example.test/',['https://example.test/reading']]);
+  await native.update(id,{title:'Changed'});
+  assert.equal((await api.solid.getAll())[0].title,'Changed');
+  const made=await native.create({title:'Second',url:'https://second.test/'});
+  assert.ok((await api.solid.getAll()).some(item=>item.url===made&&item.link==='https://second.test/'));
+  await native.delete(id);
+  assert.deepEqual((await api.solid.getAll()).map(item=>item.title),['Second']);
+});
+
 test('profile uses FOAF name before VCARD fallback',async()=>{
   const api=await opened(Profile);
   assert.equal(await api.getName(),'My storage');

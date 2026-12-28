@@ -4,6 +4,7 @@ import {rdfRecords, atomicRecords} from './records.js';
 
 export {NativeConflict, solidDocuments, lwsDocuments, nextgraphDocuments} from './documents.js';
 export {rdfRecords, atomicRecords} from './records.js';
+export {fieldsCodec} from './fields.js';
 
 const READS = ['get', 'getAll'];
 
@@ -21,7 +22,7 @@ const READS = ['get', 'getAll'];
  */
 export function openNative(connection, type, {N3, permission = () => true}) {
   const {onUnreadable} = connection;
-  const rdf = documents => rdfRecords({documents, codec: type.rdf, Parser: N3.Parser, onUnreadable});
+  const rdf = documents => rdfRecords({documents, codec: type.rdf, Parser: N3.Parser, Writer: N3.Writer, onUnreadable});
   const backends = {
     solid: () => rdf(solidDocuments({container: new URL(type.folder, connection.root).href, ...connection}, N3)),
     lws: () => rdf(lwsDocuments(connection, N3)),

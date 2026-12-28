@@ -14,6 +14,9 @@ import * as tasks from '../../tasks/vanilla/src/main.js';
 export const focusSchemas=tasks.focusSchemas;
 import { BookmarksModuleRdfLib } from '../../bookmarks/rdflib/src/module/BookmarksModuleRdfLib.js';
 import { Bookmark } from '../../bookmarks/vanilla/src/modules/Bookmark';
+import * as N3 from 'n3';
+import {createNativeBookmarks} from '../../bookmarks/native/src/index.js';
+const nativeBookmarks=createNativeBookmarks(N3);
 
 /** Reuse each Solid module's domain operations with a fetch owned by its rs scope. */
 function rdfDomain(api, Class, methods) {
@@ -66,6 +69,9 @@ export const Bookmarks={name:'bookmarks',builder(privateClient,publicClient){
   const {client,...domain}=legacy;
   const api=SolidBookmarks.builder(privateClient,publicClient).exports;
   for(const [key,value] of Object.entries(domain))if(!(key in api))api[key]=value;
+  const permission=mode=>privateClient.storage?.access ? privateClient.storage.access.checkPermission('bookmarks',mode) : true;
+  // Bookmarks in the backend's own format, so that other apps there can use them too.
+  api.native=connection=>nativeBookmarks(connection,{permission});
   return {exports:api};
 }};
 

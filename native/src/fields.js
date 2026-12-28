@@ -1,0 +1,126 @@
+// SPDX-License-Identifier: MIT
+/**
+ * An RDF codec for records with plain fields, such as bookmarks. It changes
+ * only the statements of the fields that changed and keeps everything else in
+ * the document, including statements that it does not know.
+ */
+const RDF_TYPE = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type';
+const XSD = 'http://www.w3.org/2001/XMLSchema#';
+const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+const isWebAddress = value => /^https?:\/\/\S+$/i.test(value) && URL.canParse(value);
+/** An address with these characters is not a valid IRI. */
+const iri = value => value.replace(/[\s<>"{}|^`\\]/g, character => encodeURIComponent(character));
+
+/**
+ * `types`: the classes it reads; the first is used for new records.
+ *
+ * `fields`: for each field of the record
+ *   predicates  where it is read; the first is used for a new value
+ *   as          'text' (default), 'date', 'link', or 'topic', which is a link
+ *               when the value is a web address and otherwise text
+ *   many        the field is a list
+ *
+ * `partOf`: predicates with which other resources in the document say that they
+ * belong to the record. Fields are read from those too, and they go with it.
+ *
+ * `check(record)` throws when a record is not valid. `skip(record)` leaves out
+ * something of the same class that is another kind of data. `checkChange(parts)`
+ * gets the statements about the parts and throws when the record may not be edited.
+ * `shared`: records of other apps may share a document, so that deleting one
+ * leaves the others there.
+ */
+export function fieldsCodec({types, fields, partOf = [], check = record => record, skip = () => false,
+  checkChange = () => {}, shared = false}, {Parser, Writer, DataFactory}) {
+  const {namedNode, literal, quad: statement} = DataFactory;
+  const parse = (text, baseIRI) => new Parser({baseIRI, blankNodePrefix: ''}).parse(text);
+
+  function partsOf(id, quads) {
+    return new Set(quads.filter(quad => partOf.includes(quad.predicate.value) && quad.object.value === id)
+      .map(quad => quad.subject.value));
+  }
+
+  /** The statements of one field, the preferred one first. The order in a document means nothing. */
+  function statementsOf(id, {predicates}, quads) {
+    const subjects = [id, ...partsOf(id, quads)];
+    const rank = ({subject, predicate, object}) =>
+      [subjects.indexOf(subject.value), predicates.indexOf(predicate.value), object.language || '', object.value];
+    return quads.filter(quad => subjects.includes(quad.subject.value) && predicates.includes(quad.predicate.value) &&
+      quad.object.termType !== 'BlankNode')
+      .map(quad => ({quad, rank: rank(quad)}))
+      .sort((left, right) => {
+        const at = left.rank.findIndex((value, index) => value !== right.rank[index]);
+        return at < 0 ? 0 : left.rank[at] < right.rank[at] ? -1 : 1;
+      })
+      .map(item => item.quad);
+  }
+
+  function valueOf(id, field, quads) {
+    const values = [...new Set(statementsOf(id, field, quads).map(quad => quad.object.value))];
+    if (field.many) return values.length ? values : undefined;
+    return values[0];
+  }
+
+  function recordOf(id, quads) {
+    return Object.fromEntries(Object.entries(fields)
+      .map(([name, field]) => [name, valueOf(id, field, quads)])
+      .filter(([, value]) => value !== undefined));
+  }
+
+  function term(value, {as = 'text'}, before) {
+    // Keep the way in which the other app wrote it.
+    if (as === 'link' && before?.termType === 'Literal') return literal(value, before.datatype);
+    if (as === 'link' || as === 'topic' && isWebAddress(value)) return namedNode(iri(value));
+    if (before?.termType === 'Literal') return literal(value, before.language || before.datatype);
+    return as === 'date' ? literal(value, namedNode(XSD + 'dateTime')) : literal(value);
+  }
+
+  function change(quads, id, field, value, graph) {
+    const current = statementsOf(id, field, quads);
+    const add = (text, predicate = field.predicates[0]) =>
+      statement(namedNode(id), namedNode(predicate), term(text, field), graph);
+    if (field.many) {
+      const wanted = new Set(value || []), had = new Set(current.map(quad => quad.object.value));
+      const removed = new Set(current.filter(quad => !wanted.has(quad.object.value)));
+      return [...quads.filter(quad => !removed.has(quad)),
+        ...[...wanted].filter(text => !had.has(text)).map(text => add(text, current[0]?.predicate.value))];
+    }
+    if (value === undefined) return quads.filter(quad => !current.includes(quad));
+    if (!current.length) return [...quads, add(value)];
+    // The same value under another name, such as a label next to a title, stays the same value.
+    const [{object: old}] = current;
+    return quads.map(quad => current.includes(quad) && quad.object.value === old.value ?
+      statement(quad.subject, quad.predicate, term(value, field, quad.object), quad.graph) : quad);
+  }
+
+  return {
+    types, partOf, shared,
+    read(text, {baseIRI}) {
+      const quads = parse(text, baseIRI);
+      const subjects = new Set(quads.filter(quad => quad.predicate.value === RDF_TYPE && types.includes(quad.object.value) &&
+        quad.subject.termType === 'NamedNode').map(quad => quad.subject.value));
+      return [...subjects].flatMap(id => {
+        const record = recordOf(id, quads);
+        if (skip(record)) return [];
+        try { return [{id, record: check(record)}]; } catch (error) { return [{id, error}]; }
+      });
+    },
+    write(record, {id, text}) {
+      const unknown = Object.keys(record).find(name => !Object.hasOwn(fields, name) && record[name] !== undefined);
+      if (unknown) throw Error('This format has no place for "' + unknown + '"');
+      check(record);
+      let quads = text === undefined ? [statement(namedNode(id), namedNode(RDF_TYPE), namedNode(types[0]))] :
+        parse(text, id.split('#')[0]);
+      const type = quads.find(quad => quad.subject.value === id && quad.predicate.value === RDF_TYPE && types.includes(quad.object.value));
+      if (!type) throw Error('This document does not hold the record');
+      const parts = partsOf(id, quads);
+      checkChange(quads.filter(quad => parts.has(quad.subject.value)));
+      const before = recordOf(id, quads);
+      for (const [name, field] of Object.entries(fields)) {
+        // An empty text or list says as much as none.
+        const value = record[name]?.length ? record[name] : undefined;
+        if (!same(before[name], value)) quads = change(quads, id, field, value, type.graph);
+      }
+      return new Writer({format: 'N-Quads'}).quadsToString(quads);
+    }
+  };
+}
