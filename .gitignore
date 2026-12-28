@@ -3,6 +3,7 @@ node_modules
 bookmarks/node_modules
 bookmarks/dist
 bookmarks/soukai/demo/.vite
+notes/dist
 gh-pages
 solid-typeindex-support
 soukai-solid-utils

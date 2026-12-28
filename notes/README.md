@@ -48,19 +48,48 @@ Rules for apps:
   source.
 - Ignore subfolders. `savedSearches/` belongs to Notes Together.
 
-## Solid and Atomic
+## In the own format of Solid, LWS, NextGraph and Atomic
 
-This module stores JSON documents on every backend. It does not write notes as
-Solid or Atomic data. Types that exist for that, checked in December 2026:
+The module above stores JSON documents on every backend. `native.js` stores
+notes in the backend's own format, so that other apps there can use them:
 
-| Where | Type | Text | Title | Dates |
-| --- | --- | --- | --- | --- |
-| [Notepod](https://gitlab.com/vincenttunru/notepod) | `schema:TextDigitalDocument`, found through the type index | `schema:text` | none | `schema:dateCreated`, `schema:dateModified` |
-| [solid-apps/notes](https://github.com/solid-apps/notes) and hub | `schema:TextDocument`, which schema.org does not define | `schema:text` | `schema:headline` | `schema:datePublished` |
-| Atomic | `Article`, described as a blog post | `description` (Markdown) | `name` | `published-at` |
-| Atomic | `DocumentV2` | `documentContent`, a rich text document and not a string | `name` | none |
+```js
+import * as N3 from 'n3';
+import {nativeNotes} from '@pondersource/notes-module/native';
+const notes = nativeNotes({backend: 'solid', fetch, root, webId}, {N3});
+const id = await notes.create({content: '# Shopping'});
+await notes.update(id, {content: '# Shopping\nMilk'});
+```
+
+[`native/README.md`](../native/README.md) describes the connections and what
+holds for every type. No app uses this yet.
+It never moves or copies the JSON notes; an app has to ask the person first.
+
+| Field | Solid, LWS, NextGraph | Atomic |
+| --- | --- | --- |
+| type | `schema:TextDigitalDocument` | `Article` |
+| `content` | `schema:text` | `description`, always Markdown |
+| `title` | `schema:headline`, only when it is not the start of the text | `name` |
+| `mimeType` | `schema:encodingFormat` | not stored |
+| `created`, `lastEdited` | `schema:dateCreated`, `schema:dateModified` | not stored |
+
+- New documents use the type and the `http://schema.org/` address of
+  [Notepod](https://gitlab.com/vincenttunru/notepod). The `https` address is read too.
+- `schema:TextDocument`, which [solid-apps/notes](https://github.com/solid-apps/notes)
+  writes, is read and edited too. schema.org does not define it, so new notes
+  don't use it. Its `datePublished` is the time of the last edit. Files ending
+  in `.jsonld`, which that app makes, are read but not changed.
+- Other fields of the JSON format, such as `date`, are not stored.
+- An edit changes only the statements it is about and keeps everything else.
+  Deleting a note from a document with more in it, as Notepod makes, leaves the rest.
+- To derive the title from the text, leave `title` out. A title that someone
+  wrote apart from the text then stays.
+- `Article` is meant for blog posts, but it is the only published Atomic class
+  with a title and Markdown. All articles in a drive are therefore listed. HTML
+  notes are refused.
 
 ## Test
 
 `npm ci && npm test` runs the module on rs.js, and checks both directions against
-the original module of Litewrite.
+the original module of Litewrite. The native formats are tested on stand-ins for
+the four backends.
