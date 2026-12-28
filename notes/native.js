@@ -71,6 +71,8 @@ export function notesRdfCodec({Parser, Writer, DataFactory}) {
 
   return {
     types: TYPES,
+    // Notepod keeps all notes in one document.
+    shared: true,
 
     read(text, {baseIRI}) {
       const quads = parse(text, baseIRI);

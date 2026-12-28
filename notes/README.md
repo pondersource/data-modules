@@ -81,6 +81,7 @@ It never moves or copies the JSON notes; an app has to ask the person first.
   in `.jsonld`, which that app makes, are read but not changed.
 - Other fields of the JSON format, such as `date`, are not stored.
 - An edit changes only the statements it is about and keeps everything else.
+  Deleting a note from a document with more in it, as Notepod makes, leaves the rest.
 - To derive the title from the text, leave `title` out. A title that someone
   wrote apart from the text then stays.
 - `Article` is meant for blog posts, but it is the only published Atomic class

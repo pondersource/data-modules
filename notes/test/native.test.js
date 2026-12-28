@@ -69,7 +69,11 @@ test('Notepod: several notes in one registered document, edited in place', async
   assert.match(body, /report\.pdf/);
   assert.doesNotMatch(body, /headline/, 'Notepod would not keep a title up to date');
   assert.equal((await notes.get(b)).content, 'Second');
-  await assert.rejects(notes.delete(a), /other data/);
+  await notes.delete(a);
+  const rest = made.server.files.get(POD + 'notepod.ttl').body;
+  assert.doesNotMatch(rest, /First|author/);
+  assert.match(rest, /Second/);
+  assert.match(rest, /report\.pdf/);
 });
 
 test('solid-apps: TextDocument keeps its own title, language and date', async () => {
