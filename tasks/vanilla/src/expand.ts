@@ -51,9 +51,10 @@ export function readContext(source: unknown, parent?: Context): Context {
         context.terms.set(name, {});
       } else {
         const other = Object.keys(definition).find(
-          key => !['@id', '@type'].includes(key),
+          (key) => !['@id', '@type'].includes(key),
         );
-        if (other) throw new Error('Unsupported JSON-LD term keyword: ' + other);
+        if (other)
+          throw new Error('Unsupported JSON-LD term keyword: ' + other);
         context.terms.set(name, {
           iri: definition['@id'] ?? name,
           type: definition['@type'],
@@ -103,7 +104,7 @@ function expandValue(
     return {
       '@list': [value['@list']]
         .flat()
-        .map(item => expandValue(item, term, context, base, nodes)),
+        .map((item) => expandValue(item, term, context, base, nodes)),
     };
   }
   return { '@id': expandNode(value, context, base, nodes) };
@@ -118,15 +119,15 @@ function expandNode(
 ): string {
   const context =
     '@context' in source ? readContext(source['@context'], parent) : parent;
-  const names = Object.keys(source).filter(name => name !== '@context');
+  const names = Object.keys(source).filter((name) => name !== '@context');
   const node: ExpandedNode = {};
-  const existing = names.find(name => expandTerm(context, name) === '@id');
+  const existing = names.find((name) => expandTerm(context, name) === '@id');
   const id = existing
     ? resolve(source[existing], context, base)
     : '_:n' + nodes.length;
   node['@id'] = id;
   // A mere reference to another node is not a node of its own.
-  if (names.some(name => name !== existing)) nodes.push(node);
+  if (names.some((name) => name !== existing)) nodes.push(node);
 
   for (const name of names) {
     const predicate = expandTerm(context, name);
@@ -134,7 +135,7 @@ function expandNode(
     if (predicate === '@type') {
       node['@type'] = [source[name]]
         .flat()
-        .map(type => expandTerm(context, type) ?? type);
+        .map((type) => expandTerm(context, type) ?? type);
     } else if (predicate.startsWith('@')) {
       if (predicate !== '@graph') {
         throw new Error('Unsupported JSON-LD keyword: ' + predicate);
@@ -145,8 +146,8 @@ function expandNode(
     } else if (predicate.includes(':')) {
       const values = [source[name]]
         .flat()
-        .filter(value => value !== null && value !== undefined)
-        .map(value =>
+        .filter((value) => value !== null && value !== undefined)
+        .map((value) =>
           expandValue(value, context.terms.get(name), context, base, nodes),
         );
       node[predicate] = [...((node[predicate] as unknown[]) ?? []), ...values];
@@ -163,5 +164,20 @@ export function expandJsonLd(document: unknown, base: string): ExpandedNode[] {
   const nodes: ExpandedNode[] = [];
   const context: Context = { terms: new Map() };
   for (const item of [document].flat()) expandNode(item, context, base, nodes);
-  return nodes;
+  // Servers may describe one node in several places.
+  const merged = new Map<unknown, ExpandedNode>();
+  for (const node of nodes) {
+    const known = merged.get(node['@id']);
+    if (!known) merged.set(node['@id'], node);
+    else {
+      for (const [key, values] of Object.entries(node)) {
+        if (key === '@id') continue;
+        known[key] = [
+          ...((known[key] as unknown[]) ?? []),
+          ...(values as unknown[]),
+        ];
+      }
+    }
+  }
+  return [...merged.values()];
 }

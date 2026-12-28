@@ -1,6 +1,6 @@
 import { parseSchemaTasks } from './schema-tasks.js';
 import type { SchemaTask } from './schema-tasks.js';
-import { expandJsonLd } from './expand.js';
+import { rdfAccept, readNodes } from './document.js';
 import type { ExpandedNode } from './expand.js';
 import {
   getJsonLdLinkField,
@@ -207,11 +207,11 @@ async function getJsonLd(
 ): Promise<ExpandedNode[]> {
   const res = await authenticatedFetcher(uri, {
     headers: {
-      Accept: 'application/ld+json',
+      Accept: rdfAccept,
     },
   });
   if (!res.ok) throw new Error(`Reading ${uri} failed: HTTP ${res.status}`);
-  return expandJsonLd(await res.json(), uri.split('#')[0]);
+  return readNodes(res, uri);
 }
 
 /**

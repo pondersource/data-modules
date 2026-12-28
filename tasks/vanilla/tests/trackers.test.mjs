@@ -107,6 +107,18 @@ for (const [form, union] of [
   );
 });
 
+test('reads a tracker that the server only has as Turtle, or describes in parts', async () => {
+  const turtle = body => new Response(body, { headers: { 'Content-Type': 'text/turtle; charset=utf-8' } });
+  const parts = states.flatMap(({ '@id': name, ...rest }) => Object.entries(rest).map(([key, value]) => ({ '@id': name, [key]: value })));
+  const union = { '@id': index + '#Work', [owl + 'disjointUnionOf']: [{ '@list': states.map(node => ({ '@id': node['@id'] })) }] };
+  const result = await fetchTracker(index + '#this', async url => url === store
+    ? turtle(`<#1> a <index.ttl#Shipped>; <${wf}tracker> <index.ttl#this>; <${dc}title> "Een"@nl.`)
+    : new Response(JSON.stringify([union, ...parts, tracker])));
+  assert.deepEqual(result.tracker.states.map(({ label }) => label), ['To do', 'Doing', 'Shipped']);
+  assert.equal(result.issues[store + '#1'].title, 'Een');
+  assert.equal(result.issues[store + '#1'].completed, true);
+});
+
 test('keeps reading trackers with the standard Open and Closed states', async () => {
   const result = await fetchTracker(index + '#this', serve({
     [index + '#this']: [{ ...tracker, [wf + 'issueClass']: id(wf + 'Task') }],
