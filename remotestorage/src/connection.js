@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: MIT
 import {useOAuthHome} from './oauth-home.js';
 import {publicRead} from './native-solid.js';
-/** Shared widget lifecycle. Storage remains available only through the chosen rs.js module. */
+/**
+ * Shared widget lifecycle. Storage remains available only through the chosen rs.js module.
+ *
+ * `nativeSolid` chooses what a Solid connection edits: the module's own copy
+ * (false), the original Pod documents (true), or the original documents unless
+ * this Pod already holds a copy with a collection in it ('unless-copied').
+ */
 export function connectApp(module, {RemoteStorage, Widget, apiKeys={}, element='storage-widget',widgetOptions={},nativeSolid=false}) {
   const rs=new RemoteStorage({modules:[module]});
   rs.access.claim(module.name,'rw');rs.caching.enable('/'+module.name+'/');
@@ -17,7 +23,10 @@ export function connectApp(module, {RemoteStorage, Widget, apiKeys={}, element='
     const current=generation,adapter=rs[module.name];
     adapter.configureSync(()=>rs.startSync());
     let api=adapter;
-    if(rs.backend==='solid'&&nativeSolid) {
+    // A failed check rejects: opening the originals next to an existing copy
+    // would show a different collection from the one this person last edited.
+    const native=rs.backend==='solid'&&(nativeSolid==='unless-copied'?!await adapter.hasCollection():nativeSolid);
+    if(native) {
       const session=rs.solid.getSession();
       if(!session?.info?.webId)throw Error('The Solid session has no identity');
       api=adapter.nativeSolid({fetch:session.fetch.bind(session),webId:session.info.webId,root:rs.solid.getPodURL()});

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Flashcards} from '../src/index.js';
+import {Flashcards,Recipes} from '../src/index.js';
 import {connectApp} from '../src/connection.js';
 import {createLocalPod} from '../src/resource-pod.ts';
 
@@ -22,7 +22,7 @@ function pod(root) {
     }};
   return createLocalPod({root,store,newEtag:()=> '"'+crypto.randomUUID()+'"'});
 }
-function fixture(t,{backend='solid',data=new Map(),initialize,nativeSolid=true}={}) {
+function fixture(t,{backend='solid',data=new Map(),initialize,nativeSolid=true,module=Flashcards,getObject}={}) {
   const previous={document:globalThis.document,window:globalThis.window};
   const alerts=[],host={style:{},append:element=>alerts.push(element)};
   globalThis.document={getElementById:()=>host,createElement:()=>({setAttribute(){}})};
@@ -33,7 +33,8 @@ function fixture(t,{backend='solid',data=new Map(),initialize,nativeSolid=true}=
     constructor({modules:[module]}) {
       this.events={};this.backend=backend;this.connected=true;this.remote={userAddress:webId};
       this.access={claim(){}};this.caching={enable(){}};
-      this[module.name]=module.builder(client(data)).exports;
+      const privateClient=client(data);if(getObject)privateClient.getObject=getObject(privateClient.getObject);
+      this[module.name]=module.builder(privateClient).exports;
       if(initialize)this[module.name].initialize=initialize;
       this.solid={getSession:()=>({info:{webId},fetch:(...args)=>{nativeCalls.push(args);return native(...args);}}),getPodURL:()=>root};
       queueMicrotask(()=>this.emit('ready'));
@@ -44,7 +45,7 @@ function fixture(t,{backend='solid',data=new Map(),initialize,nativeSolid=true}=
     disconnect(){this.connected=false;this.emit('disconnected');}
   }
   class Widget {attach(){}open(){}showChooseOrSignIn(){}}
-  const connection=connectApp(Flashcards,{RemoteStorage,Widget,nativeSolid});
+  const connection=connectApp(module,{RemoteStorage,Widget,nativeSolid});
   return {connection,data,root,webId,native,nativeCalls,alerts};
 }
 
@@ -84,6 +85,44 @@ test('an existing Solid consumer keeps adapter behavior until its native integra
   const adapter=connection.api,user=await connection.restore();
   assert.equal(connection.api,adapter);assert.equal(user.webId,adapter.webId);
   assert.ok(data.size>0);assert.equal(user.privateTypeIndexUrl,adapter.root+'settings/privateTypeIndex');
+});
+
+const RECIPE='https://schema.org/Recipe';
+const register=(api,forClass=RECIPE)=>api.fetch(api.root+'settings/privateTypeIndex',{method:'PATCH',headers:{'Content-Type':'application/sparql-update'},
+  body:`INSERT DATA { <#cookbook> <http://www.w3.org/ns/solid/terms#forClass> <${forClass}>; <http://www.w3.org/ns/solid/terms#instanceContainer> <${api.root}cookbook/>. }`});
+
+test('unless-copied opens the originals when the Pod has no copy, or one without a collection',async t=>{
+  const visited=new Map(),earlier=Recipes.builder(client(visited)).exports;
+  await earlier.initialize();
+  for(const data of [new Map(),visited]) {
+    const size=data.size,{connection,webId,nativeCalls}=fixture(t,{data,module:Recipes,nativeSolid:'unless-copied'});
+    const user=await connection.restore();
+    assert.equal(connection.api.nativeSolidDocuments,true);assert.equal(user.webId,webId);
+    assert.equal(data.size,size,'choosing the originals writes no records');assert.equal(nativeCalls.length,0);
+  }
+});
+
+test('unless-copied keeps an existing copy, also of a class the module does not know',async t=>{
+  for(const forClass of [RECIPE,'https://schema.org/TVSeries']) {
+    const data=new Map(),earlier=Recipes.builder(client(data)).exports;
+    await earlier.initialize();await register(earlier,forClass);
+    data.set('_rs/migration',{complete:true});
+    const {connection,nativeCalls}=fixture(t,{data,module:Recipes,nativeSolid:'unless-copied'});
+    const user=await connection.restore();
+    assert.equal(connection.api.nativeSolidDocuments,undefined);assert.equal(user.webId,connection.api.webId);
+    assert.equal(nativeCalls.length,0,'the copy is not imported again');
+  }
+});
+
+test('unless-copied finds a copy only the server has, and fails when the server cannot answer',async t=>{
+  const data=new Map(),earlier=Recipes.builder(client(data)).exports;
+  await earlier.initialize();await register(earlier);data.set('_rs/migration',{complete:true});
+  const remoteOnly=read=>async(path,maxAge)=>maxAge===false?undefined:read(path);
+  const found=fixture(t,{data,module:Recipes,nativeSolid:'unless-copied',getObject:remoteOnly});
+  await found.connection.restore();assert.equal(found.connection.api.nativeSolidDocuments,undefined);
+  const offline=()=>async(path,maxAge)=>{if(maxAge===0)throw Error('remote is not online');};
+  const failed=fixture(t,{module:Recipes,nativeSolid:'unless-copied',getObject:offline});
+  await assert.rejects(failed.connection.restore(),/not online/);
 });
 
 test('a disconnected preparation cannot publish a stale identity',async t=>{
