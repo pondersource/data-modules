@@ -18,6 +18,7 @@
     "test": "node --test test/*.test.js"
   },
   "devDependencies": {
+    "n3": "1.26.0",
     "remotestorage-module-documents": "0.2.1",
     "remotestoragejs": "2.0.0-beta.10",
     "uuid": "3.4.0"

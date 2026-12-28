@@ -1,9 +1,9 @@
 name: Notes data module
 on:
   push:
-    paths: ['notes/**', '.github/workflows/notes.yml']
+    paths: ['notes/**', 'native/**', '.github/workflows/notes.yml']
   pull_request:
-    paths: ['notes/**', '.github/workflows/notes.yml']
+    paths: ['notes/**', 'native/**', '.github/workflows/notes.yml']
 permissions:
   contents: read
 jobs:
