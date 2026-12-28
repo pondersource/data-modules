@@ -23,6 +23,12 @@ makes the `rdf` codec from a list of fields and their predicates. See
 
 Optional parts of a codec:
 
+- `rdf.fragment`: the name of a new record in its document, `#it` if left out.
+- `rdf.describesDocument`: statements about the document itself, such as when it
+  was made, do not keep a record from being deleted.
+- `solid(documents, N3)`: wraps the documents of a Solid Pod, for data that other
+  Solid apps spread over several documents. See
+  [`contacts/native`](../contacts/native/src/address-books.js).
 - `rdf.shared`: records may share a document with others. Deleting one then
   removes only its own statements. Set this when other apps keep all records in
   one document.

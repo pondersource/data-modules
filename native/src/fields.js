@@ -43,7 +43,12 @@ export const soukai = {
  *   items       instead of all others: a list of resources with fields of their own,
  *               {type, of, fields}, such as the times that a movie was watched. `of`
  *               is the predicate with which an item points to the record. In the
- *               record an item is {id, ...fields}; one without an id is new
+ *               record an item is {id, ...fields}; one without an id is new. Without
+ *               `of`, `predicates` are the links from the record to its items, such as
+ *               the phone numbers of a person. Some apps write such an item without an
+ *               address, so that it has no id here either
+ *   scheme      the value is an address of this scheme, such as 'mailto:', and the
+ *               record holds the text after it
  *
  * `partOf`: predicates with which other resources in the document say that they
  * belong to the record. Fields are read from those too, and they go with it.
@@ -123,43 +128,62 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
     quad.predicate.value === RDF_TYPE && quad.object.value === type);
 
   /** The items in a fixed order, because the order in a document means nothing. */
-  function itemsOf(id, {items}, quads) {
+  function itemsOf(id, {items, predicates}, quads) {
     const compare = (left, right) => left < right ? -1 : left > right ? 1 : 0;
     const rank = item => JSON.stringify([...Object.keys(items.fields).map(name => item[name] ?? ''), item.id]);
-    return quads.filter(quad => quad.predicate.value === items.of && quad.object.value === id &&
+    const found = items.of ? quads.filter(quad => quad.predicate.value === items.of && quad.object.value === id &&
       quad.subject.termType === 'NamedNode' && isType(quad.subject, items.type, quads))
-      .map(quad => ({id: quad.subject.value, ...recordOf(quad.subject.value, quads, items.fields)}))
-      .sort((left, right) => compare(rank(left), rank(right)));
+      .map(link => ({link, node: link.subject, item: {id: link.subject.value, ...recordOf(link.subject.value, quads, items.fields)}})) :
+      quads.filter(quad => quad.subject.value === id && predicates.includes(quad.predicate.value)).flatMap(link => {
+        const node = link.object, {value} = items.fields;
+        // Some apps write the value itself instead of a resource that has it.
+        if (isLiteral(node) || value?.scheme && node.value.startsWith(value.scheme)) return [{link, item: {value: textOf(node, value)}}];
+        const item = recordOf(node.value, quads, items.fields);
+        return Object.keys(item).length ? [{link, node, item: node.termType === 'BlankNode' ? item : {id: node.value, ...item}}] : [];
+      });
+    return found.sort((left, right) => compare(rank(left.item), rank(right.item)));
   }
 
   function changeItems(quads, id, field, value = [], graph) {
-    const {items} = field, left = new Map(itemsOf(id, field, quads).map(item => [item.id, item]));
-    for (const {id: known, ...item} of value) {
+    const {items} = field, left = itemsOf(id, field, quads);
+    for (const wanted of value) {
+      const {id: known, ...item} = wanted;
       const unknown = Object.keys(item).find(name => !Object.hasOwn(items.fields, name) && item[name] !== undefined);
       if (unknown) throw Error('This format has no place for "' + unknown + '"');
-      const before = left.get(known) || {}, node = left.has(known) ? known : id.split('#')[0] + '#' + crypto.randomUUID();
-      if (!left.delete(known)) {
-        quads = [...quads, statement(namedNode(node), namedNode(RDF_TYPE), namedNode(items.type), graph),
-          statement(namedNode(node), namedNode(items.of), namedNode(id), graph)];
+      const at = left.findIndex(entry => known ? entry.item.id === known : !entry.item.id && same(entry.item, item));
+      const [found] = at < 0 ? [] : left.splice(at, 1);
+      if (found && !known) continue;
+      const before = found?.item || {}, node = found ? known : id.split('#')[0] + '#' + crypto.randomUUID();
+      if (!found) {
+        quads = [...quads, ...(items.type ? [statement(namedNode(node), namedNode(RDF_TYPE), namedNode(items.type), graph)] : []),
+          items.of ? statement(namedNode(node), namedNode(items.of), namedNode(id), graph) :
+            statement(namedNode(id), namedNode(field.predicates[0]), namedNode(node), graph)];
       }
       for (const [name, part] of Object.entries(items.fields)) {
         if (!same(before[name], item[name] || undefined)) quads = change(quads, node, part, item[name] || undefined, graph);
       }
     }
-    const removed = new Set([...left.keys()].flatMap(node => [node, ...partsOf(node, quads)]));
-    return quads.filter(quad => !removed.has(quad.subject.value));
+    const links = new Set(left.map(({link}) => link));
+    const removed = new Set(left.flatMap(({node}) => node ? [node.value, ...partsOf(node.value, quads)] : []));
+    return quads.filter(quad => !links.has(quad) && !removed.has(quad.subject.value));
+  }
+
+  function textOf({value}, field) {
+    if (!field?.scheme || !value.startsWith(field.scheme)) return value;
+    const text = value.slice(field.scheme.length);
+    try { return decodeURIComponent(text); } catch { return text; }
   }
 
   function valueOf(id, field, quads) {
     if (field.items) {
-      const items = itemsOf(id, field, quads);
+      const items = itemsOf(id, field, quads).map(({item}) => item);
       return items.length ? items : undefined;
     }
     if (field.steps) {
       const texts = stepsOf(id, field, quads).map(step => step.text).filter(text => text !== undefined);
       return texts.length ? texts : undefined;
     }
-    const values = [...new Set(statementsOf(id, field, quads).map(quad => quad.object.value))];
+    const values = [...new Set(statementsOf(id, field, quads).map(quad => textOf(quad.object, field)))];
     if (field.many) return values.length ? values : undefined;
     return field.as === 'day' ? values[0]?.slice(0, 10) : values[0];
   }
@@ -170,7 +194,8 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
       .filter(([, value]) => value !== undefined));
   }
 
-  function term(value, {as = 'text'}, before) {
+  function term(value, {as = 'text', scheme}, before) {
+    if (scheme) return namedNode(iri(scheme + value.replaceAll('%', '%25')));
     // Keep the way in which the other app wrote it.
     if (as === 'link' && before?.termType === 'Literal') return literal(value, before.datatype);
     if (as === 'link' || as === 'topic' && isWebAddress(value)) return namedNode(iri(value));
@@ -201,8 +226,8 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
 
   return {
     types, partOf, shared,
-    partItems: Object.values(fields).flatMap(field => field.items ? [field.items] : []),
-    hasPart: Object.values(fields).flatMap(field => field.steps ? field.predicates : []),
+    partItems: Object.values(fields).flatMap(field => field.items?.of ? [field.items] : []),
+    hasPart: Object.values(fields).flatMap(field => field.steps || field.items && !field.items.of ? field.predicates : []),
     read(text, {baseIRI}) {
       const quads = parse(text, baseIRI);
       const subjects = new Set(quads.filter(quad => quad.predicate.value === RDF_TYPE && types.includes(quad.object.value) &&
@@ -222,7 +247,7 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
       const type = quads.find(quad => quad.subject.value === id && quad.predicate.value === RDF_TYPE && types.includes(quad.object.value));
       if (!type) throw Error('This document does not hold the record');
       const inside = Object.values(fields).flatMap(field => field.steps ? stepsOf(id, field, quads).map(step => step.link.object.value) :
-        field.items ? itemsOf(id, field, quads).map(item => item.id) : []);
+        field.items ? itemsOf(id, field, quads).flatMap(({node}) => node ? [node.value] : []) : []);
       const parts = new Set([id, ...inside].flatMap(item => [...partsOf(item, quads)]));
       checkChange(quads.filter(quad => parts.has(quad.subject.value)));
       const before = recordOf(id, quads);

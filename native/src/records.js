@@ -5,13 +5,13 @@
  *
  *   get(id), getAll(), create(record) -> id, update(id, changes), delete(id)
  */
-/** The record in a document that was made here, which holds nothing else. */
+/** The record in a document that was made here, which holds nothing else. A codec may choose another name. */
 const OWN_RECORD = '#it';
 const RDF_TYPE = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type';
 const key = term => term.termType + ':' + term.value;
 
 /** Splits the document into the statements about this record and all others. */
-function separate(subject, document, Parser, {partOf = [], hasPart = [], partItems = []}) {
+function separate(subject, document, Parser, {partOf = [], hasPart = [], partItems = [], describesDocument = false}) {
   const quads = new Parser({baseIRI: document.address, blankNodePrefix: ''}).parse(document.text);
   const part = term => term.termType === 'BlankNode' ||
     document.ownedPrefix && term.termType === 'NamedNode' && term.value.startsWith(document.ownedPrefix);
@@ -27,6 +27,7 @@ function separate(subject, document, Parser, {partOf = [], hasPart = [], partIte
       if (key(quad.object) === current && (partOf.includes(quad.predicate.value) || isItem(quad))) owned.add(key(quad.subject));
     }
   }
+  if (describesDocument) owned.add('NamedNode:' + document.address);
   const others = quads.filter(quad => quad.graph.termType !== 'DefaultGraph' || !owned.has(key(quad.subject)));
   return {others, entangled: others.some(quad => quad.object.termType !== 'Literal' &&
     key(quad.object) !== 'NamedNode:' + subject && owned.has(key(quad.object)))};
@@ -42,11 +43,15 @@ function separate(subject, document, Parser, {partOf = [], hasPart = [], partIte
  *   hasPart                    optional; the other way round, such as the steps of a recipe
  *   partItems                  optional; [{type, of}], resources of this class that
  *                              point to the record with `of`, such as when it was watched
+ *   fragment                   optional; the name of a new record in its document, '#it' if left out
+ *   describesDocument          optional; statements about the document itself, such as
+ *                              when it was made, do not keep a record from being deleted
  *   shared                     optional; delete a record from a document that holds
  *                              more. Without it, such a document is left alone.
  */
 export function rdfRecords({documents, codec, Parser, Writer, onUnreadable = (address, error) =>
   console.warn('Skipped ' + address + ': ' + error.message)}) {
+  const ownRecord = codec.fragment || OWN_RECORD;
   async function open(id) {
     const document = await documents.read(id);
     const entries = codec.read(document.text, {baseIRI: document.address});
@@ -73,8 +78,8 @@ export function rdfRecords({documents, codec, Parser, Writer, onUnreadable = (ad
       return result;
     },
     async create(record) {
-      const address = await documents.create(id => codec.write(record, {id: id + OWN_RECORD}), codec.types[0]);
-      return address + OWN_RECORD;
+      const address = await documents.create(id => codec.write(record, {id: id + ownRecord}), codec.types[0]);
+      return address + ownRecord;
     },
     async update(id, changes) {
       const current = await open(id);
@@ -90,7 +95,7 @@ export function rdfRecords({documents, codec, Parser, Writer, onUnreadable = (ad
         throw Error('This document also contains other data, so it is not deleted');
       }
       // Another app may have registered its one document for all records, so leave it there when it is empty.
-      if (others.length || codec.shared && !current.id.endsWith(OWN_RECORD)) {
+      if (others.length || codec.shared && !current.id.endsWith(ownRecord)) {
         await documents.replace(current.document, new Writer({format: 'N-Quads'}).quadsToString(others));
       } else await documents.remove(current.document);
     }
