@@ -5,35 +5,45 @@
  *
  *   get(id), getAll(), create(record) -> id, update(id, changes), delete(id)
  */
+/** The record in a document that was made here, which holds nothing else. */
+const OWN_RECORD = '#it';
 const key = term => term.termType + ':' + term.value;
 
-/** Whether deleting the document would delete nothing but this record. */
-function holdsOnly(subject, document, Parser) {
+/** Splits the document into the statements about this record and all others. */
+function separate(subject, document, Parser, partOf) {
   const quads = new Parser({baseIRI: document.address, blankNodePrefix: ''}).parse(document.text);
-  if (quads.some(quad => quad.graph.termType !== 'DefaultGraph')) return false;
   const part = term => term.termType === 'BlankNode' ||
     document.ownedPrefix && term.termType === 'NamedNode' && term.value.startsWith(document.ownedPrefix);
   const owned = new Set(['NamedNode:' + subject]);
+  for (const quad of quads) {
+    if (partOf.includes(quad.predicate.value) && quad.object.value === subject) owned.add(key(quad.subject));
+  }
   // A set also visits the members that are added while it is iterated.
   for (const current of owned) {
     for (const quad of quads) if (key(quad.subject) === current && part(quad.object)) owned.add(key(quad.object));
   }
-  return quads.every(quad => owned.has(key(quad.subject)));
+  const others = quads.filter(quad => quad.graph.termType !== 'DefaultGraph' || !owned.has(key(quad.subject)));
+  return {others, entangled: others.some(quad => part(quad.object) && owned.has(key(quad.object)))};
 }
 
 /**
  * Records in RDF documents. The codec has:
  *   types                      the classes it reads; the first is used for new records
  *   read(text, {baseIRI})      -> [{id, record}]
+ *                              or {id, error} for a record that can not be read
  *   write(record, {id, text})  -> the full RDF text; `text` is the current document
+ *   partOf                     optional; predicates that make a resource part of a record
+ *   shared                     optional; delete a record from a document that holds
+ *                              more. Without it, such a document is left alone.
  */
-export function rdfRecords({documents, codec, Parser, onUnreadable = (address, error) =>
+export function rdfRecords({documents, codec, Parser, Writer, onUnreadable = (address, error) =>
   console.warn('Skipped ' + address + ': ' + error.message)}) {
   async function open(id) {
     const document = await documents.read(id);
     const entries = codec.read(document.text, {baseIRI: document.address});
     const entry = entries.find(item => item.id === id) || (!id.includes('#') && entries.length === 1 ? entries[0] : undefined);
     if (!entry) throw Error('This document does not hold the requested record');
+    if (entry.error) throw entry.error;
     return {document, ...entry};
   }
   return {
@@ -45,14 +55,17 @@ export function rdfRecords({documents, codec, Parser, onUnreadable = (address, e
       for (const address of await documents.list(codec.types)) {
         try {
           const {text} = await documents.read(address);
-          for (const {id, record} of codec.read(text, {baseIRI: address})) result[id] = record;
+          for (const {id, record, error} of codec.read(text, {baseIRI: address})) {
+            if (error) onUnreadable(id, error);
+            else result[id] = record;
+          }
         } catch (error) { onUnreadable(address, error); }
       }
       return result;
     },
     async create(record) {
-      const address = await documents.create(id => codec.write(record, {id: id + '#it'}), codec.types[0]);
-      return address + '#it';
+      const address = await documents.create(id => codec.write(record, {id: id + OWN_RECORD}), codec.types[0]);
+      return address + OWN_RECORD;
     },
     async update(id, changes) {
       const current = await open(id);
@@ -63,10 +76,14 @@ export function rdfRecords({documents, codec, Parser, onUnreadable = (address, e
     },
     async delete(id) {
       const current = await open(id);
-      if (!holdsOnly(current.id, current.document, Parser)) {
+      const {others, entangled} = separate(current.id, current.document, Parser, codec.partOf || []);
+      if (others.length && (!codec.shared || entangled)) {
         throw Error('This document also contains other data, so it is not deleted');
       }
-      await documents.remove(current.document);
+      // Another app may have registered its one document for all records, so leave it there when it is empty.
+      if (others.length || codec.shared && !current.id.endsWith(OWN_RECORD)) {
+        await documents.replace(current.document, new Writer({format: 'N-Quads'}).quadsToString(others));
+      } else await documents.remove(current.document);
     }
   };
 }
@@ -86,11 +103,56 @@ const TABLE = 'https://atomicdata.dev/classes/Table';
  *   read(get, {id})            -> record
  *   write(record)              -> {property: value}, leaving out empty ones
  *   checkChange(property, get) optional; throws when a property may not be changed
+ *   labels                     optional; {[property]: {class, read(get), write(text)}} for a
+ *                              list of resources that the record holds as texts, such as tags
  */
 export function atomicRecords({store, table, parent, codec, onUnreadable = (address, error) =>
   console.warn('Skipped ' + address + ': ' + error.message)}) {
   const classesOf = resource => resource.get(IS_A) || [];
-  const record = resource => codec.read(property => resource.get(property), {id: resource.subject});
+  const labels = codec.labels || {};
+  async function labelOf(subject, {read}) {
+    try {
+      const resource = await store.getResource(subject);
+      if (!resource.error) return {subject, text: read(property => resource.get(property))};
+    } catch { /* It was deleted, or this app may not see it. It then stays as it is. */ }
+    return {subject};
+  }
+  /** The resource, with the texts and addresses of its labels. `known` saves reading the same ones again. */
+  async function load(id, known = new Map()) {
+    const resource = await open(id), linked = {};
+    for (const [property, label] of Object.entries(labels)) {
+      linked[property] = await Promise.all((resource.get(property) || []).map(subject => {
+        if (!known.has(subject)) known.set(subject, labelOf(subject, label));
+        return known.get(subject);
+      }));
+    }
+    return {resource, linked};
+  }
+  const texts = entries => [...new Set(entries.map(({text}) => text).filter(Boolean))];
+  const record = ({resource, linked}) => codec.read(property => linked[property] ? texts(linked[property]) : resource.get(property),
+    {id: resource.subject});
+  /** Addresses for these texts: those that the row has, others in the table or drive, and else new ones. */
+  async function subjectsFor(property, wanted, current, table) {
+    const label = labels[property], left = new Set(wanted);
+    const kept = current.filter(({text}) => !text || wanted.includes(text));
+    for (const {text} of kept) left.delete(text);
+    const subjects = kept.map(({subject}) => subject);
+    if (!left.size) return subjects;
+    for (const subject of await query(IS_A, label.class)) {
+      if (!left.size) break;
+      const found = await store.getResource(subject).catch(() => undefined);
+      // Choices of a select column have the same class, but belong to that column.
+      if (!found || found.error || ![table, parent].filter(Boolean).includes(found.get(PARENT))) continue;
+      const text = label.read(name => found.get(name));
+      if (left.delete(text)) subjects.push(subject);
+    }
+    for (const text of left) {
+      const made = await store.newResource({parent: table, isA: [label.class], propVals: label.write(text)});
+      check(made)(await made.save());
+      subjects.push(made.subject);
+    }
+    return subjects;
+  }
   /**
    * `@tomic/lib` tells what happened to a save. `offline` is stored on the
    * device and sent later, but `queued` is not stored at all. Inside an Atomic
@@ -129,22 +191,25 @@ export function atomicRecords({store, table, parent, codec, onUnreadable = (addr
   const findTable = () => finding ||= target().finally(() => { finding = undefined; });
   return {
     backend: 'atomic',
-    async get(id) { return record(await open(id)); },
+    async get(id) { return record(await load(id)); },
     async getAll() {
-      const result = {};
+      const result = {}, known = new Map();
       for (const subject of await query(IS_A, codec.class)) {
-        try { result[subject] = record(await open(subject)); } catch (error) { onUnreadable(subject, error); }
+        try { result[subject] = record(await load(subject, known)); } catch (error) { onUnreadable(subject, error); }
       }
       return result;
     },
     async create(value) {
-      const propVals = codec.write(value);
-      const made = await store.newResource({parent: await findTable(), isA: [codec.class], propVals});
+      const propVals = codec.write(value), table = await findTable();
+      for (const property of Object.keys(labels)) {
+        if (propVals[property]) propVals[property] = await subjectsFor(property, propVals[property], [], table);
+      }
+      const made = await store.newResource({parent: table, isA: [codec.class], propVals});
       check(made)(await made.save());
       return made.subject;
     },
     async update(id, changes) {
-      const resource = await open(id), before = record(resource);
+      const current = await load(id), {resource} = current, before = record(current);
       const old = codec.write(before), next = codec.write({...before, ...structuredClone(changes)});
       let changed = false;
       // Leave every property alone whose meaning did not change.
@@ -152,11 +217,13 @@ export function atomicRecords({store, table, parent, codec, onUnreadable = (addr
         if (JSON.stringify(old[property]) === JSON.stringify(next[property])) continue;
         codec.checkChange?.(property, name => resource.get(name));
         changed = true;
-        if (next[property] === undefined) await resource.remove(property);
-        else await resource.set(property, next[property]);
+        const value = labels[property] ?
+          await subjectsFor(property, next[property] || [], current.linked[property], resource.get(PARENT)) : next[property];
+        if (value === undefined || labels[property] && !value.length) await resource.remove(property);
+        else await resource.set(property, value);
       }
       if (changed) check(resource)(await resource.save());
-      return record(resource);
+      return record(await load(id));
     },
     async delete(id) { await (await open(id)).destroy(); }
   };

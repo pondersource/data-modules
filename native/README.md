@@ -17,11 +17,25 @@ the same backend can use them.
 [`calendar/vanilla/src/native.js`](../calendar/vanilla/src/native.js) is the
 first example. The calling package supplies N3.
 
+For a type with plain fields, `fieldsCodec` in [`src/fields.js`](src/fields.js)
+makes the `rdf` codec from a list of fields and their predicates. See
+[`bookmarks/native`](../bookmarks/native/src/index.js).
+
+Optional parts of a codec:
+
+- `rdf.shared`: records may share a document with others. Deleting one then
+  removes only its own statements. Set this when other apps keep all records in
+  one document.
+- `rdf.partOf`: predicates with which a resource says that it belongs to a
+  record, so that it is deleted along with it.
+- `atomic.labels`: a list of Atomic resources that the record holds as texts,
+  such as tags. Existing ones are used again and missing ones are made.
+
 Rules that hold for every type:
 
 - Changes on Solid and LWS use `If-Match`. A document that changed elsewhere
   gives a `NativeConflict`, and nothing is overwritten.
-- `delete` refuses a document that also holds other data.
+- `delete` refuses a document that also holds other data, unless the codec is `shared`.
 - NextGraph gets only the triples that changed, so that edits on two devices merge.
 - Atomic rows change only in the properties whose meaning changed.
 - A document that can not be read is skipped and passed to `onUnreadable`.
