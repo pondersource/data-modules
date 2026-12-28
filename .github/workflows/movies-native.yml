@@ -1,0 +1,23 @@
+name: Movies in native formats
+on:
+  pull_request:
+    paths:
+      - 'movies/*'
+      - 'movies/test/**'
+      - 'native/**'
+      - '.github/workflows/movies-native.yml'
+permissions:
+  contents: read
+jobs:
+  movies:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: movies
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit
+      - run: npm test

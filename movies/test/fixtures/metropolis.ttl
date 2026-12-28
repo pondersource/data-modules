@@ -1,0 +1,21 @@
+# In the shape that Media Kraken (soukai-solid 0.4) writes, plus a statement that it does not know.
+@prefix schema: <https://schema.org/> .
+@prefix terms: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<#it>
+    a schema:Movie ;
+    schema:name "Metropolis" ;
+    schema:datePublished "1927-02-06T00:00:00.000Z"^^xsd:dateTime ;
+    schema:image "https://image.tmdb.org/t/p/w500/hUK9rewffKGqtXynH5SW3v9hzcu.jpg" ;
+    schema:sameAs <https://www.imdb.com/title/tt0017136>, <https://www.themoviedb.org/movie/19> ;
+    schema:director "Fritz Lang" ;
+    terms:created "2021-09-03T14:40:00Z"^^xsd:dateTime ;
+    terms:modified "2021-09-03T14:40:00Z"^^xsd:dateTime .
+
+<#first>
+    a schema:WatchAction ;
+    schema:object <#it> ;
+    schema:startTime "2021-09-03T20:00:00Z"^^xsd:dateTime ;
+    schema:endTime "2021-09-03T20:00:00Z"^^xsd:dateTime ;
+    terms:created "2021-09-03T20:00:00Z"^^xsd:dateTime .

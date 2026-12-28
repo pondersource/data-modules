@@ -11,7 +11,7 @@ import { parseMovies } from './movies.ts';
 import {calendarModule,calendarRDF,nativeCalendar} from './calendar.js';
 import * as N3 from 'n3';
 import {createNativeRecipes} from '../../recipes/native.js';
-const nativeRecipes=createNativeRecipes(N3);
+import {createNativeMovies} from '../../movies/native.js';
 export { parseRecipes,parseMovies };
 /** Canonical JSON events plus lossless explicit RDF, Atomic and iCalendar codecs. */
 export const Calendar = {name:'calendar',builder(client){
@@ -58,14 +58,15 @@ export function dataModule(name, classes, helpers={}, domain=()=>({})) {
   }};
 }
 const RecipesRdf = dataModule('recipes',['https://schema.org/Recipe'],{parseRecipes});
-export const Recipes = {name:'recipes',builder(client,publicClient){
-  const {exports}=RecipesRdf.builder(client,publicClient);
-  const permission=mode=>client.storage?.access?client.storage.access.checkPermission('recipes',mode):true;
-  // Recipes in the backend's own format, so that other apps there can use them too.
-  exports.native=connection=>nativeRecipes(connection,{permission});
+/** Adds records in the backend's own format, so that other apps there can use them too. */
+const withNative=({name,builder},open)=>({name,builder(client,publicClient){
+  const {exports}=builder(client,publicClient);
+  const permission=mode=>client.storage?.access?client.storage.access.checkPermission(name,mode):true;
+  exports.native=connection=>open(connection,{permission});
   return {exports};
-}};
-export const Movies = dataModule('movies',['https://schema.org/Movie','https://schema.org/WatchAction'],{parseMovies});
+}});
+export const Recipes = withNative(RecipesRdf,createNativeRecipes(N3));
+export const Movies = withNative(dataModule('movies',['https://schema.org/Movie','https://schema.org/WatchAction'],{parseMovies}),createNativeMovies(N3));
 const FlashcardsRdf = dataModule('flashcards',['https://solid-memo.com/ns/vocab/v1.ttl#Instance'],{},flashcardsDomain);
 export const Flashcards = {name:'flashcards',builder(client,publicClient){
   const legacy=LegacyFlashcards.builder(client).exports;
