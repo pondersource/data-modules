@@ -8128,39 +8128,6 @@ var PonderSourceModules = (() => {
     parseRecipes: () => parseRecipes
   });
 
-  // src/native-solid.js
-  function nativeSolidView({ fetch: authenticatedFetch, webId, root, adapter }, helpers2, domain, permission = () => true) {
-    const pod = new URL(root);
-    if (!pod.pathname.endsWith("/") || pod.search || pod.hash || pod.username || pod.password || !(pod.protocol === "https:" || pod.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(pod.hostname))) throw Error("Choose an HTTPS Solid Pod root (or localhost)");
-    if (typeof authenticatedFetch !== "function") throw Error("A Solid session fetch is required");
-    const profile = new URL(webId);
-    profile.hash = "";
-    if (profile.username || profile.password || !["https:", "http:"].includes(profile.protocol)) throw Error("Unsupported Solid identity URL");
-    const scoped = async (input, init) => {
-      const url = new URL(input instanceof Request ? input.url : String(input), pod);
-      if (url.username || url.password || /%(?:2f|5c)/i.test(url.pathname) || !["https:", "http:"].includes(url.protocol)) throw Error("Unsupported Solid document URL");
-      const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
-      const own = url.href.startsWith(pod.href), read = ["GET", "HEAD"].includes(method);
-      if (!permission(read ? "r" : "rw")) return new Response(null, { status: 403 });
-      if (!own && !read) return new Response(null, { status: 403 });
-      if (own || url.href.split("#")[0] === profile.href) return authenticatedFetch(input instanceof Request ? input : url.href, init);
-      return publicRead(input, init, pod);
-    };
-    const api = { ...helpers2, nativeSolidDocuments: true, root: pod.href, webId, fetch: scoped };
-    if (adapter) Object.defineProperty(api, "adapter", { value: adapter, enumerable: true });
-    return Object.assign(api, domain(api));
-  }
-  function publicRead(input, init, base) {
-    const request = new Request(input instanceof Request ? input : new URL(String(input), base), init);
-    if (!["GET", "HEAD"].includes(request.method)) return Promise.resolve(new Response(null, { status: 403 }));
-    return globalThis.fetch(request.url, {
-      method: request.method,
-      credentials: "omit",
-      signal: request.signal,
-      headers: { Accept: request.headers.get("Accept") || "*/*" }
-    });
-  }
-
   // node_modules/n3/src/index.js
   var src_exports = {};
   __export(src_exports, {
@@ -11622,6 +11589,39 @@ var PonderSourceModules = (() => {
     termToId
   };
 
+  // src/native-solid.js
+  function nativeSolidView({ fetch: authenticatedFetch, webId, root, adapter }, helpers2, domain, permission = () => true) {
+    const pod = new URL(root);
+    if (!pod.pathname.endsWith("/") || pod.search || pod.hash || pod.username || pod.password || !(pod.protocol === "https:" || pod.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(pod.hostname))) throw Error("Choose an HTTPS Solid Pod root (or localhost)");
+    if (typeof authenticatedFetch !== "function") throw Error("A Solid session fetch is required");
+    const profile = new URL(webId);
+    profile.hash = "";
+    if (profile.username || profile.password || !["https:", "http:"].includes(profile.protocol)) throw Error("Unsupported Solid identity URL");
+    const scoped = async (input, init) => {
+      const url = new URL(input instanceof Request ? input.url : String(input), pod);
+      if (url.username || url.password || /%(?:2f|5c)/i.test(url.pathname) || !["https:", "http:"].includes(url.protocol)) throw Error("Unsupported Solid document URL");
+      const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
+      const own = url.href.startsWith(pod.href), read = ["GET", "HEAD"].includes(method);
+      if (!permission(read ? "r" : "rw")) return new Response(null, { status: 403 });
+      if (!own && !read) return new Response(null, { status: 403 });
+      if (own || url.href.split("#")[0] === profile.href) return authenticatedFetch(input instanceof Request ? input : url.href, init);
+      return publicRead(input, init, pod);
+    };
+    const api = { ...helpers2, nativeSolidDocuments: true, root: pod.href, webId, fetch: scoped };
+    if (adapter) Object.defineProperty(api, "adapter", { value: adapter, enumerable: true });
+    return Object.assign(api, domain(api));
+  }
+  function publicRead(input, init, base) {
+    const request = new Request(input instanceof Request ? input : new URL(String(input), base), init);
+    if (!["GET", "HEAD"].includes(request.method)) return Promise.resolve(new Response(null, { status: 403 }));
+    return globalThis.fetch(request.url, {
+      method: request.method,
+      credentials: "omit",
+      signal: request.signal,
+      headers: { Accept: request.headers.get("Accept") || "*/*" }
+    });
+  }
+
   // src/public-resources.js
   var { namedNode: namedNode2, quad: quad2 } = N3DataFactory_default;
   function publicResources({ privateClient, publicClient, store, root }) {
@@ -11981,6 +11981,16 @@ var PonderSourceModules = (() => {
     };
     let queue = Promise.resolve();
     return {
+      /** Read a record without its folder listing. maxAge is BaseClient's: false
+       * reads only what this device has, 0 asks the server and rejects if it can't. */
+      async peek(url, maxAge) {
+        for (const path of [await compactPath(url), legacyPath(url)]) {
+          const record = await client.getObject(path, maxAge);
+          if (!record) continue;
+          if (record.url !== url) throw Error("Resource identity does not match its storage key");
+          return record.resource;
+        }
+      },
       async get(url) {
         const { record } = await locate(url);
         if (!record) return void 0;
@@ -20384,7 +20394,8 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
       const current = generation, adapter = rs[module.name];
       adapter.configureSync(() => rs.startSync());
       let api = adapter;
-      if (rs.backend === "solid" && nativeSolid) {
+      const native = rs.backend === "solid" && (nativeSolid === "unless-copied" ? !await adapter.hasCollection() : nativeSolid);
+      if (native) {
         const session = rs.solid.getSession();
         if (!session?.info?.webId) throw Error("The Solid session has no identity");
         api = adapter.nativeSolid({ fetch: session.fetch.bind(session), webId: session.info.webId, root: rs.solid.getPodURL() });
@@ -20465,6 +20476,11 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
     api.nativeSolid = (context) => nativeSolidView(context, api, calendarRDF, (mode) => client.storage?.access ? client.storage.access.checkPermission("calendar", mode) : true);
     return { exports: api };
   } };
+  var FOR_CLASS = "http://www.w3.org/ns/solid/terms#forClass";
+  function registers(resource, classes) {
+    const names = new Set(classes.map((name) => name.replace(/^https?:/, "")));
+    return new N3Parser().parse((resource?.triples || []).join("\n")).some(({ predicate, object }) => predicate.value === FOR_CLASS && names.has(object.value.replace(/^https?:/, "")));
+  }
   function dataModule(name, classes, helpers2 = {}, domain = () => ({})) {
     return { name, builder(privateClient, publicClient) {
       const store = createResourceStore(privateClient, name);
@@ -20481,6 +20497,12 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
           await privateClient.storeObject("migration", "_rs/migration", { complete: true });
         },
         importSolid: (fetcher, webId) => importSolid({ fetcher, webId, classes, root, store, fetch }),
+        /** Whether the module's own records include a registered collection. */
+        async hasCollection() {
+          const url = root + "settings/privateTypeIndex";
+          for (const maxAge of [false, 0]) if (registers(await store.peek(url, maxAge), classes)) return true;
+          return false;
+        },
         root,
         webId: root + "profile/card#me",
         classes,

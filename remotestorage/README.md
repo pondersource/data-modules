@@ -121,10 +121,8 @@ Solid document URLs using the authenticated fetch owned by rs.js's Solid backend
 Native operations can read/edit those original resources in place. Writes are
 fenced to the selected root; foreign read requests carry no Pod credentials.
 Unit fixtures verify original-URL read/edit/readback with unknown fields retained.
-This is not yet a real-server certification or the default consumer-app mode:
-the migration choice for existing JSON-adapter data is pending. Existing app
-connections continue using their prior copy-based adapter until that choice is
-implemented and tested.
+It is not the default for `connectApp`; see the next section for the options.
+People who already have a copy keep it: moving a copy back is not implemented.
 
 ## Source-aware native Solid consumers
 
@@ -142,6 +140,15 @@ URLs through the scoped native fetch. Foreign reads omit credentials and foreign
 writes are refused. Request objects retain their method, headers, body and
 cancellation semantics; storage/integrity failures reject as failed fetches,
 not absent documents.
+
+An application that reads one collection, not both, uses
+`connectApp(..., {nativeSolid:'unless-copied'})`. It opens the original documents,
+unless the module's own records in that Pod already register a collection; then it
+keeps editing that copy, exactly as before. `api.hasCollection()` makes the check.
+It looks on the device first and then asks the server. Without an answer from the
+server the connection does not open: it waits for the next sync, or fails with a
+message when rs.js is offline. Nothing is moved from a copy to the
+originals. Check `api.nativeSolidDocuments` to know which one is open.
 
 Flashcards provides `storageSources()` and `identityFor(url)`. A source-aware
 consumer reads both type indexes, handles only a missing optional adapter profile

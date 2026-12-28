@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {Parser} from 'n3';
 import {nativeSolidView} from './native-solid.js';
 import { publicResources } from './public-resources.js';
 import LegacyFlashcards from './flashcards-legacy.js';
@@ -16,6 +17,13 @@ export const Calendar = {name:'calendar',builder(client){
   api.nativeSolid=context=>nativeSolidView(context,api,calendarRDF,mode=>client.storage?.access?client.storage.access.checkPermission('calendar',mode):true);
   return {exports:api};
 }};
+const FOR_CLASS='http://www.w3.org/ns/solid/terms#forClass';
+/** Whether a stored type index registers one of the classes, under http or https. */
+function registers(resource,classes) {
+  const names=new Set(classes.map(name=>name.replace(/^https?:/,'')));
+  return new Parser().parse((resource?.triples||[]).join('\n'))
+    .some(({predicate,object})=>predicate.value===FOR_CLASS&&names.has(object.value.replace(/^https?:/,'')));
+}
 /** The module owns the storage API; apps receive only its domain and RDF interfaces. */
 export function dataModule(name, classes, helpers={}, domain=()=>({})) {
   return {name,builder(privateClient,publicClient) {
@@ -31,6 +39,13 @@ export function dataModule(name, classes, helpers={}, domain=()=>({})) {
         await privateClient.storeObject('migration','_rs/migration',{complete:true});
       },
       importSolid:(fetcher,webId)=>importSolid({fetcher,webId,classes,root,store,fetch}),
+      /** Whether the module's own records include a registered collection. */
+      async hasCollection() {
+        const url=root+'settings/privateTypeIndex';
+        // Local records first, so an unsent one counts; then the server's own answer, which rs.js retries until there is one.
+        for(const maxAge of [false,0])if(registers(await store.peek(url,maxAge),classes))return true;
+        return false;
+      },
       root,webId:root+'profile/card#me',classes,fetch,
       // Solid Memo's existing RDF adapters can use the exact resource-store contract.
       resources:store,
