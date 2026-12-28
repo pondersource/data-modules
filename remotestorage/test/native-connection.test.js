@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Flashcards,Recipes} from '../src/index.js';
+import {Flashcards,Movies,Recipes} from '../src/index.js';
 import {connectApp} from '../src/connection.js';
 import {createLocalPod} from '../src/resource-pod.ts';
 
@@ -70,6 +70,16 @@ test('Solid opens original identity/documents and retains the exact adapter with
   assert.equal(nativeCalls.length,1,'adapter I/O never goes to native network fetch');
   const refused=await connection.fetch('https://outside.example/data',{method:'PUT',body:'no'});
   assert.equal(refused.status,403);assert.equal(nativeCalls.length,1);
+});
+
+test('records in the native format stay available when the originals are open',async t=>{
+  for(const module of [Recipes,Movies,Flashcards]) {
+    const {connection}=fixture(t,{module}),adapter=connection.api;
+    await connection.restore();
+    assert.equal(connection.api.nativeSolidDocuments,true);
+    assert.equal(typeof connection.api.native,'function',module.name);
+    assert.equal(connection.api.native,adapter.native,module.name);
+  }
 });
 
 test('other providers retain their initialized adapter identity',async t=>{

@@ -21992,6 +21992,8 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
     const { exports } = builder(client, publicClient);
     const permission = (mode) => client.storage?.access ? client.storage.access.checkPermission(name, mode) : true;
     exports.native = (connection) => open(connection, { permission });
+    const { nativeSolid } = exports;
+    exports.nativeSolid = (context) => Object.assign(nativeSolid(context), { native: exports.native });
     return { exports };
   } });
   var Recipes = withNative(RecipesRdf, createNativeRecipes(src_exports));

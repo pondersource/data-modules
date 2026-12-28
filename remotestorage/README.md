@@ -150,6 +150,10 @@ server the connection does not open: it waits for the next sync, or fails with a
 message when rs.js is offline. Nothing is moved from a copy to the
 originals. Check `api.nativeSolidDocuments` to know which one is open.
 
+`api.native(connection)` always works on the original documents, also while the
+connection keeps using a copy. Do not combine it with `connection.fetch` then,
+because the two would edit different records.
+
 Flashcards provides `storageSources()` and `identityFor(url)`. A source-aware
 consumer reads both type indexes, handles only a missing optional adapter profile
 as absent, and edits each registration under its original identity. Native
