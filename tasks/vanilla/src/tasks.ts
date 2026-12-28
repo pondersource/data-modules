@@ -310,12 +310,12 @@ export async function fetchContainerAndTracker(
 }
 
 
-function turtleLiteral(value: string): string {
+export function turtleLiteral(value: string): string {
   if (typeof value !== 'string') throw new TypeError('Expected text');
   return JSON.stringify(value);
 }
 
-function turtleIri(value: string): string {
+export function turtleIri(value: string): string {
   if (typeof value !== 'string' || /[<>"{}|^\x60\\\u0000-\u0020]/u.test(value)) {
     throw new TypeError('Expected an absolute IRI without Turtle delimiters');
   }

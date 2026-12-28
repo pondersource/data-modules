@@ -40,6 +40,7 @@ export const Tasks=dataModule('tasks',[
   openFocus:models=>tasks.openFocus(api.fetch,models),
   readFocusDocument:url=>tasks.readFocusDocument(url,api.fetch),
   parseSchemaTasks:tasks.parseSchemaTasks,
+  openBoard:url=>tasks.openBoard(url,api.fetch),
   fetchTracker:uri=>tasks.fetchTracker(uri,api.fetch),
   fetchContainer:uri=>tasks.fetchContainer(uri,api.fetch),
   fetchContainerAndTracker:uri=>tasks.fetchContainerAndTracker(uri,api.fetch),

@@ -158,3 +158,6 @@ Tasks additionally exports `focusSchemas`, `openFocus(models)` and
 classes, while the module owns their fetch and native schema/history operations.
 The domain bundle also exports `connectApp` and the schema definitions for app
 boot without a second module bundle.
+
+`api.openBoard(url)` reads and changes a Solid Kanban folder or a SolidOS tracker
+as a board with columns. See [Boards](../tasks/vanilla/README.md#boards).

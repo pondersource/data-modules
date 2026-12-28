@@ -6,7 +6,7 @@ Data schemas supported:
 * Solid OS Issue Pane (using `index.ttl#this` and `state.ttl`)
   with the standard Open and Closed states or a tracker's own states
 * [Solid Tasks](https://github.com/solid-apps/tasks) and [Solid Kanban](https://github.com/solid-apps/kanban)
-  (one `wf:Tracker` file per list or column, with `ical:Vtodo` tasks in it; read-only)
+  (one `wf:Tracker` file per list or column, with `ical:Vtodo` tasks in it)
 * [Solid Hello World](https://hello.0data.app/solid/) (using one file per task, with `schema:Action`)
 
 ### Usage
@@ -51,13 +51,42 @@ console.log(commentUri);
 This will result in an issue and a comment being created in that tracker:
 ![screenshot](https://github.com/user-attachments/assets/8d0a1aef-94c8-4c41-848d-d21edfe5f116)
 
+### Boards
+
+`openBoard(url, fetch)` opens a board of either format through one interface:
+
+| URL | Format |
+| --- | --- |
+| A folder, such as `<pod>/public/tracker/` | Solid Kanban and Solid Tasks: one file per column |
+| A tracker, such as `<pod>/tasks/index.ttl#this` | SolidOS: the tracker's states are the columns |
+
+```ts
+import { openBoard } from 'solid-data-module-tasks';
+
+const board = await openBoard('https://example.org/public/tracker/', authenticatedFetch);
+const { columns, tasks } = await board.read();
+const id = await board.addTask({ title: 'Buy milk', column: columns[0].id });
+const moved = await board.moveTask(id, { column: columns[1].id, before: tasks[0].id });
+await board.updateTask(moved, { done: true });
+```
+
+* A column and `done` are separate. In Solid Kanban a card in a column called "Done" can still be open.
+  In SolidOS the state decides, so its columns have `closed`, and changing `done` moves the task.
+* `moveTask` returns the task's id, because a Solid Kanban card that moves to another file gets another address.
+* SolidOS trackers have no due dates, no order within a column (`ordered` is false) and no `addColumn`.
+* Data the module does not know stays where it is.
+* A save uses the server's ETag. If someone else saved in the meantime, the change is applied to their version.
+  When that is not possible, the call throws `BoardConflict`.
+* Moving a Solid Kanban card saves two files, the new column first. If the second save fails, the board shows the
+  card once, in its new column, and the next change to the card removes the old copy.
+
 ### SolidFocus / Schema.org task reader
 
 `parseSchemaTasks(expandedJsonLd)` recognises both Schema.org Action and iCalendar Vtodo, including dual-typed resources with either type first. It returns the resource URI, name, description, priority, due date, completion date and action-status IRI. The name uses `schema:name`, then `ical:summary`, then the legacy description-only representation. A task with an `ical:status` is complete when that is `COMPLETED`, as in Solid Kanban. Without one, completion follows the presence of a valid `ical:completed` date, matching SolidFocus's `completed` getter. The separate action-status IRI is retained rather than silently reconciled.
 
 Implementation references: [SolidFocus Task.schema.ts](https://github.com/NoelDeMartin/solid-focus/blob/53e6fddb0fec1e8cc9373b0106b138c99ae444a0/src/models/Task.schema.ts) and [Task.ts](https://github.com/NoelDeMartin/solid-focus/blob/53e6fddb0fec1e8cc9373b0106b138c99ae444a0/src/models/Task.ts). Its before-save hook sets CompletedActionStatus or PotentialActionStatus from completedAt. Priority, due dates, description and both title predicates must survive any eventual writer migration.
 
-This is a **read-only mapping** within the existing tasks module. It does not claim SolidFocus has been forked, deployed or migrated. Workspaces, lists, history and writes still require coverage. The existing issue/comment writers target SolidOS trackers, not SolidFocus's schema. Do not use them as a drop-in Action writer.
+This is a **read-only mapping** within the existing tasks module. It does not claim SolidFocus has been forked, deployed or migrated. Workspaces, lists, history and writes still require coverage. The issue, comment and board writers target SolidOS trackers and Solid Kanban, not SolidFocus's schema. Do not use them as a drop-in Action writer.
 
 Input must be expanded JSON-LD (array or `@graph` wrapper); this function does not resolve JSON-LD contexts. `fetchTracker` and `fetchContainer` do expand documents with an inline context, and refuse remote contexts. Import the built schema-tasks.js directly for a pure reader. The main module's UUID generation now uses Web Crypto, removing its static Node-only crypto dependency.
 
