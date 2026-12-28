@@ -84,7 +84,13 @@ options filled in, and N3 included.
   `nativeId`, so use that for state that an app shares between devices.
 - A record that changed in two places, in one of the `keepBoth` fields, is kept
   twice. A change wins over a delete.
-- What a storage refuses stays on the device and has an `error`. Show it.
+- What a storage refuses stays on the device and has an `error`. Show it. A
+  record that it refuses to delete comes back with one. `revert(id)` gives up a
+  change that was not sent.
+- `onChange` also tells about changes that another tab of the browser made.
+- A change is sent within a second or two. What others changed is read every five
+  minutes and when the person returns to the page, because that takes a request
+  for each record. `session.sync()` does it at once.
 - Fields that the storage has no place for are gone after a save. Keep those in
   another way, such as the cursor position.
 - After a disconnect only unsent changes stay on the device. They are sent when

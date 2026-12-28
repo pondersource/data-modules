@@ -1,6 +1,6 @@
 {
   "name": "@pondersource/notes-module",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "remoteStorage data module for notes, shared by Litewrite, Hyperdraft and Notes Together",
   "license": "MIT",
   "type": "module",

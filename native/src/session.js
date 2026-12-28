@@ -41,7 +41,7 @@ export function nativeSession(remoteStorage, {name, open, identity, keepBoth, un
     const mine = current;
     const entries = mine ? await mine.records.list() : [];
     if (mine !== current) return;
-    onStatus({connected: Boolean(mine?.live), syncing: Boolean(mine?.running), unsent: entries.filter(entry => entry.unsent).length,
+    onStatus({connected: Boolean(mine?.live), syncing: Boolean(mine?.running), unsent: await mine?.records.unsent() ?? 0,
       errors: entries.filter(entry => entry.error).map(({id, error}) => ({id, error})), error: mine?.error});
   }
 
@@ -60,23 +60,27 @@ export function nativeSession(remoteStorage, {name, open, identity, keepBoth, un
       ...(locks && {exclusive: task => locks.request('native ' + account, task)}),
       onChange(event) {
         if (mine !== current) return;
-        if (event.origin === 'device') syncSoon();
+        if (event.origin === 'device') sendSoon();
+        tabs?.postMessage({account, event: {...event, origin: 'storage'}});
         onChange?.(event);
       }
     });
     return mine;
   }
 
-  function sync() {
+  /** `all` also reads what other apps and devices changed, which takes a request for each record. */
+  function sync(all = true) {
     const mine = current;
     if (!mine?.live) return Promise.resolve();
     // A change that comes in meanwhile needs one more round.
-    if (mine.running) { mine.again = true; return mine.running; }
+    if (mine.running) { mine.again = true; mine.all ||= all; return mine.running; }
+    mine.all = all;
     mine.running = (async () => {
       do {
-        mine.again = false;
+        const complete = mine.all;
+        mine.again = mine.all = false;
         try {
-          await mine.records.sync();
+          await (complete ? mine.records.sync() : mine.records.send());
           mine.error = undefined;
         } catch (error) { mine.error = error.message; }
       } while (mine.again && !mine.error && mine === current);
@@ -84,7 +88,7 @@ export function nativeSession(remoteStorage, {name, open, identity, keepBoth, un
     report();
     return mine.running;
   }
-  const syncSoon = () => { clearTimeout(soon); soon = setTimeout(sync, 1000); };
+  const sendSoon = () => { clearTimeout(soon); soon = setTimeout(() => sync(false), 1000); };
 
   async function leave() {
     const mine = current;
@@ -127,7 +131,10 @@ export function nativeSession(remoteStorage, {name, open, identity, keepBoth, un
   const returned = () => { if (!globalThis.document?.hidden) sync(); };
   const listeners = [['connected', connected], ['disconnected', disconnected]];
   for (const [event, listener] of listeners) remoteStorage.on(event, listener);
-  globalThis.addEventListener?.('online', sync);
+  globalThis.addEventListener?.('online', returned);
+  // Other tabs share the records on this device, so tell them what changed.
+  const tabs = globalThis.BroadcastChannel && globalThis.document ? new BroadcastChannel(remembered) : undefined;
+  if (tabs) tabs.onmessage = ({data}) => { if (current?.account === data.account) onChange?.(data.event); };
   globalThis.document?.addEventListener('visibilitychange', returned);
 
   const last = JSON.parse(storage?.getItem(remembered) || 'null');
@@ -138,13 +145,14 @@ export function nativeSession(remoteStorage, {name, open, identity, keepBoth, un
     /** The records of the account: list, get, create, update, delete and adopt. Undefined for other storages. */
     get current() { return current?.records; },
     get backend() { return current?.backend; },
-    ready, sync,
+    ready, sync: () => sync(),
     close() {
       generation++;
       clearInterval(timer); clearTimeout(soon);
       current = undefined;
       for (const [event, listener] of listeners) remoteStorage.removeEventListener(event, listener);
-      globalThis.removeEventListener?.('online', sync);
+      globalThis.removeEventListener?.('online', returned);
+      tabs?.close();
       globalThis.document?.removeEventListener('visibilitychange', returned);
     }
   };

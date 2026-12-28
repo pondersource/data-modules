@@ -7,7 +7,8 @@
  *   records if the field is one of `keepBoth`. For other fields the last one wins.
  * - A record that was deleted elsewhere but changed here is made again.
  * - A record that was deleted here but changed elsewhere stays.
- * - What a storage refuses to save stays on this device, with its `error`.
+ * - What a storage refuses to save stays on this device, with its `error`. What it
+ *   refuses to delete comes back, also with an `error`.
  *
  * A stored entry is {id, nativeId, base, local, deleted, tried, copyOf, error}. `base` is
  * the record as last read from the storage and `local` is what it should become.
@@ -64,6 +65,10 @@ export function offlineRecords({records, keep, identity, keepBoth = identity, un
       ...(Object.keys(later).length && {local: merge(stored, later)})};
   }, 'storage');
 
+  /** An earlier attempt did save this one. What was changed since then is still to be sent. */
+  const recognise = (id, nativeId, stored) => change(id, entry => entry && {id, nativeId, base: stored, local: entry.local,
+    ...(entry.deleted && {deleted: true})}, 'storage');
+
   async function sendNew(entry) {
     const {id, local, tried} = entry;
     if (!local) return;
@@ -73,12 +78,15 @@ export function offlineRecords({records, keep, identity, keepBoth = identity, un
       const known = new Set((await keep.all()).map(item => item.nativeId));
       nativeId = Object.entries(await records.getAll()).find(([key, record]) => !known.has(key) && isSame(record, local))?.[0];
     }
-    if (!nativeId) {
-      await keep.change(id, current => current && {...current, tried: true});
-      nativeId = await records.create(local);
-      // From here on a new attempt would make a second one.
-      await keep.change(id, current => current && {...current, nativeId, base: local});
+    if (nativeId) {
+      await recognise(id, nativeId, await records.get(nativeId));
+      await sendChanges(await keep.get(id));
+      return;
     }
+    await keep.change(id, current => current && {...current, tried: true});
+    nativeId = await records.create(local);
+    // From here on a new attempt would make a second one.
+    await keep.change(id, current => current && {...current, nativeId, base: local});
     await settle(id, nativeId, local, await records.get(nativeId));
   }
 
@@ -138,22 +146,36 @@ export function offlineRecords({records, keep, identity, keepBoth = identity, un
       if (known.has(nativeId)) continue;
       // This may be one of ours, of which the answer got lost when it was made.
       const mine = (await keep.all()).find(entry => entry.tried && !entry.nativeId && entry.local && isSame(base, entry.local));
-      if (mine) await settle(mine.id, nativeId, mine.local, base);
+      if (mine) await recognise(mine.id, nativeId, base);
       else await change(nativeId, current => current || {id: nativeId, nativeId, base}, 'storage');
     }
   }
 
-  async function run() {
+  async function run(all) {
+    const failed = new Map();
     for (const entry of (await keep.all()).filter(unsent)) {
       try {
-        if (entry.deleted) await (entry.nativeId ? sendDelete(entry) : change(entry.id, () => undefined, 'storage'));
+        // An attempt to save it may have worked after all, so look in the storage before forgetting it.
+        if (entry.deleted && !entry.nativeId) all = true;
+        else if (entry.deleted) await sendDelete(entry);
         else await (entry.nativeId ? sendChanges(entry) : sendNew(entry));
       } catch (error) {
-        await keep.change(entry.id, current => current && {...current, error: error.message});
+        failed.set(entry.id, error.message);
       }
     }
-    // This throws when there is no connection.
+    if (!all && !failed.size) return;
+    // This throws when there is no connection. If it works, then the storage itself refused those records.
     await receive();
+    for (const entry of (await keep.all()).filter(item => item.deleted && !failed.has(item.id))) {
+      await (entry.nativeId ? sendDelete(entry) : change(entry.id, () => undefined, 'storage'));
+    }
+    for (const [id, error] of failed) {
+      await change(id, current => {
+        if (!current) return undefined;
+        const {deleted, ...rest} = current;
+        return {...rest, error};
+      }, 'storage');
+    }
   }
 
   const list = async () => (await keep.all()).filter(visible).map(entry => ({
@@ -181,8 +203,16 @@ export function offlineRecords({records, keep, identity, keepBoth = identity, un
       // One that was never sent can go at once, unless an attempt is not finished.
       await change(id, entry => entry && (entry.nativeId || entry.tried) ? {...entry, deleted: true} : undefined, 'device');
     },
+    /** Gives up a change that was not sent, such as one that the storage refuses. One that was never saved is then gone. */
+    async revert(id) {
+      await change(id, ({nativeId, base} = {}) => nativeId && {id, nativeId, base}, 'device');
+    },
+    /** How many changes are waiting, deleted records included. */
+    async unsent() { return (await keep.all()).filter(unsent).length; },
+    /** Sends what is waiting. Rejects without a connection. */
+    send: () => exclusive(() => run(false)),
     /** Sends what is waiting and then reads what is new. Rejects without a connection. */
-    sync: () => exclusive(run),
+    sync: () => exclusive(() => run(true)),
     /**
      * Stores a record from elsewhere, and resolves with its id once it was read
      * back complete. The caller may only then delete the original. It rejects,

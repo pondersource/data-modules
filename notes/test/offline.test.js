@@ -146,6 +146,40 @@ test('what a storage refuses stays on the device and does not hold up the rest',
   assert.equal(entry.unsent, true);
 });
 
+test('an edit after a lost answer is sent, and a note deleted after one does not come back', async () => {
+  const {one, texts} = setup('solid');
+  const id = await one.create({content: 'Same', title: 'First'}), gone = await one.create({content: 'Gone'});
+  one.broken.create = 'after'; one.broken.getAll = 'before';
+  await assert.rejects(one.sync());
+  one.broken.create = one.broken.getAll = undefined;
+  await one.update(id, {title: 'Second'});
+  await one.delete(gone);
+  assert.equal(await one.unsent(), 2);
+  await one.sync();
+  assert.deepEqual(await texts(), ['Same']);
+  assert.equal((await one.get(id)).title, 'Second');
+  assert.equal(await one.unsent(), 0);
+});
+
+test('without a connection nothing counts as refused, and a refused delete comes back', async () => {
+  const {one} = setup('lws');
+  const id = await one.create({content: 'Here'});
+  one.broken.create = one.broken.getAll = 'before';
+  await assert.rejects(one.send());
+  assert.equal((await one.list())[0].error, undefined);
+  one.broken.create = one.broken.getAll = undefined;
+  await one.send();
+  assert.equal((await one.list())[0].unsent, false);
+  one.broken.delete = 'before';
+  await one.delete(id);
+  assert.deepEqual(await one.list(), []);
+  await one.sync();
+  assert.equal((await one.list())[0].error, 'Failed to fetch');
+  await one.update(id, {content: 'Edited'});
+  await one.revert(id);
+  assert.equal((await one.get(id)).content, 'Here');
+});
+
 test('a note is not hidden because a list was incomplete', async () => {
   const connection = connections.solid();
   let listing = true;

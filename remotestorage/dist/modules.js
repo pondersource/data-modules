@@ -21127,6 +21127,13 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         ...Object.keys(later).length && { local: merge2(stored, later) }
       };
     }, "storage");
+    const recognise = (id, nativeId, stored) => change(id, (entry) => entry && {
+      id,
+      nativeId,
+      base: stored,
+      local: entry.local,
+      ...entry.deleted && { deleted: true }
+    }, "storage");
     async function sendNew(entry) {
       const { id, local, tried } = entry;
       if (!local) return;
@@ -21135,11 +21142,14 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         const known = new Set((await keep.all()).map((item) => item.nativeId));
         nativeId = Object.entries(await records.getAll()).find(([key2, record]) => !known.has(key2) && isSame(record, local))?.[0];
       }
-      if (!nativeId) {
-        await keep.change(id, (current) => current && { ...current, tried: true });
-        nativeId = await records.create(local);
-        await keep.change(id, (current) => current && { ...current, nativeId, base: local });
+      if (nativeId) {
+        await recognise(id, nativeId, await records.get(nativeId));
+        await sendChanges(await keep.get(id));
+        return;
       }
+      await keep.change(id, (current) => current && { ...current, tried: true });
+      nativeId = await records.create(local);
+      await keep.change(id, (current) => current && { ...current, nativeId, base: local });
       await settle(id, nativeId, local, await records.get(nativeId));
     }
     async function sendChanges({ id, nativeId, base, local }) {
@@ -21196,20 +21206,33 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       for (const [nativeId, base] of Object.entries(stored)) {
         if (known.has(nativeId)) continue;
         const mine = (await keep.all()).find((entry) => entry.tried && !entry.nativeId && entry.local && isSame(base, entry.local));
-        if (mine) await settle(mine.id, nativeId, mine.local, base);
+        if (mine) await recognise(mine.id, nativeId, base);
         else await change(nativeId, (current) => current || { id: nativeId, nativeId, base }, "storage");
       }
     }
-    async function run() {
+    async function run(all) {
+      const failed = /* @__PURE__ */ new Map();
       for (const entry of (await keep.all()).filter(unsent)) {
         try {
-          if (entry.deleted) await (entry.nativeId ? sendDelete(entry) : change(entry.id, () => void 0, "storage"));
+          if (entry.deleted && !entry.nativeId) all = true;
+          else if (entry.deleted) await sendDelete(entry);
           else await (entry.nativeId ? sendChanges(entry) : sendNew(entry));
         } catch (error) {
-          await keep.change(entry.id, (current) => current && { ...current, error: error.message });
+          failed.set(entry.id, error.message);
         }
       }
+      if (!all && !failed.size) return;
       await receive();
+      for (const entry of (await keep.all()).filter((item) => item.deleted && !failed.has(item.id))) {
+        await (entry.nativeId ? sendDelete(entry) : change(entry.id, () => void 0, "storage"));
+      }
+      for (const [id, error] of failed) {
+        await change(id, (current) => {
+          if (!current) return void 0;
+          const { deleted, ...rest } = current;
+          return { ...rest, error };
+        }, "storage");
+      }
     }
     const list = async () => (await keep.all()).filter(visible).map((entry) => ({
       id: entry.id,
@@ -21240,8 +21263,18 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       async delete(id) {
         await change(id, (entry) => entry && (entry.nativeId || entry.tried) ? { ...entry, deleted: true } : void 0, "device");
       },
+      /** Gives up a change that was not sent, such as one that the storage refuses. One that was never saved is then gone. */
+      async revert(id) {
+        await change(id, ({ nativeId, base } = {}) => nativeId && { id, nativeId, base }, "device");
+      },
+      /** How many changes are waiting, deleted records included. */
+      async unsent() {
+        return (await keep.all()).filter(unsent).length;
+      },
+      /** Sends what is waiting. Rejects without a connection. */
+      send: () => exclusive(() => run(false)),
       /** Sends what is waiting and then reads what is new. Rejects without a connection. */
-      sync: () => exclusive(run),
+      sync: () => exclusive(() => run(true)),
       /**
        * Stores a record from elsewhere, and resolves with its id once it was read
        * back complete. The caller may only then delete the original. It rejects,
@@ -21388,7 +21421,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       onStatus({
         connected: Boolean(mine?.live),
         syncing: Boolean(mine?.running),
-        unsent: entries.filter((entry) => entry.unsent).length,
+        unsent: await mine?.records.unsent() ?? 0,
         errors: entries.filter((entry) => entry.error).map(({ id, error }) => ({ id, error })),
         error: mine?.error
       });
@@ -21412,24 +21445,28 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         ...locks && { exclusive: (task) => locks.request("native " + account, task) },
         onChange(event) {
           if (mine !== current) return;
-          if (event.origin === "device") syncSoon();
+          if (event.origin === "device") sendSoon();
+          tabs?.postMessage({ account, event: { ...event, origin: "storage" } });
           onChange?.(event);
         }
       });
       return mine;
     }
-    function sync() {
+    function sync(all = true) {
       const mine = current;
       if (!mine?.live) return Promise.resolve();
       if (mine.running) {
         mine.again = true;
+        mine.all || (mine.all = all);
         return mine.running;
       }
+      mine.all = all;
       mine.running = (async () => {
         do {
-          mine.again = false;
+          const complete = mine.all;
+          mine.again = mine.all = false;
           try {
-            await mine.records.sync();
+            await (complete ? mine.records.sync() : mine.records.send());
             mine.error = void 0;
           } catch (error) {
             mine.error = error.message;
@@ -21442,9 +21479,9 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       report();
       return mine.running;
     }
-    const syncSoon = () => {
+    const sendSoon = () => {
       clearTimeout(soon);
-      soon = setTimeout(sync, 1e3);
+      soon = setTimeout(() => sync(false), 1e3);
     };
     async function leave() {
       const mine = current;
@@ -21499,7 +21536,11 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
     };
     const listeners = [["connected", connected], ["disconnected", disconnected]];
     for (const [event, listener] of listeners) remoteStorage.on(event, listener);
-    globalThis.addEventListener?.("online", sync);
+    globalThis.addEventListener?.("online", returned);
+    const tabs = globalThis.BroadcastChannel && globalThis.document ? new BroadcastChannel(remembered) : void 0;
+    if (tabs) tabs.onmessage = ({ data }) => {
+      if (current?.account === data.account) onChange?.(data.event);
+    };
     globalThis.document?.addEventListener("visibilitychange", returned);
     const last = JSON.parse(storage?.getItem(remembered) || "null");
     if (last && last.backend === remoteStorage.backend) current = select(last.backend, last.account);
@@ -21513,14 +21554,15 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         return current?.backend;
       },
       ready,
-      sync,
+      sync: () => sync(),
       close() {
         generation++;
         clearInterval(timer);
         clearTimeout(soon);
         current = void 0;
         for (const [event, listener] of listeners) remoteStorage.removeEventListener(event, listener);
-        globalThis.removeEventListener?.("online", sync);
+        globalThis.removeEventListener?.("online", returned);
+        tabs?.close();
         globalThis.document?.removeEventListener("visibilitychange", returned);
       }
     };
