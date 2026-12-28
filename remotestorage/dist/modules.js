@@ -8,7 +8,7 @@ var PonderSourceModules = (() => {
   var __typeError = (msg) => {
     throw TypeError(msg);
   };
-  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __defNormalProp = (obj, key2, value) => key2 in obj ? __defProp(obj, key2, { enumerable: true, configurable: true, writable: true, value }) : obj[key2] = value;
   var __commonJS = (cb, mod) => function __require() {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
@@ -18,9 +18,9 @@ var PonderSourceModules = (() => {
   };
   var __copyProps = (to, from, except, desc) => {
     if (from && typeof from === "object" || typeof from === "function") {
-      for (let key of __getOwnPropNames(from))
-        if (!__hasOwnProp.call(to, key) && key !== except)
-          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+      for (let key2 of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key2) && key2 !== except)
+          __defProp(to, key2, { get: () => from[key2], enumerable: !(desc = __getOwnPropDesc(from, key2)) || desc.enumerable });
     }
     return to;
   };
@@ -33,7 +33,7 @@ var PonderSourceModules = (() => {
     mod
   ));
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
-  var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+  var __publicField = (obj, key2, value) => __defNormalProp(obj, typeof key2 !== "symbol" ? key2 + "" : key2, value);
   var __accessCheck = (obj, member, msg) => member.has(obj) || __typeError("Cannot " + msg);
   var __privateGet = (obj, member, getter) => (__accessCheck(obj, member, "read from private field"), getter ? getter.call(obj) : member.get(obj));
   var __privateAdd = (obj, member, value) => member.has(obj) ? __typeError("Cannot add the same private member more than once") : member instanceof WeakSet ? member.add(obj) : member.set(obj, value);
@@ -2024,19 +2024,19 @@ var PonderSourceModules = (() => {
         }
         return `${val.slice(0, i)}${res}`;
       }
-      function getMessage(key, msg, args) {
+      function getMessage(key2, msg, args) {
         if (typeof msg === "function") {
           assert(
             msg.length <= args.length,
             // Default options do not count.
-            `Code: ${key}; The provided arguments length (${args.length}) does not match the required ones (${msg.length}).`
+            `Code: ${key2}; The provided arguments length (${args.length}) does not match the required ones (${msg.length}).`
           );
           return msg(...args);
         }
         const expectedLength = (msg.match(/%[dfijoOs]/g) || []).length;
         assert(
           expectedLength === args.length,
-          `Code: ${key}; The provided arguments length (${args.length}) does not match the required ones (${expectedLength}).`
+          `Code: ${key2}; The provided arguments length (${args.length}) does not match the required ones (${expectedLength}).`
         );
         if (args.length === 0) {
           return msg;
@@ -2564,11 +2564,11 @@ var PonderSourceModules = (() => {
         }
         if (arguments.length === 0) {
           var keys = Object.keys(events);
-          var key;
+          var key2;
           for (i = 0; i < keys.length; ++i) {
-            key = keys[i];
-            if (key === "removeListener") continue;
-            this.removeAllListeners(key);
+            key2 = keys[i];
+            if (key2 === "removeListener") continue;
+            this.removeAllListeners(key2);
           }
           this.removeAllListeners("removeListener");
           this._events = /* @__PURE__ */ Object.create(null);
@@ -2930,8 +2930,8 @@ var PonderSourceModules = (() => {
       function validateBoolean(value, name) {
         if (typeof value !== "boolean") throw new ERR_INVALID_ARG_TYPE(name, "boolean", value);
       }
-      function getOwnPropertyValueOrDefault(options, key, defaultValue) {
-        return options == null || !ObjectPrototypeHasOwnProperty(options, key) ? defaultValue : options[key];
+      function getOwnPropertyValueOrDefault(options, key2, defaultValue) {
+        return options == null || !ObjectPrototypeHasOwnProperty(options, key2) ? defaultValue : options[key2];
       }
       var validateObject = hideStackFrames((value, name, options = null) => {
         const allowArray = getOwnPropertyValueOrDefault(options, "allowArray", false);
@@ -3260,11 +3260,11 @@ var PonderSourceModules = (() => {
       var process = ((base, esmKey, keys, isValid) => {
         if (esmKey in base && base[esmKey] === true) {
           let candidate;
-          for (const key of keys) {
-            if (!(key in base)) {
+          for (const key2 of keys) {
+            if (!(key2 in base)) {
               continue;
             }
-            candidate = base[key];
+            candidate = base[key2];
             if (isValid(candidate)) {
               return candidate;
             }
@@ -4335,8 +4335,8 @@ var PonderSourceModules = (() => {
       var buffer = require_buffer();
       var Buffer3 = buffer.Buffer;
       function copyProps(src, dst) {
-        for (var key in src) {
-          dst[key] = src[key];
+        for (var key2 in src) {
+          dst[key2] = src[key2];
         }
       }
       if (Buffer3.from && Buffer3.alloc && Buffer3.allocUnsafe && Buffer3.allocUnsafeSlow) {
@@ -7987,14 +7987,14 @@ var PonderSourceModules = (() => {
       Stream.isReadable = utils.isReadable;
       Stream.isWritable = utils.isWritable;
       Stream.Readable = require_readable();
-      for (const key of ObjectKeys(streamReturningOperators)) {
+      for (const key2 of ObjectKeys(streamReturningOperators)) {
         let fn = function(...args) {
           if (new.target) {
             throw ERR_ILLEGAL_CONSTRUCTOR();
           }
           return Stream.Readable.from(ReflectApply(op, this, args));
         };
-        const op = streamReturningOperators[key];
+        const op = streamReturningOperators[key2];
         ObjectDefineProperty(fn, "name", {
           __proto__: null,
           value: op.name
@@ -8003,7 +8003,7 @@ var PonderSourceModules = (() => {
           __proto__: null,
           value: op.length
         });
-        ObjectDefineProperty(Stream.Readable.prototype, key, {
+        ObjectDefineProperty(Stream.Readable.prototype, key2, {
           __proto__: null,
           value: fn,
           enumerable: false,
@@ -8011,14 +8011,14 @@ var PonderSourceModules = (() => {
           writable: true
         });
       }
-      for (const key of ObjectKeys(promiseReturningOperators)) {
+      for (const key2 of ObjectKeys(promiseReturningOperators)) {
         let fn = function(...args) {
           if (new.target) {
             throw ERR_ILLEGAL_CONSTRUCTOR();
           }
           return ReflectApply(op, this, args);
         };
-        const op = promiseReturningOperators[key];
+        const op = promiseReturningOperators[key2];
         ObjectDefineProperty(fn, "name", {
           __proto__: null,
           value: op.name
@@ -8027,7 +8027,7 @@ var PonderSourceModules = (() => {
           __proto__: null,
           value: op.length
         });
-        ObjectDefineProperty(Stream.Readable.prototype, key, {
+        ObjectDefineProperty(Stream.Readable.prototype, key2, {
           __proto__: null,
           value: fn,
           enumerable: false,
@@ -8294,9 +8294,9 @@ var PonderSourceModules = (() => {
       this._isImpliedBy = options.isImpliedBy;
       if (this._lineMode = !!options.lineMode) {
         this._n3Mode = false;
-        for (const key in this) {
-          if (!(key in lineModeRegExps) && this[key] instanceof RegExp)
-            this[key] = invalidRegExp;
+        for (const key2 in this) {
+          if (!(key2 in lineModeRegExps) && this[key2] instanceof RegExp)
+            this[key2] = invalidRegExp;
         }
       } else {
         this._n3Mode = options.n3 !== false;
@@ -10321,18 +10321,18 @@ var PonderSourceModules = (() => {
   function merge(target, source, depth = 4) {
     if (depth === 0)
       return Object.assign(target, source);
-    for (const key in source)
-      target[key] = merge(target[key] || /* @__PURE__ */ Object.create(null), source[key], depth - 1);
+    for (const key2 in source)
+      target[key2] = merge(target[key2] || /* @__PURE__ */ Object.create(null), source[key2], depth - 1);
     return target;
   }
   function intersect(s1, s2, depth = 4) {
     let target = false;
-    for (const key in s1) {
-      if (key in s2) {
-        const intersection = depth === 0 ? null : intersect(s1[key], s2[key], depth - 1);
+    for (const key2 in s1) {
+      if (key2 in s2) {
+        const intersection = depth === 0 ? null : intersect(s1[key2], s2[key2], depth - 1);
         if (intersection !== false) {
           target = target || /* @__PURE__ */ Object.create(null);
-          target[key] = intersection;
+          target[key2] = intersection;
         } else if (depth === 3) {
           return false;
         }
@@ -10342,15 +10342,15 @@ var PonderSourceModules = (() => {
   }
   function difference(s1, s2, depth = 4) {
     let target = false;
-    for (const key in s1) {
-      if (!(key in s2)) {
+    for (const key2 in s1) {
+      if (!(key2 in s2)) {
         target = target || /* @__PURE__ */ Object.create(null);
-        target[key] = depth === 0 ? null : merge({}, s1[key], depth - 1);
+        target[key2] = depth === 0 ? null : merge({}, s1[key2], depth - 1);
       } else if (depth !== 0) {
-        const diff = difference(s1[key], s2[key], depth - 1);
+        const diff = difference(s1[key2], s2[key2], depth - 1);
         if (diff !== false) {
           target = target || /* @__PURE__ */ Object.create(null);
-          target[key] = diff;
+          target[key2] = diff;
         } else if (depth === 3) {
           return false;
         }
@@ -10456,9 +10456,9 @@ var PonderSourceModules = (() => {
     _removeFromIndex(index0, key0, key1, key2) {
       const index1 = index0[key0], index2 = index1[key1];
       delete index2[key2];
-      for (const key in index2) return;
+      for (const key3 in index2) return;
       delete index1[key1];
-      for (const key in index1) return;
+      for (const key3 in index1) return;
       delete index0[key0];
     }
     // ### `_findInIndex` finds a set of quads in a three-layered index.
@@ -11187,11 +11187,11 @@ var PonderSourceModules = (() => {
     if (ind && !(ind in index))
       return false;
     let target = false;
-    for (const key in ind ? { [ind]: index[ind] } : index) {
-      const result = depth === 2 ? null : indexMatch(index[key], ids, depth + 1);
+    for (const key2 in ind ? { [ind]: index[ind] } : index) {
+      const result = depth === 2 ? null : indexMatch(index[key2], ids, depth + 1);
       if (result !== false) {
         target = target || /* @__PURE__ */ Object.create(null);
-        target[key] = result;
+        target[key2] = result;
       }
     }
     return target;
@@ -11628,7 +11628,7 @@ var PonderSourceModules = (() => {
     privateClient.declareType("published-resource", { type: "object", required: ["url", "paths"], properties: { url: { type: "string" }, paths: { type: "array", items: { type: "string" } } } });
     let sync = async () => {
     };
-    const key = (url) => "_rs/published/" + encodeURIComponent(url.split("#")[0]);
+    const key2 = (url) => "_rs/published/" + encodeURIComponent(url.split("#")[0]);
     const path = (url) => "exports/" + url.slice(root.length);
     const own = (url) => {
       if (!url.startsWith(root) || url.endsWith("/")) throw Error("Choose a document in this module to share");
@@ -11651,7 +11651,7 @@ var PonderSourceModules = (() => {
         sync = callback;
       },
       async getPublicURL(url) {
-        return (await privateClient.getObject(key(url)))?.url;
+        return (await privateClient.getObject(key2(url)))?.url;
       },
       async publish(url, related = []) {
         url = url.split("#")[0];
@@ -11674,18 +11674,18 @@ var PonderSourceModules = (() => {
         for (let i = 0; i < sources.length; i++) await write(sources[i], resources[i], links2);
         await sync();
         const result = links2.get(url);
-        await privateClient.storeObject("published-resource", key(url), { url: result, paths: sources.map(path) });
+        await privateClient.storeObject("published-resource", key2(url), { url: result, paths: sources.map(path) });
         return result;
       },
       async unpublish(url) {
-        const record = await privateClient.getObject(key(url));
+        const record = await privateClient.getObject(key2(url));
         if (!record) return;
         for (const item of record.paths) {
           const response = await publicClient.remove(item);
           if (!response || !(response.statusCode >= 200 && response.statusCode < 300 || response.statusCode === 404)) throw Error("The provider refused to remove the public copy");
         }
         await sync();
-        await privateClient.remove(key(url));
+        await privateClient.remove(key2(url));
       }
     };
   }
@@ -11835,14 +11835,14 @@ var PonderSourceModules = (() => {
        * @private
        */
       _formattedDate: function(date) {
-        const pad = function(num) {
+        const pad3 = function(num) {
           num = String(num);
           if (num.length === 1) {
             num = "0" + num;
           }
           return num;
         };
-        const yrs = pad(date.getUTCFullYear().toString()), mon = pad(date.getUTCMonth() + 1), day = pad(date.getUTCDate()), hrs = pad(date.getUTCHours()), min = pad(date.getUTCMinutes()), sec = pad(date.getUTCSeconds());
+        const yrs = pad3(date.getUTCFullYear().toString()), mon = pad3(date.getUTCMonth() + 1), day = pad3(date.getUTCDate()), hrs = pad3(date.getUTCHours()), min = pad3(date.getUTCMinutes()), sec = pad3(date.getUTCSeconds());
         return yrs + mon + day + "-" + hrs + min + sec;
       }
     };
@@ -11890,7 +11890,7 @@ var PonderSourceModules = (() => {
       return new N3Store(new N3Parser({ baseIRI: url }).parse(await response.text()));
     };
     const profile = await readGraph(webId.split("#")[0]);
-    const indexes = ["privateTypeIndex", "publicTypeIndex"].flatMap((key) => profile.getObjects(namedNode3(webId), namedNode3(solid + key), null).map((t) => t.value));
+    const indexes = ["privateTypeIndex", "publicTypeIndex"].flatMap((key2) => profile.getObjects(namedNode3(webId), namedNode3(solid + key2), null).map((t) => t.value));
     for (const preferences of profile.getObjects(namedNode3(webId), namedNode3("http://www.w3.org/ns/pim/space#preferencesFile"), null)) {
       const graph = await readGraph(preferences.value);
       indexes.push(...graph.getObjects(namedNode3(webId), namedNode3(solid + "privateTypeIndex"), null).map((t) => t.value));
@@ -11970,14 +11970,14 @@ var PonderSourceModules = (() => {
       return "_rs/resources/url-" + [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
     };
     const locate = async (url) => {
-      const compact = await compactPath(url);
-      const current = await client.getObject(compact);
+      const compact2 = await compactPath(url);
+      const current = await client.getObject(compact2);
       const legacy = legacyPath(url);
       const listing = await client.getListing("_rs/resources/") || {};
       const old = Object.prototype.hasOwnProperty.call(listing, legacy.slice("_rs/resources/".length)) ? await client.getObject(legacy) : void 0;
       for (const record of [current, old]) if (record && record.url !== url) throw Error("Resource identity does not match its storage key");
       if (current && old && JSON.stringify(current) !== JSON.stringify(old)) throw Error("Conflicting resource copies need attention");
-      return { path: old ? legacy : compact, record: old || current, duplicate: current && old ? compact : void 0 };
+      return { path: old ? legacy : compact2, record: old || current, duplicate: current && old ? compact2 : void 0 };
     };
     let queue = Promise.resolve();
     return {
@@ -13534,9 +13534,9 @@ var PonderSourceModules = (() => {
      */
     fromData(aData, aZone) {
       if (aData) {
-        for (let [key, value] of Object.entries(aData)) {
-          if (key === "icaltype") continue;
-          this[key] = value;
+        for (let [key2, value] of Object.entries(aData)) {
+          if (key2 === "icaltype") continue;
+          this[key2] = value;
         }
       }
       if (aZone) {
@@ -13824,8 +13824,8 @@ var PonderSourceModules = (() => {
           week1 = _Time.weekOneStarts(--isoyear, aWeekStart);
         }
       }
-      let daysBetween = dt.subtractDate(week1).toSeconds() / 86400;
-      let answer2 = trunc(daysBetween / 7) + 1;
+      let daysBetween2 = dt.subtractDate(week1).toSeconds() / 86400;
+      let answer2 = trunc(daysBetween2 / 7) + 1;
       _Time._wnCache[wnCacheKey] = answer2;
       return answer2;
     }
@@ -14940,10 +14940,10 @@ var PonderSourceModules = (() => {
     },
     reset: function() {
       zones = /* @__PURE__ */ Object.create(null);
-      let utc = Timezone.utcTimezone;
-      zones.Z = utc;
-      zones.UTC = utc;
-      zones.GMT = utc;
+      let utc2 = Timezone.utcTimezone;
+      zones.Z = utc2;
+      zones.UTC = utc2;
+      zones.GMT = utc2;
     },
     _hard_reset: function() {
       zones = null;
@@ -15173,10 +15173,10 @@ var PonderSourceModules = (() => {
     return number < 0 ? Math.ceil(number) : Math.floor(number);
   }
   function extend(source, target) {
-    for (let key in source) {
-      let descr = Object.getOwnPropertyDescriptor(source, key);
-      if (descr && !Object.getOwnPropertyDescriptor(target, key)) {
-        Object.defineProperty(target, key, descr);
+    for (let key2 in source) {
+      let descr = Object.getOwnPropertyDescriptor(source, key2);
+      if (descr && !Object.getOwnPropertyDescriptor(target, key2)) {
+        Object.defineProperty(target, key2, descr);
       }
     }
     return target;
@@ -15272,8 +15272,8 @@ var PonderSourceModules = (() => {
      */
     fromData(aData) {
       if (aData) {
-        for (let [key, value] of Object.entries(aData)) {
-          this[key] = value;
+        for (let [key2, value] of Object.entries(aData)) {
+          this[key2] = value;
         }
       }
       this._normalize();
@@ -16910,16 +16910,16 @@ var PonderSourceModules = (() => {
      * @param {Array.<Number>=} data.bysetpos             The positionals for the BYSETPOS part
      */
     fromData(data) {
-      for (let key in data) {
-        let uckey = key.toUpperCase();
+      for (let key2 in data) {
+        let uckey = key2.toUpperCase();
         if (uckey in partDesign) {
-          if (Array.isArray(data[key])) {
-            this.parts[uckey] = data[key];
+          if (Array.isArray(data[key2])) {
+            this.parts[uckey] = data[key2];
           } else {
-            this.parts[uckey] = [data[key]];
+            this.parts[uckey] = [data[key2]];
           }
         } else {
-          this[key] = data[key];
+          this[key2] = data[key2];
         }
       }
       if (this.interval && typeof this.interval != "number") {
@@ -19355,10 +19355,10 @@ var PonderSourceModules = (() => {
       if (!this.rangeExceptions.length) {
         return null;
       }
-      let utc = time.toUnixTime();
+      let utc2 = time.toUnixTime();
       let idx = binsearchInsert(
         this.rangeExceptions,
-        [utc],
+        [utc2],
         compareRangeException
       );
       idx -= 1;
@@ -19366,7 +19366,7 @@ var PonderSourceModules = (() => {
         return null;
       }
       let rangeItem = this.rangeExceptions[idx];
-      if (utc < rangeItem[0]) {
+      if (utc2 < rangeItem[0]) {
         return null;
       }
       return rangeItem[1];
@@ -19756,8 +19756,8 @@ var PonderSourceModules = (() => {
       if (typeof options === "undefined") {
         options = {};
       }
-      for (let [key, value] of Object.entries(options)) {
-        this[key] = value;
+      for (let [key2, value] of Object.entries(options)) {
+        this[key2] = value;
       }
     }
     /**
@@ -19952,6 +19952,7 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
     const META = "x-pondersource-calendar-sources";
     const timed = (name) => ["start", "end", "recurrenceId"].includes(name);
     const clone2 = (value) => structuredClone(value);
+    const lexicalTime = (value) => value.replace(/T(\d{2}:\d{2})(?=$|Z|[+-])/, "T$1:00").replace(/(T\d{2}:\d{2}:\d{2})\.\d+/, "$1");
     function originSources(sources) {
       const result = clone2(sources);
       if (result.rdf) delete result.rdf.envelopes;
@@ -20022,7 +20023,7 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
       const property = new ICALJS.Property(name);
       const text = /[+-]\d{2}:\d{2}$/.test(value.value) ? new Date(value.value).toISOString().slice(0, 19) + "Z" : value.value;
       property.setValue(ICALJS.Time.fromString(text));
-      for (const [key, item] of Object.entries(parameters)) if (!["tzid", "value"].includes(key)) property.setParameter(key, item);
+      for (const [key2, item] of Object.entries(parameters)) if (!["tzid", "value"].includes(key2)) property.setParameter(key2, item);
       if (value.timezone) property.setParameter("tzid", value.timezone);
       component.addProperty(property);
     }
@@ -20079,16 +20080,16 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
         else {
           const property = new ICALJS.Property(field.ical);
           property.setValue(field.field === "duration" ? ICALJS.Duration.fromString(event[field.field]) : event[field.field]);
-          for (const [key, item] of Object.entries(parameters)) property.setParameter(key, item);
+          for (const [key2, item] of Object.entries(parameters)) property.setParameter(key2, item);
           component.addProperty(property);
         }
       }
       if (event.end) component.removeAllProperties("duration");
       const before = source ? fromICalendar(source.text)[source.index].recurrence : void 0;
       if (!source || JSON.stringify(before) !== JSON.stringify(event.recurrence)) {
-        for (const key of ["rrule", "rdate", "exdate"]) component.removeAllProperties(key);
+        for (const key2 of ["rrule", "rdate", "exdate"]) component.removeAllProperties(key2);
         for (const rule of event.recurrence?.rules || []) component.addPropertyWithValue("rrule", ICALJS.Recur.fromString(rule));
-        for (const [key, name] of [["dates", "rdate"], ["excludedDates", "exdate"]]) for (const time of event.recurrence?.[key] || []) writeTime(component, name, time);
+        for (const [key2, name] of [["dates", "rdate"], ["excludedDates", "exdate"]]) for (const time of event.recurrence?.[key2] || []) writeTime(component, name, time);
       }
       component.removeAllProperties(META);
       component.addPropertyWithValue(META, JSON.stringify(event.sources || {}));
@@ -20109,8 +20110,8 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
         }
       }
       for (const statement of quads) if (statement.predicate.value === TYPE && [ICAL + "Vevent", SCHEMA + "Event", "http://schema.org/Event"].includes(statement.object.value)) {
-        const key = termKey(statement.subject) + "|" + termKey(statement.graph);
-        if (!groups.has(key)) groups.set(key, { subject: statement.subject, graph: statement.graph, vocabulary: statement.object.value === ICAL + "Vevent" ? "rdf" : statement.object.value === SCHEMA + "Event" ? "schema" : "schemaHttp" });
+        const key2 = termKey(statement.subject) + "|" + termKey(statement.graph);
+        if (!groups.has(key2)) groups.set(key2, { subject: statement.subject, graph: statement.graph, vocabulary: statement.object.value === ICAL + "Vevent" ? "rdf" : statement.object.value === SCHEMA + "Event" ? "schema" : "schemaHttp" });
       }
       return [...groups.values()].map(({ subject, graph, vocabulary }) => {
         const own = quads.filter((q) => q.subject.equals(subject) && q.graph.equals(graph));
@@ -20124,7 +20125,7 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
           selected[field.field] = own.filter((q) => q.predicate.value === field[vocabulary]).indexOf(statement);
           if (timed(field.field)) {
             const timezone = own.find((q) => q.predicate.value === CAL + field.field + "Timezone")?.object.value;
-            result[field.field] = { value: statement.object.value, ...timezone ? { timezone } : {} };
+            result[field.field] = { value: lexicalTime(statement.object.value), ...timezone ? { timezone } : {} };
           } else result[field.field] = statement.object.value;
         }
         result.uid || (result.uid = subject.termType === "NamedNode" ? subject.value : void 0);
@@ -20157,7 +20158,9 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
         if (event[field.field] !== void 0) {
           const value = event[field.field];
           const object = timed(field.field) ? literal2(value.value, namedNode5(XSD2 + (value.value.length === 10 ? "date" : "dateTime"))) : literal2(value, selected?.object.language || selected?.object.datatype);
-          const statement = quad4(subject, namedNode5(predicate), object, graph);
+          const written = selected?.object.value;
+          const unchanged = timed(field.field) && written !== void 0 && written !== value.value && lexicalTime(written) === value.value;
+          const statement = unchanged ? selected : quad4(subject, namedNode5(predicate), object, graph);
           if (selected?.object.termType === "Literal") quads[quads.indexOf(selected)] = statement;
           else quads.push(statement);
         }
@@ -20228,7 +20231,7 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
         },
         async getAll() {
           const all = await client.getAll("events/");
-          return Object.fromEntries(Object.entries(all || {}).map(([key, event]) => [decodeURIComponent(key.slice(0, -5)), fromJSON(event)]));
+          return Object.fromEntries(Object.entries(all || {}).map(([key2, event]) => [decodeURIComponent(key2.slice(0, -5)), fromJSON(event)]));
         },
         async create(event, id = crypto.randomUUID()) {
           if (await client.getObject(path(id))) throw Error("Calendar event already exists");
@@ -20316,18 +20319,18 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
           const source = current.event.sources.rdf;
           if (source.envelopes?.length) throw Error("This document contains other resources; deleting the document is blocked");
           const statements = new Parser({ format: "N-Quads", blankNodePrefix: "" }).parse(source.text);
-          const key = (term) => term.termType + ":" + term.value;
+          const key2 = (term) => term.termType + ":" + term.value;
           const graphKey = source.graph.type + ":" + source.graph.value;
           const outgoing = /* @__PURE__ */ new Map();
           for (const statement of statements) {
-            if (key(statement.graph) !== graphKey) throw Error("This document contains other graphs; deleting the document is blocked");
-            const subject = key(statement.subject);
+            if (key2(statement.graph) !== graphKey) throw Error("This document contains other graphs; deleting the document is blocked");
+            const subject = key2(statement.subject);
             if (!outgoing.has(subject)) outgoing.set(subject, []);
             outgoing.get(subject).push(statement);
           }
           const pending = [source.subject.type + ":" + source.subject.value], owned2 = new Set(pending);
           for (let index = 0; index < pending.length; index++) for (const statement of outgoing.get(pending[index]) || []) {
-            const object = key(statement.object);
+            const object = key2(statement.object);
             if (statement.object.termType === "BlankNode" && !owned2.has(object)) {
               owned2.add(object);
               pending.push(object);
@@ -20340,10 +20343,644 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
     };
   }
 
+  // ../native/src/documents.js
+  var NativeConflict = class extends Error {
+  };
+  var RDF_TYPES = ["text/turtle", "application/n-triples", "application/n-quads"];
+  var ACCEPT = "text/turtle, application/n-triples;q=0.9, application/n-quads;q=0.8";
+  var JSON_DOCUMENT = /\.(?:json|jsonld)$/i;
+  var SOLID = "http://www.w3.org/ns/solid/terms#";
+  var LDP2 = "http://www.w3.org/ns/ldp#";
+  var PREFERENCES = "http://www.w3.org/ns/pim/space#preferencesFile";
+  function storageRoot(value, label) {
+    const url = new URL(value);
+    const loopback = url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if (url.protocol !== "https:" && !loopback || url.username || url.password || url.search || url.hash) {
+      throw Error("Choose an HTTPS " + label + " (or loopback HTTP)");
+    }
+    return url;
+  }
+  function writtenType(text, Parser) {
+    const named = new Parser({ format: "N-Quads" }).parse(text).some((quad4) => quad4.graph.termType !== "DefaultGraph");
+    return named ? "application/n-quads" : "text/turtle";
+  }
+  function httpDocuments({ fetch, Parser, owned }) {
+    const request = async (address, init) => {
+      const response = await fetch(address, init);
+      if (response.status === 412) throw new NativeConflict("This document changed elsewhere. Reload it before saving.");
+      return response;
+    };
+    const condition = (document2) => {
+      if (!document2.version || document2.version.startsWith("W/")) {
+        throw Error("The storage gave no usable version for this document, so it can not be changed safely");
+      }
+      return { "If-Match": document2.version };
+    };
+    return {
+      request,
+      async read(address) {
+        const url = owned(address);
+        const response = await request(url, { headers: { Accept: ACCEPT } });
+        if (!response.ok) throw Error("Could not read the document: " + response.status);
+        return { address: url, text: await response.text(), version: response.headers.get("ETag") };
+      },
+      async replace(document2, text) {
+        if (JSON_DOCUMENT.test(new URL(document2.address).pathname)) {
+          throw Error("Another app keeps this document as JSON. Saving it as RDF could break that app.");
+        }
+        const response = await request(owned(document2.address), {
+          method: "PUT",
+          body: text,
+          headers: { "Content-Type": writtenType(text, Parser), ...condition(document2) }
+        });
+        if (!response.ok) throw Error("Could not save the document: " + response.status);
+      },
+      async remove(document2) {
+        const response = await request(owned(document2.address), { method: "DELETE", headers: condition(document2) });
+        if (!response.ok) throw Error("Could not delete the document: " + response.status);
+      }
+    };
+  }
+  function solidDocuments({ fetch, root, webId, container }, { Parser }) {
+    const pod = storageRoot(root, "Solid Pod");
+    if (!pod.pathname.endsWith("/")) throw Error("A Solid Pod address must end with a slash");
+    const owned = (value) => {
+      const url = new URL(value, pod);
+      url.hash = "";
+      if (!url.href.startsWith(pod.href) || url.username || url.password || url.search || /%(?:2f|5c)/i.test(url.pathname)) {
+        throw Error("This document is outside the selected Pod");
+      }
+      return url.href;
+    };
+    const folder = owned(container);
+    if (!folder.endsWith("/")) throw Error("Choose a container for new documents");
+    const http = httpDocuments({ fetch, Parser, owned });
+    async function graph(address) {
+      const response = await http.request(address, { headers: { Accept: "text/turtle" } });
+      if ([401, 403, 404].includes(response.status)) return void 0;
+      if (!response.ok) throw Error("Could not read " + address + ": " + response.status);
+      const quads = new Parser({ baseIRI: address }).parse(await response.text());
+      const objects = (subject, predicate) => quads.filter((quad4) => (!subject || quad4.subject.value === subject) && quad4.predicate.value === predicate).map((quad4) => quad4.object.value);
+      return { address, quads, objects, version: response.headers.get("ETag") };
+    }
+    async function typeIndexes() {
+      if (!webId) return [];
+      const profile = await graph(webId.split("#")[0]);
+      if (!profile) return [];
+      const preferencesFile = profile.objects(webId, PREFERENCES)[0];
+      const preferences = preferencesFile?.startsWith(pod.href) ? await graph(preferencesFile) : void 0;
+      const find = (name) => [profile, preferences].flatMap((source) => source?.objects(webId, SOLID + name) || []);
+      const addresses = [
+        ...find("privateTypeIndex").map((address) => ({ address, isPrivate: true })),
+        ...find("publicTypeIndex").map((address) => ({ address, isPrivate: false }))
+      ].filter(({ address }) => address.startsWith(pod.href));
+      const indexes = await Promise.all(addresses.map(async (item) => ({ ...item, graph: await graph(item.address) })));
+      return indexes.filter((index) => index.graph);
+    }
+    function registrations(index, types) {
+      const { quads } = index.graph;
+      return [...new Set(quads.filter((quad4) => quad4.predicate.value === SOLID + "forClass" && types.includes(quad4.object.value)).map((quad4) => quad4.subject.value))].map((subject) => ({
+        instances: index.graph.objects(subject, SOLID + "instance"),
+        containers: index.graph.objects(subject, SOLID + "instanceContainer")
+      }));
+    }
+    async function children(address) {
+      const listing = await graph(address);
+      return (listing?.objects(void 0, LDP2 + "contains") || []).filter((child) => !child.endsWith("/"));
+    }
+    async function register(type) {
+      const index = (await typeIndexes()).find((item) => item.isPrivate);
+      if (!index) return;
+      const { address, version } = index.graph;
+      if (!version || version.startsWith("W/")) return;
+      const text = await (await http.request(address, { headers: { Accept: "text/turtle" } })).text();
+      const added = `
+<#${crypto.randomUUID()}> a <${SOLID}TypeRegistration> ; <${SOLID}forClass> <${type}> ; <${SOLID}instanceContainer> <${folder}> .
+`;
+      const response = await http.request(address, {
+        method: "PUT",
+        body: text + added,
+        headers: { "Content-Type": "text/turtle", "If-Match": version }
+      });
+      if (!response.ok) throw Error("Could not register the data in the type index: " + response.status);
+    }
+    return {
+      kind: "solid",
+      read: http.read,
+      replace: http.replace,
+      remove: http.remove,
+      async list(types) {
+        const found = (await typeIndexes()).flatMap((index) => registrations(index, types));
+        const containers = /* @__PURE__ */ new Set([folder, ...found.flatMap((item) => item.containers)]);
+        const inside = await Promise.all([...containers].filter((item) => item.startsWith(pod.href)).map(children));
+        const all = [...found.flatMap((item) => item.instances), ...inside.flat()].filter((item) => item.startsWith(pod.href));
+        return [...new Set(all.map((item) => item.split("#")[0]))];
+      },
+      async create(write, type) {
+        const registered = (await typeIndexes()).filter((index) => index.isPrivate).flatMap((index) => registrations(index, [type]).flatMap((item) => item.containers)).find((item) => item.startsWith(pod.href) && item.endsWith("/"));
+        const address = owned(new URL(crypto.randomUUID() + ".ttl", registered || folder));
+        const text = write(address);
+        const response = await http.request(address, {
+          method: "PUT",
+          body: text,
+          headers: { "Content-Type": writtenType(text, Parser), "If-None-Match": "*" }
+        });
+        if (!response.ok) throw Error("Could not create the document: " + response.status);
+        if (!registered) {
+          await register(type).catch((error) => console.warn("Saved, but not registered for other apps: " + error.message));
+        }
+        return address;
+      }
+    };
+  }
+  function lwsDocuments({ fetch, root }, { Parser }) {
+    const container = storageRoot(root, "LWS container").href;
+    const owned = (value) => {
+      const url = new URL(value, container);
+      url.hash = "";
+      if (url.origin !== new URL(container).origin || url.username || url.password) {
+        throw Error("This document is outside the selected storage");
+      }
+      return url.href;
+    };
+    const http = httpDocuments({ fetch, Parser, owned });
+    function nextPage(response, address) {
+      const next = /<([^>]+)>\s*;[^,]*\brel="?next"?/i.exec(response.headers.get("Link") || "");
+      return next ? owned(new URL(next[1], address)) : void 0;
+    }
+    return {
+      kind: "lws",
+      read: http.read,
+      replace: http.replace,
+      remove: http.remove,
+      async list() {
+        const found = [], visited = /* @__PURE__ */ new Set();
+        for (let address = container; address; ) {
+          if (visited.has(address)) throw Error("The storage returned a repeating list");
+          visited.add(address);
+          const response = await http.request(address, { headers: { Accept: "application/lws+json" } });
+          if (!response.ok) throw Error("Could not list the storage: " + response.status);
+          const page = await response.json();
+          for (const item of page.items || []) {
+            const format = String(item.format || item.mediaType || "").split(";")[0].trim().toLowerCase();
+            if (RDF_TYPES.includes(format)) found.push(owned(new URL(item.id, address)));
+          }
+          address = nextPage(response, address);
+        }
+        return found;
+      },
+      async create(write) {
+        const placeholder = "urn:uuid:" + crypto.randomUUID();
+        const text = write(placeholder).replaceAll("<" + placeholder, "<");
+        const response = await http.request(container, {
+          method: "POST",
+          body: text,
+          headers: { "Content-Type": "text/turtle", Slug: crypto.randomUUID() + ".ttl" }
+        });
+        const location = response.headers.get("Location");
+        if (response.status !== 201 || !location) throw Error("Could not create the document: " + response.status);
+        return owned(new URL(location, container));
+      }
+    };
+  }
+  function nextgraphDocuments({ ng, session }, { Parser, Writer }) {
+    const store = "did:ng:" + session.private_store_id;
+    const document2 = (value) => {
+      const address = String(value).split("#")[0];
+      if (!/^did:ng:[A-Za-z0-9:_-]+$/.test(address)) throw Error("Invalid NextGraph document address");
+      return address;
+    };
+    const lines = (text) => {
+      const quads = new Parser({ blankNodePrefix: "" }).parse(text);
+      if (quads.some((quad4) => quad4.graph.termType !== "DefaultGraph")) throw Error("A NextGraph document holds one graph");
+      if (quads.some((quad4) => [quad4.subject, quad4.predicate, quad4.object, quad4.object.datatype].some((term) => term?.termType === "NamedNode" && /[\s<>"{}|^`\\]/.test(term.value)))) throw Error("Invalid address in RDF");
+      return new Map(quads.map((quad4) => [new Writer({ format: "N-Triples" }).quadsToString([quad4]).trim(), quad4]));
+    };
+    const block = (address, statements) => `{ GRAPH <${address}> { ${statements.join("\n")} } }`;
+    async function change(address, before, after) {
+      const old = lines(before), next = lines(after);
+      const removed = [...old].filter(([line]) => !next.has(line));
+      const added = [...next].filter(([line]) => !old.has(line)).map(([line]) => line);
+      if (removed.some(([, quad4]) => quad4.subject.termType === "BlankNode" || quad4.object.termType === "BlankNode")) {
+        throw Error("An unnamed part of this document can not be changed");
+      }
+      const steps = [];
+      if (removed.length) steps.push("DELETE DATA " + block(address, removed.map(([line]) => line)));
+      if (added.length) steps.push("INSERT DATA " + block(address, added));
+      if (steps.length) await ng.sparql_update(session.session_id, steps.join(" ;\n"), address);
+    }
+    return {
+      kind: "nextgraph",
+      async list(types) {
+        const values3 = types.map((type) => "<" + new URL(type).href + ">").join(" ");
+        const found = await ng.sparql_query(
+          session.session_id,
+          `SELECT DISTINCT ?g WHERE { GRAPH ?g { ?s a ?type } VALUES ?type { ${values3} } }`,
+          void 0,
+          store
+        );
+        return found.results.bindings.map((row) => document2(row.g.value));
+      },
+      async read(value) {
+        const address = document2(value);
+        const triples = await ng.sparql_query(
+          session.session_id,
+          `CONSTRUCT { ?s ?p ?o } WHERE { GRAPH <${address}> { ?s ?p ?o } }`,
+          void 0,
+          address
+        );
+        if (!triples.length) throw Error("This NextGraph document is empty or was deleted");
+        return { address, text: triples.map((triple) => triple + " .").join("\n"), ownedPrefix: address.split(":v:")[0] + ":u:" };
+      },
+      async create(write) {
+        const address = document2(await ng.doc_create(session.session_id, "Graph", "data:graph", "store", void 0));
+        await change(address, "", write(address));
+        return address;
+      },
+      replace: (current, text) => change(current.address, current.text, text),
+      // NextGraph has no call to delete a document, so an empty one stays behind.
+      remove: (current) => change(current.address, current.text, "")
+    };
+  }
+
+  // ../native/src/records.js
+  var key = (term) => term.termType + ":" + term.value;
+  function holdsOnly(subject, document2, Parser) {
+    const quads = new Parser({ baseIRI: document2.address, blankNodePrefix: "" }).parse(document2.text);
+    if (quads.some((quad4) => quad4.graph.termType !== "DefaultGraph")) return false;
+    const part = (term) => term.termType === "BlankNode" || document2.ownedPrefix && term.termType === "NamedNode" && term.value.startsWith(document2.ownedPrefix);
+    const owned = /* @__PURE__ */ new Set(["NamedNode:" + subject]);
+    for (const current of owned) {
+      for (const quad4 of quads) if (key(quad4.subject) === current && part(quad4.object)) owned.add(key(quad4.object));
+    }
+    return quads.every((quad4) => owned.has(key(quad4.subject)));
+  }
+  function rdfRecords({ documents, codec, Parser, onUnreadable = (address, error) => console.warn("Skipped " + address + ": " + error.message) }) {
+    async function open(id) {
+      const document2 = await documents.read(id);
+      const entries = codec.read(document2.text, { baseIRI: document2.address });
+      const entry = entries.find((item) => item.id === id) || (!id.includes("#") && entries.length === 1 ? entries[0] : void 0);
+      if (!entry) throw Error("This document does not hold the requested record");
+      return { document: document2, ...entry };
+    }
+    return {
+      backend: documents.kind,
+      async get(id) {
+        return (await open(id)).record;
+      },
+      /** One broken or foreign document must not hide the others. */
+      async getAll() {
+        const result = {};
+        for (const address of await documents.list(codec.types)) {
+          try {
+            const { text } = await documents.read(address);
+            for (const { id, record } of codec.read(text, { baseIRI: address })) result[id] = record;
+          } catch (error) {
+            onUnreadable(address, error);
+          }
+        }
+        return result;
+      },
+      async create(record) {
+        const address = await documents.create((id) => codec.write(record, { id: id + "#it" }), codec.types[0]);
+        return address + "#it";
+      },
+      async update(id, changes) {
+        const current = await open(id);
+        const next = { ...current.record, ...structuredClone(changes) };
+        const text = codec.write(next, { id: current.id, text: current.document.text });
+        await documents.replace(current.document, text);
+        return codec.read(text, { baseIRI: current.document.address }).find((item) => item.id === current.id).record;
+      },
+      async delete(id) {
+        const current = await open(id);
+        if (!holdsOnly(current.id, current.document, Parser)) {
+          throw Error("This document also contains other data, so it is not deleted");
+        }
+        await documents.remove(current.document);
+      }
+    };
+  }
+  var PROPERTIES = "https://atomicdata.dev/properties/";
+  var IS_A = PROPERTIES + "isA";
+  var PARENT2 = PROPERTIES + "parent";
+  var CLASSTYPE = PROPERTIES + "classtype";
+  var NAME = PROPERTIES + "name";
+  var TABLE = "https://atomicdata.dev/classes/Table";
+  function atomicRecords({ store, table, parent, codec, onUnreadable = (address, error) => console.warn("Skipped " + address + ": " + error.message) }) {
+    const classesOf = (resource) => resource.get(IS_A) || [];
+    const record = (resource) => codec.read((property) => resource.get(property), { id: resource.subject });
+    const check = (resource, action) => (outcome) => {
+      if (outcome && outcome !== "persisted") throw Error("Atomic did not confirm " + action + " " + resource.subject);
+    };
+    async function open(id) {
+      const resource = await store.getResource(id);
+      if (resource.error) throw resource.error;
+      if (!classesOf(resource).includes(codec.class)) throw Error("This Atomic resource is not a " + codec.title + " row");
+      return resource;
+    }
+    async function target() {
+      if (table) return table;
+      if (!parent) throw Error("Choose an Atomic table or a parent for new rows");
+      for (const subject of await store.query({ property: CLASSTYPE, value: codec.class })) {
+        const found = await store.getResource(subject);
+        if (!found.error && classesOf(found).includes(TABLE) && found.get(PARENT2) === parent) return table = subject;
+      }
+      const made = await store.newResource({ parent, isA: [TABLE], propVals: { [NAME]: codec.title, [CLASSTYPE]: codec.class } });
+      check(made, "saving")(await made.save());
+      return table = made.subject;
+    }
+    let finding;
+    const findTable = () => finding || (finding = target().finally(() => {
+      finding = void 0;
+    }));
+    return {
+      backend: "atomic",
+      async get(id) {
+        return record(await open(id));
+      },
+      async getAll() {
+        const result = {};
+        for (const subject of await store.query({ property: IS_A, value: codec.class })) {
+          try {
+            result[subject] = record(await open(subject));
+          } catch (error) {
+            onUnreadable(subject, error);
+          }
+        }
+        return result;
+      },
+      async create(value) {
+        const propVals = codec.write(value);
+        const made = await store.newResource({ parent: await findTable(), isA: [codec.class], propVals });
+        check(made, "saving")(await made.save());
+        return made.subject;
+      },
+      async update(id, changes) {
+        const resource = await open(id), before = record(resource);
+        const old = codec.write(before), next = codec.write({ ...before, ...structuredClone(changes) });
+        let changed = false;
+        for (const property of codec.properties) {
+          if (JSON.stringify(old[property]) === JSON.stringify(next[property])) continue;
+          codec.checkChange?.(property, (name) => resource.get(name));
+          changed = true;
+          if (next[property] === void 0) await resource.remove(property);
+          else await resource.set(property, next[property]);
+        }
+        if (changed) check(resource, "saving")(await resource.save());
+        return record(resource);
+      },
+      async delete(id) {
+        await (await open(id)).destroy();
+      }
+    };
+  }
+
+  // ../native/src/index.js
+  var READS = ["get", "getAll"];
+  function openNative(connection, type, { N3, permission = () => true }) {
+    const { onUnreadable } = connection;
+    const rdf3 = (documents) => rdfRecords({ documents, codec: type.rdf, Parser: N3.Parser, onUnreadable });
+    const backends = {
+      solid: () => rdf3(solidDocuments({ container: new URL(type.folder, connection.root).href, ...connection }, N3)),
+      lws: () => rdf3(lwsDocuments(connection, N3)),
+      nextgraph: () => rdf3(nextgraphDocuments(connection, N3)),
+      atomic: () => atomicRecords({ ...connection, codec: type.atomic, onUnreadable })
+    };
+    if (!Object.hasOwn(backends, connection.backend)) throw Error("This storage has no data format of its own");
+    const records = backends[connection.backend]();
+    return Object.fromEntries(Object.entries(records).map(([name, value]) => [name, typeof value !== "function" ? value : async (...parameters) => {
+      if (!permission(READS.includes(name) ? "r" : "rw")) throw Error("This app has no permission for this data");
+      return value(...parameters);
+    }]));
+  }
+
+  // ../calendar/vanilla/src/native.js
+  var HTTP_SCHEMA = "http://schema.org/";
+  function withoutRdf(sources) {
+    const { rdf: rdf3, ...rest } = sources || {};
+    return rest;
+  }
+  function calendarRdfCodec({ fromRDF, toRDF }, { Parser, Writer, DataFactory: DataFactory2 }) {
+    return {
+      types: [ICAL + "Vevent", SCHEMA + "Event", HTTP_SCHEMA + "Event"],
+      read(text, options) {
+        return fromRDF(text, options).map((event) => ({
+          id: event.sources.rdf.subject.value,
+          record: { ...event, sources: withoutRdf(event.sources) }
+        }));
+      },
+      write(event, { id, text }) {
+        const current = text === void 0 ? void 0 : fromRDF(text, { baseIRI: id.split("#")[0] }).find((item) => item.sources.rdf.subject.value === id);
+        if (text !== void 0 && !current) throw Error("This document does not hold the event");
+        const sources = current ? current.sources : withoutRdf(event.sources);
+        const quads = new Parser({ format: "N-Quads", blankNodePrefix: "" }).parse(toRDF({ ...event, sources }, { id }));
+        const graph = current ? sources.rdf.graph.value : "";
+        const kept = withoutRdf(sources);
+        return new Writer({ format: "N-Quads" }).quadsToString(quads.flatMap((quad4) => {
+          const own = quad4.predicate.value === SOURCE_KEY && quad4.subject.value === id && quad4.graph.value === graph;
+          if (!own) return [quad4];
+          if (!Object.keys(kept).length) return [];
+          return [DataFactory2.quad(quad4.subject, quad4.predicate, DataFactory2.literal(JSON.stringify(kept)), quad4.graph)];
+        }));
+      }
+    };
+  }
+  var ONTOLOGY = "https://ontola.github.io/atomic-plugins/ontology/";
+  var calendarProperty = (name) => ONTOLOGY + "properties/atomic-calendar-" + name;
+  var NAME2 = "https://atomicdata.dev/properties/name";
+  var DAY = calendarProperty("day");
+  var END_DAY = calendarProperty("end-day");
+  var ALL_DAY = calendarProperty("all-day");
+  var START = calendarProperty("start");
+  var END = calendarProperty("end");
+  var LOCATION = calendarProperty("location");
+  var NOTES = calendarProperty("notes");
+  var RECURRENCE = calendarProperty("recurrence");
+  var NATIVE_SERIES = "atomic";
+  var UNTITLED = "Untitled event";
+  var DAY_MS = 864e5;
+  var pad = (number, length = 2) => String(number).padStart(length, "0");
+  var isDate = (value) => value.length === 10;
+  var hasOffset = (value) => /(?:Z|[+-]\d{2}:\d{2})$/.test(value);
+  var addDays = (date, days) => new Date(Date.parse(date + "T00:00:00Z") + days * DAY_MS).toISOString().slice(0, 10);
+  var daysBetween = (from, to) => Math.round((Date.parse(to + "T00:00:00Z") - Date.parse(from + "T00:00:00Z")) / DAY_MS);
+  var compact = (value) => value.replace(/[-:]/g, "");
+  function wallClock(ms, zone) {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+      timeZone: zone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric"
+    }).formatToParts(ms).map((part) => [part.type, Number(part.value)]));
+    return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+  }
+  function zonedInstant(local, zone) {
+    const wall = Date.parse(local + "Z");
+    const offsets = [wall - DAY_MS, wall + DAY_MS].map((ms) => wallClock(ms, zone) - ms);
+    const exact = offsets.map((offset) => wall - offset).filter((ms) => wallClock(ms, zone) === wall);
+    return exact.length ? Math.min(...exact) : wall - offsets[0];
+  }
+  function withOffset(ms, zone) {
+    const wall = wallClock(ms, zone), offset = Math.round((wall - ms) / 6e4);
+    return new Date(wall).toISOString().slice(0, 19) + (offset < 0 ? "-" : "+") + pad(Math.floor(Math.abs(offset) / 60)) + ":" + pad(Math.abs(offset) % 60);
+  }
+  var localTime = (value, zone) => new Date(wallClock(Date.parse(value), zone)).toISOString().slice(0, 19);
+  var utc = (ms) => new Date(ms).toISOString().slice(0, 19) + "Z";
+  function calendarAtomicCodec({ validateEvent }, ICALJS, { timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone } = {}) {
+    const zoneOf = (time) => time.timezone || timeZone;
+    const instant = (time) => hasOffset(time.value) ? Date.parse(time.value) : zonedInstant(time.value, zoneOf(time));
+    const exact = (time) => hasOffset(time.value) ? time.value : withOffset(instant(time), zoneOf(time));
+    function endOf(event) {
+      if (event.end || !event.duration) return event.end;
+      const duration = ICALJS.Duration.fromString(event.duration), { start } = event;
+      const sign = duration.isNegative ? -1 : 1;
+      const days = sign * (duration.weeks * 7 + duration.days);
+      const seconds = sign * (duration.hours * 3600 + duration.minutes * 60 + duration.seconds);
+      const moved = addDays(start.value.slice(0, 10), days) + start.value.slice(10);
+      if (isDate(start.value)) {
+        if (seconds) throw Error("The duration of an all-day event must be in whole days");
+        return { value: moved };
+      }
+      const ms = instant({ ...start, value: moved }) + seconds * 1e3;
+      if (!hasOffset(start.value)) return { value: withOffset(ms, zoneOf(start)) };
+      const offset = start.value.slice(19);
+      if (offset === "Z") return { value: utc(ms) };
+      const minutes = (offset[0] === "-" ? -1 : 1) * (Number(offset.slice(1, 3)) * 60 + Number(offset.slice(4)));
+      return { value: new Date(ms + minutes * 6e4).toISOString().slice(0, 19) + offset };
+    }
+    function recurrenceLines({ rules = [], dates = [], excludedDates = [] }, allDay, zone) {
+      const rule = (text) => "RRULE:" + text.replace(/UNTIL=([^;]+)/, (part, until) => {
+        const date = until.slice(0, 4) + "-" + until.slice(4, 6) + "-" + until.slice(6, 8);
+        if (allDay) return "UNTIL=" + compact(date);
+        if (until.endsWith("Z")) return part;
+        const time = until.length > 8 ? until.slice(9, 11) + ":" + until.slice(11, 13) + ":" + until.slice(13, 15) : "23:59:59";
+        return "UNTIL=" + compact(utc(zonedInstant(date + "T" + time, zone)));
+      });
+      const line = (name) => (time) => {
+        if (isDate(time.value) !== allDay) throw Error("Dates in a series must be of the same kind as its start");
+        if (allDay) return name + ";VALUE=DATE:" + compact(time.value);
+        return hasOffset(time.value) ? name + ":" + compact(utc(Date.parse(time.value))) : name + ";TZID=" + (time.timezone || zone) + ":" + compact(time.value);
+      };
+      return [...rules.map(rule), ...dates.map(line("RDATE")), ...excludedDates.map(line("EXDATE"))];
+    }
+    function readLines(lines) {
+      const recurrence = { rules: [], dates: [], excludedDates: [] };
+      for (const line of lines) {
+        if (line.startsWith("RRULE:")) {
+          recurrence.rules.push(line.slice(6));
+          continue;
+        }
+        const match = /^(EXDATE|RDATE)((?:;[^:]*)?):(.+)$/.exec(line);
+        if (!match) throw Error("Unsupported recurrence: " + line);
+        const timezone = /;TZID=([^;:]+)/.exec(match[2])?.[1];
+        recurrence[match[1] === "RDATE" ? "dates" : "excludedDates"].push(...match[3].split(",").map((text) => ({
+          value: text.replace(/^(\d{4})(\d{2})(\d{2})/, "$1-$2-$3").replace(/T(\d{2})(\d{2})(\d{2})/, "T$1:$2:$3"),
+          ...timezone ? { timezone } : {}
+        })));
+      }
+      return recurrence;
+    }
+    function payloadOf(get) {
+      const value = get(RECURRENCE);
+      const payload = typeof value === "string" ? JSON.parse(value) : value;
+      return payload?.event ? payload : void 0;
+    }
+    return {
+      class: ONTOLOGY + "classes/event-v1",
+      title: "Events",
+      properties: [NAME2, DAY, END_DAY, ALL_DAY, START, END, LOCATION, NOTES, RECURRENCE],
+      /** A synchronized series belongs to its provider, so do not turn it into one of Atomic's own. */
+      checkChange(property, get) {
+        const payload = property === RECURRENCE ? payloadOf(get) : void 0;
+        if (payload && payload.calendarId !== NATIVE_SERIES) {
+          throw Error("This series comes from another calendar. Change it there.");
+        }
+      },
+      read(get, { id }) {
+        const day = get(DAY);
+        if (typeof day !== "string") throw Error("This event has no day");
+        const series = payloadOf(get)?.event;
+        if (series?.status === "cancelled") throw Error("This occurrence was cancelled");
+        const start = get(START), end = get(END);
+        const event = { uid: id, title: get(NAME2) };
+        if (get(ALL_DAY) === true || typeof start !== "string") {
+          event.start = { value: day };
+          const endDay = get(ALL_DAY) === true ? get(END_DAY) : void 0;
+          if (typeof endDay === "string" && endDay > day) event.end = { value: endDay };
+        } else {
+          const shift = daysBetween(start.slice(0, 10), day);
+          const zone = series?.start?.timeZone;
+          const time = (text) => {
+            const value = zone ? localTime(text, zone) : text.replace(/\.\d+/, "");
+            return { value: addDays(value.slice(0, 10), shift) + value.slice(10), ...zone ? { timezone: zone } : {} };
+          };
+          event.start = time(start);
+          if (typeof end === "string") event.end = time(end);
+        }
+        if (typeof get(LOCATION) === "string") event.location = get(LOCATION);
+        if (typeof get(NOTES) === "string") event.description = get(NOTES);
+        if (series?.recurrence?.length) event.recurrence = readLines(series.recurrence);
+        if (series?.originalStartTime) {
+          const { date, dateTime } = series.originalStartTime;
+          event.recurrenceId = { value: date || dateTime.replace(/\.\d+/, "") };
+        }
+        return validateEvent(event);
+      },
+      write(event) {
+        validateEvent(event);
+        if (event.recurrenceId) throw Error("Atomic can not store a changed occurrence of a series yet");
+        const allDay = isDate(event.start.value), end = endOf(event);
+        const row = { [NAME2]: event.title || UNTITLED, [DAY]: event.start.value.slice(0, 10) };
+        if (allDay) {
+          row[ALL_DAY] = true;
+          if (end) row[END_DAY] = end.value;
+        } else {
+          row[START] = exact(event.start);
+          if (end) {
+            row[END] = exact(end);
+            const lastDay = row[END].slice(0, 10);
+            if (lastDay > row[DAY]) row[END_DAY] = lastDay;
+          }
+        }
+        if (event.location) row[LOCATION] = event.location;
+        if (event.description) row[NOTES] = event.description;
+        const { rules, dates, excludedDates } = event.recurrence || {};
+        if (rules?.length || dates?.length || excludedDates?.length) {
+          const { value } = event.start;
+          if (!allDay && hasOffset(value) && !value.endsWith("Z")) throw Error("A series needs a named time zone");
+          const zone = value.endsWith("Z") ? "UTC" : zoneOf(event.start);
+          const until = allDay ? { date: row[END_DAY] || addDays(value, 1) } : { dateTime: row[END] || withOffset(Date.parse(row[START]) + 36e5, zone) };
+          row[RECURRENCE] = { calendarId: NATIVE_SERIES, event: {
+            id: event.uid,
+            start: allDay ? { date: value } : { dateTime: row[START], timeZone: zone },
+            end: until,
+            recurrence: recurrenceLines(event.recurrence, allDay, zone)
+          } };
+        }
+        return row;
+      }
+    };
+  }
+
+  // ../calendar/vanilla/src/native-calendar.js
+  function createNativeCalendar(codecs2, ICALJS, N3) {
+    return (connection, { permission, timeZone } = {}) => openNative(connection, {
+      rdf: calendarRdfCodec(codecs2, N3),
+      atomic: calendarAtomicCodec(codecs2, ICALJS, { timeZone }),
+      folder: "calendar/"
+    }, { N3, permission });
+  }
+
   // src/calendar.js
   var codecs = createCalendarCodecs(ICALmodule, src_exports);
   var { calendarModule } = codecs;
   var calendarRDF = createCalendarRDF(codecs, N3Parser);
+  var nativeCalendar = createNativeCalendar(codecs, ICALmodule, src_exports);
 
   // src/oauth-home.js
   function useOAuthHome(rs, browser = window) {
@@ -20462,7 +21099,9 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
   // src/index.js
   var Calendar = { name: "calendar", builder(client) {
     const api = calendarModule(client);
-    api.nativeSolid = (context) => nativeSolidView(context, api, calendarRDF, (mode) => client.storage?.access ? client.storage.access.checkPermission("calendar", mode) : true);
+    const permission = (mode) => client.storage?.access ? client.storage.access.checkPermission("calendar", mode) : true;
+    api.nativeSolid = (context) => nativeSolidView(context, api, calendarRDF, permission);
+    api.native = (connection, options) => nativeCalendar(connection, { ...options, permission });
     return { exports: api };
   } };
   function dataModule(name, classes, helpers2 = {}, domain = () => ({})) {
@@ -20509,10 +21148,10 @@ ${fieldMappings.map((field) => `  <${field[vocabulary]}> ${["start", "end", "rec
   var Flashcards2 = { name: "flashcards", builder(client, publicClient) {
     const legacy = flashcards_legacy_default.builder(client).exports;
     const api = FlashcardsRdf.builder(client, publicClient).exports;
-    for (const [key, value] of Object.entries(legacy)) if (!(key in api)) api[key] = value;
+    for (const [key2, value] of Object.entries(legacy)) if (!(key2 in api)) api[key2] = value;
     api.listGroups = async () => {
       const groups = await client.getListing();
-      return Object.fromEntries(Object.entries(groups || {}).filter(([key]) => key.endsWith("/") && key !== "_rs/"));
+      return Object.fromEntries(Object.entries(groups || {}).filter(([key2]) => key2.endsWith("/") && key2 !== "_rs/"));
     };
     return { exports: api };
   } };

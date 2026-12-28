@@ -8,12 +8,15 @@ import { createResourceStore } from './resource-store.js';
 import { createLocalPod } from './resource-pod.ts';
 import { parseRecipes } from './recipes.js';
 import { parseMovies } from './movies.ts';
-import {calendarModule,calendarRDF} from './calendar.js';
+import {calendarModule,calendarRDF,nativeCalendar} from './calendar.js';
 export { parseRecipes,parseMovies };
 /** Canonical JSON events plus lossless explicit RDF, Atomic and iCalendar codecs. */
 export const Calendar = {name:'calendar',builder(client){
   const api=calendarModule(client);
-  api.nativeSolid=context=>nativeSolidView(context,api,calendarRDF,mode=>client.storage?.access?client.storage.access.checkPermission('calendar',mode):true);
+  const permission=mode=>client.storage?.access?client.storage.access.checkPermission('calendar',mode):true;
+  api.nativeSolid=context=>nativeSolidView(context,api,calendarRDF,permission);
+  // Events in the backend's own format, so that other apps there can use them too.
+  api.native=(connection,options)=>nativeCalendar(connection,{...options,permission});
   return {exports:api};
 }};
 /** The module owns the storage API; apps receive only its domain and RDF interfaces. */

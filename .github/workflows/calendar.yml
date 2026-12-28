@@ -1,9 +1,9 @@
 name: Calendar schemas and format preservation
 on:
   push:
-    paths: ['calendar/**', '.github/workflows/calendar.yml']
+    paths: ['calendar/**', 'native/**', '.github/workflows/calendar.yml']
   pull_request:
-    paths: ['calendar/**', '.github/workflows/calendar.yml']
+    paths: ['calendar/**', 'native/**', '.github/workflows/calendar.yml']
 permissions:
   contents: read
 jobs:
