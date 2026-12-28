@@ -9,7 +9,8 @@ import {createBackends} from '../../../native/test/backends.js';
 const {solidServer, lwsServer, nextgraphEngine, atomicStore, POD, WEB_ID} = createBackends(N3);
 const nativeContacts = createNativeContacts(N3);
 const VCARD = 'http://www.w3.org/2006/vcard/ns#', SOLID = 'http://www.w3.org/ns/solid/terms#';
-const ada = {name: 'Ada', emails: [{value: 'ada@example.com'}], phoneNumbers: [{value: '+31 6 100% 12'}], organization: 'ACME', role: 'Lead', note: 'Likes "tea"'};
+const ada = {name: 'Ada', emails: [{value: 'ada@example.com'}], phoneNumbers: [{value: '+31 6 100% 12'}],
+  webIds: [{value: 'https://ada.example/card#me'}], organization: 'ACME', role: 'Lead', note: 'Likes "tea"'};
 
 /** The address books in the Pod that the other contacts module is tested with, made with SolidOS. */
 const alice = new URL('../../dev-server/initial-data/alice/', import.meta.url);
@@ -38,10 +39,10 @@ const texts = items => items.map(item => item.value).sort();
 for (const [backend, connect] of Object.entries(connections)) {
   test('contacts can be made, listed, changed and deleted in the own format of ' + backend, async () => {
     const contacts = nativeContacts(connect()), id = await contacts.create(ada), other = await contacts.create({name: 'Bob'});
-    const all = await contacts.getAll(), {emails, phoneNumbers, ...rest} = all[id];
+    const all = await contacts.getAll(), {emails, phoneNumbers, webIds, ...rest} = all[id];
     assert.deepEqual(Object.keys(all).sort(), [id, other].sort());
     assert.deepEqual(rest, {name: 'Ada', organization: 'ACME', role: 'Lead', note: 'Likes "tea"'});
-    assert.deepEqual([texts(emails), texts(phoneNumbers)], [['ada@example.com'], ['+31 6 100% 12']]);
+    assert.deepEqual([texts(emails), texts(phoneNumbers), texts(webIds)], [['ada@example.com'], ['+31 6 100% 12'], ['https://ada.example/card#me']]);
     const changed = await contacts.update(id, {name: 'Ada L', emails: [{...emails[0], value: 'ada@work.example'}, {value: 'ada@home.example'}], phoneNumbers: []});
     assert.deepEqual([changed.name, texts(changed.emails), changed.phoneNumbers], ['Ada L', ['ada@home.example', 'ada@work.example'], []]);
     assert.ok(changed.emails.some(item => item.id === emails[0].id && item.value === 'ada@work.example'));
@@ -68,7 +69,7 @@ test('a first contact makes one address book, which other Solid apps can find', 
 test('contacts of SolidOS are read from every registered address book', async () => {
   const {contacts} = pod(['my-contacts/', 'public-contacts/']), all = await contacts.getAll();
   assert.equal(Object.keys(all).length, 9);
-  assert.deepEqual(all[jennifer], {name: 'Jennifer B. Simpson', emails: [], phoneNumbers: [], organization: 'ACME', role: 'Team Lead'});
+  assert.deepEqual(all[jennifer], {name: 'Jennifer B. Simpson', emails: [], phoneNumbers: [], webIds: [], organization: 'ACME', role: 'Team Lead'});
   assert.deepEqual([texts(all[molly].emails), texts(all[molly].phoneNumbers)],
     [['molly.braaten@gov.test', 'molly.braaten@home.test'], ['+0987654321', '+1234567890']]);
 });
@@ -139,6 +140,23 @@ test('email addresses without an address of their own can be read, kept and remo
   assert.match(body, /#Work/);
   assert.match(body, /#broken/, 'a number that can not be shown does not go away unseen');
   assert.doesNotMatch(body, /a@example/);
+});
+
+test('a WebID is kept as SolidOS does it, next to other web pages', async () => {
+  const {server, contacts} = pod(), address = jennifer.split('#')[0];
+  server.put(address, `<#this> a <${VCARD}Individual> ; <${VCARD}fn> "Jennifer" ; <${VCARD}url> <https://jenny.example/>, <#home>,
+    [a <${VCARD}WebID> ; <${VCARD}value> "https://jenny.example/#me"], [a <${VCARD}WebId> ; <${VCARD}value> <https://old.example/#me>] . <#home> a <${VCARD}Home> ; <${VCARD}value> <https://home.example/> .`);
+  const {webIds} = await contacts.get(jennifer);
+  assert.deepEqual(webIds, [{value: 'https://jenny.example/#me'}, {value: 'https://old.example/#me'}]);
+  const changed = await contacts.update(jennifer, {webIds: [...webIds, {value: 'https://new.example/#me'}]});
+  assert.deepEqual(texts(changed.webIds), ['https://jenny.example/#me', 'https://new.example/#me', 'https://old.example/#me']);
+  const [, node] = /<([^>]*)> <[^>]*#value> "https:\/\/new\.example\/#me"/.exec(server.files.get(address).body);
+  assert.ok(server.files.get(address).body.includes(`<${node}> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <${VCARD}WebID>`));
+  await contacts.update(jennifer, {webIds: []});
+  const {body} = server.files.get(address);
+  assert.match(body, /<https:\/\/jenny\.example\/>/);
+  assert.match(body, /home\.example/);
+  assert.doesNotMatch(body, /#me|#WebI/);
 });
 
 test('Atomic says that it has no type for contacts', () => {

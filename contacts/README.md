@@ -162,9 +162,10 @@ const {emails} = await contacts.get(id);
 await contacts.update(id, {emails: [...emails, {value: 'ada@work.example'}]});
 ```
 
-A contact has `name`, `emails` and `phoneNumbers` (lists of `{id, value}`),
-`organization`, `role` and `note`. Other vCard data, such as whether a number is
-for work, is kept but not shown.
+A contact has `name`, `emails`, `phoneNumbers` and `webIds` (lists of
+`{id, value}`), `organization`, `role` and `note`. A WebID is written as SolidOS
+does it, as a `vcard:url` of the class `vcard:WebID`. Other vCard data, such as
+other web pages or whether a number is for work, is kept but not shown.
 
 - On Solid, contacts are in the address books of SolidOS: all registered ones, and
   `contacts/index.ttl`. A new contact goes to the first private address book. If

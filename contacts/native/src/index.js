@@ -11,10 +11,12 @@ import {addressBooks} from './address-books.js';
 const VCARD = 'http://www.w3.org/2006/vcard/ns#';
 const field = (name, options) => ({predicates: [VCARD + name], ...options});
 const values = (name, scheme) => field(name, {items: {fields: {value: field('value', {scheme})}}});
+/** SolidOS keeps a WebID among the web pages of a contact, as a text. Its own comments write the class as `WebId`. */
+const webIds = field('url', {items: {type: [VCARD + 'WebID', VCARD + 'WebId'], fields: {value: field('value')}}});
 
 function checkContact(contact) {
   if (typeof contact.name !== 'string' || !contact.name.trim()) throw Error('A contact needs a name');
-  for (const name of ['emails', 'phoneNumbers']) {
+  for (const name of ['emails', 'phoneNumbers', 'webIds']) {
     const list = contact[name] ?? [];
     if (!Array.isArray(list) || list.some(item => typeof item?.value !== 'string' || !item.value.trim())) {
       throw Error('The ' + name + ' must be a list of {value}');
@@ -30,6 +32,7 @@ export function contactRdfCodec(N3) {
       name: field('fn'),
       emails: values('hasEmail', 'mailto:'),
       phoneNumbers: values('hasTelephone', 'tel:'),
+      webIds,
       organization: field('organization-name'),
       role: field('role'),
       note: field('note')
@@ -41,7 +44,7 @@ export function contactRdfCodec(N3) {
     fragment: '#this',
     describesDocument: true,
     read: (text, options) => codec.read(text, options).map(({id, record, error}) =>
-      error ? {id, error} : {id, record: {...record, emails: record.emails || [], phoneNumbers: record.phoneNumbers || []}})
+      error ? {id, error} : {id, record: {...record, emails: record.emails || [], phoneNumbers: record.phoneNumbers || [], webIds: record.webIds || []}})
   };
 }
 
