@@ -9,6 +9,8 @@ export type SchemaTask = {
   name?: string;
   description?: string;
   actionStatus?: string;
+  /** The iCalendar status as written, such as NEEDS-ACTION or COMPLETED. */
+  status?: string;
   priority?: number;
   dueDate?: Date;
   completedAt?: Date;
@@ -51,16 +53,20 @@ export function parseSchemaTasks(input: unknown): SchemaTask[] {
     const priorityValue = first(node, ical + 'priority');
     const priority = typeof priorityValue === 'number' || typeof priorityValue === 'string' && priorityValue.trim() !== ''
       ? Number(priorityValue) : undefined;
-    const status = first(node, schema + 'actionStatus', '@id');
+    const actionStatus = first(node, schema + 'actionStatus', '@id');
+    const status = text(node, ical + 'status');
     result.push({
       uri: node['@id'],
       name: text(node, schema + 'name') ?? text(node, ical + 'summary') ?? text(node, schema + 'description') ?? text(node, rdfs + 'label'),
-      description: text(node, schema + 'description') ?? text(node, rdfs + 'comment'),
-      actionStatus: typeof status === 'string' ? status : undefined,
+      description: text(node, schema + 'description') ?? text(node, ical + 'description') ?? text(node, rdfs + 'comment'),
+      actionStatus: typeof actionStatus === 'string' ? actionStatus : undefined,
+      status,
       priority: Number.isFinite(priority) ? priority : undefined,
       dueDate: date(node, ical + 'due'),
       completedAt,
-      completed: !!completedAt,
+      // Apps that write a status can reopen a task and leave its old completion
+      // date behind, so the status decides when there is one.
+      completed: status ? status.toUpperCase() === 'COMPLETED' : !!completedAt,
     });
   }
   return result;
