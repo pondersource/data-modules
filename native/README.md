@@ -28,6 +28,8 @@ Optional parts of a codec:
   one document.
 - `rdf.partOf`: predicates with which a resource says that it belongs to a
   record, so that it is deleted along with it.
+- `rdf.hasPart`: the other way round, such as the steps of a recipe. A `steps`
+  field of `fieldsCodec` is a list that keeps its order.
 - `atomic.labels`: a list of Atomic resources that the record holds as texts,
   such as tags. Existing ones are used again and missing ones are made.
 

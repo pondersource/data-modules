@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'recipes/**'
+      - 'native/**'
       - '.github/workflows/recipes.yml'
 jobs:
   recipes:
