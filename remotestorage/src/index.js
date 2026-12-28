@@ -77,6 +77,9 @@ export const withNative=({name,builder},open)=>({name,builder(client,publicClien
   const {exports}=builder(client,publicClient);
   const permission=mode=>client.storage?.access?client.storage.access.checkPermission(name,mode):true;
   exports.native=connection=>open(connection,{permission});
+  const {nativeSolid}=exports;
+  // An app that opened the original documents of a Pod gets this view instead of the module.
+  exports.nativeSolid=context=>Object.assign(nativeSolid(context),{native:exports.native});
   return {exports};
 }});
 export const Recipes = withNative(RecipesRdf,createNativeRecipes(N3));
