@@ -21,6 +21,7 @@ Data types for which we will produce Solid Data Modules:
 * [tasks](./tasks) (coming soon)
 
 * [recipes](./recipes) (Umai read adapter)
+* [notes](./notes) (remoteStorage format shared by Litewrite, Hyperdraft and Notes Together)
 
 ## Paradigms covered
 The "vanilla" version of each of these data modules will be usable in combination with just an
