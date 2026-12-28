@@ -67,6 +67,26 @@ test('tasks reuses the SolidOS N3 writer and the tracker reader',async()=>{
   assert.match(await (await api.fetch(state)).text(),/A comment/);
 });
 
+test('tasks keeps a Solid Kanban board and a SolidOS board through one interface',async()=>{
+  const data=new Map(),api=await opened(Tasks,data),folder=api.root+'tasks/board/';
+  const kanban=await api.openBoard(folder),todo=await kanban.addColumn('To do'),doing=await kanban.addColumn('Doing');
+  const one=await kanban.addTask({title:'One',column:todo,dueDate:'2027-01-15'});
+  await kanban.addTask({title:'Two',column:doing});
+  await kanban.updateTask(await kanban.moveTask(one,{column:doing}),{done:true});
+  const board=await (await (await opened(Tasks,data)).openBoard(folder)).read();
+  assert.deepEqual(board.columns.map(column=>column.title),['Doing','To do']);
+  assert.deepEqual(board.tasks.map(task=>[task.title,task.column,task.done,task.dueDate]),[['Two',doing,false,undefined],['One',doing,true,'2027-01-15']]);
+
+  const index=api.root+'tasks/os/index.ttl';
+  await api.fetch(index,{method:'PUT',headers:{'Content-Type':'text/turtle'},body:'@prefix wf: <http://www.w3.org/2005/01/wf/flow#>. <#this> a wf:Tracker; wf:issueClass wf:Task; wf:initialState wf:Open; wf:stateStore <state.ttl>.'});
+  await api.fetch(api.root+'tasks/os/state.ttl',{method:'PUT',headers:{'Content-Type':'text/turtle'},body:''});
+  const solidOs=await api.openBoard(index+'#this'),id=await solidOs.addTask({title:'Three'});
+  await solidOs.updateTask(id,{done:true,title:'Four'});
+  assert.deepEqual((await solidOs.read()).tasks.map(task=>[task.title,task.done]),[['Four',true]]);
+  await solidOs.removeTask(id);
+  assert.equal((await solidOs.read()).tasks.length,0);
+});
+
 test('tasks reads schema Action and iCalendar Vtodo without losing source predicates',async()=>{
   const api=await opened(Tasks),url=api.root+'tasks/one.ttl';
   await put(api,url,'@prefix s:<https://schema.org/>. @prefix i:<http://www.w3.org/2002/12/cal/ical#>. <#t> a s:Action,i:Vtodo;s:name "Read";i:priority 3;i:completed "2026-11-20T10:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>; <https://unknown.test/field> "untouched".');
