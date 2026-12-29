@@ -19,6 +19,9 @@ export interface LocalPodDeps {
   newEtag: () => string;
 }
 
+/** How often a write is tried again on a version that arrived meanwhile. */
+const ATTEMPTS = 5;
+
 /** A request to the pod, as handle takes it. */
 interface PodRequest {
   url: string;
@@ -46,6 +49,10 @@ interface PodRequest {
  *
  * Every request runs exclusively on the store, so a check and the write
  * it guards are never interleaved with another tab's.
+ *
+ * Another device's version can still arrive during a write. It is never
+ * replaced unseen: a PATCH is applied to it, and a PUT, a DELETE, or a PATCH
+ * of a document that is gone by then is answered with 412.
  */
 export function createLocalPod({ root, store, newEtag }: LocalPodDeps): typeof globalThis.fetch {
   return async (input, init) => {
@@ -74,7 +81,7 @@ export function createLocalPod({ root, store, newEtag }: LocalPodDeps): typeof g
     }
   };
 
-  async function handle(request: PodRequest) {
+  async function handle(request: PodRequest, attempt = 1): Promise<Response> {
     const { url, method, headers } = request;
     const current = await store.get(url);
     if (method === "GET" || method === "HEAD") return read(url, method, headers, current);
@@ -98,24 +105,37 @@ export function createLocalPod({ root, store, newEtag }: LocalPodDeps): typeof g
         if (!current || current.kind !== "container" || typeof request.body !== "string") return answer(url, 409);
         const triples = await patched(url, current.triples ?? [], request.body);
         if (!triples) return answer(url, 400);
-        await store.set(url, {...current,triples,etag:newEtag()});
+        if ((await store.set(url, {...current,triples,etag:newEtag()}, current.etag)) === false)
+          return overtaken(request, current, attempt);
         return answer(url,205);
       }
       if (method !== "PUT" || current !== undefined) return answer(url, 409);
       const triples = typeof request.body === "string" ? await parsed(url,request.body) : [];
       if (!triples) return answer(url,400);
-      await create(url, { kind: "container", etag: newEtag(), triples:[...triples] });
-      return answer(url, 201);
+      const created = await create(url, { kind: "container", etag: newEtag(), triples:[...triples] });
+      return answer(url, created ? 201 : 412);
     }
 
     const next = await written(request, current);
     if (next instanceof Response) return next;
     if (current === undefined) {
-      await create(url, next);
+      if (!(await create(url, next))) return overtaken(request, current, attempt);
       return answer(url, 201);
     }
-    await store.set(url, next);
+    if ((await store.set(url, next, current.etag)) === false) return overtaken(request, current, attempt);
     return answer(url, 205);
+  }
+
+  /** Another device's version arrived during the write, and is kept. */
+  async function overtaken(
+    request: PodRequest,
+    current: StoredResource | undefined,
+    attempt: number,
+  ): Promise<Response> {
+    const gone = current !== undefined && (await store.get(request.url)) === undefined;
+    return request.method !== "PATCH" || gone || attempt === ATTEMPTS
+      ? answer(request.url, 412)
+      : handle(request, attempt + 1);
   }
 
   /** A GET or HEAD of the resource. */
@@ -147,7 +167,7 @@ export function createLocalPod({ root, store, newEtag }: LocalPodDeps): typeof g
     if (current === undefined) return answer(url, 404);
     if (url === root) return answer(url, 405);
     if (current.kind === "container" && (await childrenOf(url)).length > 0) return answer(url, 409);
-    await store.delete(url);
+    if ((await store.delete(url, current.etag)) === false) return answer(url, 412);
     await touch(parentOf(url)!);
     return answer(url, 205);
   }
@@ -179,20 +199,24 @@ export function createLocalPod({ root, store, newEtag }: LocalPodDeps): typeof g
     return { kind: "file", etag: newEtag(), contentType, bytes: await bytesOf(request.body) };
   }
 
-  /** Store a new resource, and any container missing above it; their containers change. */
-  async function create(url: string, resource: StoredResource): Promise<void> {
+  /** Store a new resource, and any container missing above it; their containers change. False when it is there by now. */
+  async function create(url: string, resource: StoredResource): Promise<boolean> {
     const parent = url === root ? null : parentOf(url);
     if (parent !== null) {
       if ((await store.get(parent)) === undefined)
         await create(parent, { kind: "container", etag: newEtag() });
       else await touch(parent);
     }
-    await store.set(url, resource);
+    return (await store.set(url, resource, null)) !== false;
   }
 
   /** What a container (which is there: it contains something) contains changed: it gets a new ETag. */
   async function touch(container: string): Promise<void> {
-    await store.set(container, { ...(await store.get(container))!, etag: newEtag() });
+    for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+      const current = await store.get(container);
+      if (current === undefined) return;
+      if ((await store.set(container, { ...current, etag: newEtag() }, current.etag)) !== false) return;
+    }
   }
 
   async function childrenOf(container: string): Promise<string[]> {
