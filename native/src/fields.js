@@ -266,7 +266,7 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
   }
 
   return {
-    types, partOf, shared,
+    types, fields, partOf, shared,
     partItems: Object.values(fields).flatMap(field => field.items?.of ? [field.items] : []),
     hasPart: Object.values(fields).flatMap(field => field.steps || field.items && !field.items.of ? field.predicates : []),
     read(text, {baseIRI}) {
