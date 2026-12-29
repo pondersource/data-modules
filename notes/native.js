@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Notes in the own format of Solid, LWS, NextGraph and Atomic. The README has
 // the types and where they come from.
-import {openNative} from '../native/src/index.js';
+import {openNative, CREATED_AT, atomicDate} from '../native/src/index.js';
 import {titleOf} from './index.js';
 
 const RDF_TYPE = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type';
@@ -116,20 +116,28 @@ const NAME = 'https://atomicdata.dev/properties/name';
 const DESCRIPTION = 'https://atomicdata.dev/properties/description';
 const UNTITLED = 'Untitled';
 
-/** Article is the published Atomic class with a title and Markdown text. It has no field for the dates. */
+/**
+ * Article is the published Atomic class with a title and Markdown text. A row
+ * may have more than its class lists, such as the date it was made. There is no
+ * published property for the date of the last edit.
+ */
 export const notesAtomicCodec = {
   class: 'https://atomicdata.dev/classes/Article',
   title: 'Notes',
-  properties: [NAME, DESCRIPTION],
+  properties: [NAME, DESCRIPTION, CREATED_AT],
   read(get) {
     const content = get(DESCRIPTION);
     if (typeof content !== 'string') throw Error('This article has no text');
-    return {title: get(NAME) ?? titleOf(content), content, mimeType: 'text/markdown'};
+    const created = atomicDate.read(get(CREATED_AT));
+    return {title: get(NAME) ?? titleOf(content), content, mimeType: 'text/markdown', ...(created && {created})};
   },
-  write({title, content, mimeType}) {
+  write({title, content, mimeType, created}) {
     if (typeof content !== 'string') throw Error('A note needs content');
     if (mimeType === 'text/html') throw Error('An Atomic article holds Markdown, not HTML');
-    return {[NAME]: title || titleOf(content) || UNTITLED, [DESCRIPTION]: content};
+    return {
+      [NAME]: title || titleOf(content) || UNTITLED, [DESCRIPTION]: content,
+      ...(created && {[CREATED_AT]: atomicDate.write(created)})
+    };
   }
 };
 

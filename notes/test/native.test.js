@@ -107,6 +107,10 @@ test('Atomic: an article keeps its own title and other properties, and HTML is r
   assert.equal(made.server.rows.get(id)[PROPERTY + 'name'], 'Trip');
   assert.equal(made.server.rows.get(id)[PROPERTY + 'description'], 'Pack boots');
   assert.equal(made.server.rows.get(id)[PROPERTY + 'published-at'], '2026-01-02');
+  const old = await notes.create({content: 'Old', created: '2020-01-02T03:04:05.000Z'});
+  assert.equal(made.server.rows.get(old)[PROPERTY + 'createdAt'], Date.parse('2020-01-02T03:04:05Z'));
+  assert.equal((await notes.update(old, {content: 'Older'})).created, '2020-01-02T03:04:05.000Z');
+  await notes.delete(old);
   await assert.rejects(notes.create({content: '<p>x</p>', mimeType: 'text/html'}), /not HTML/);
   assert.equal(made.server.rows.size, 2, 'one table and one note');
   const empty = await notes.create({content: ''});

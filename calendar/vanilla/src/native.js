@@ -52,6 +52,12 @@ const END = calendarProperty('end');
 const LOCATION = calendarProperty('location');
 const NOTES = calendarProperty('notes');
 const RECURRENCE = calendarProperty('recurrence');
+/**
+ * The identity of a record in the calendar it came from, against duplicate
+ * imports. This is where the UID goes; the class does not list it, but a row
+ * may have more than its class.
+ */
+const SOURCE_ID = 'https://atomicdata.dev/work/v1/source-id';
 
 /** The `calendarId` that Atomic's own Repeat control gives to a series. */
 const NATIVE_SERIES = 'atomic';
@@ -94,8 +100,9 @@ const utc = ms => new Date(ms).toISOString().slice(0, 19) + 'Z';
 
 /**
  * Rows of the published `event-v1` class, which Atomic's calendar view and
- * Calendar app also use. That class has no field for the UID, for a time zone
- * outside a series, or for one changed occurrence of a series.
+ * Calendar app also use. Next to the fields of that class, a row has the UID.
+ * The name of a time zone is in the payload for a series, which Atomic also
+ * reads without one. There is no place yet for a changed occurrence of a series.
  *
  * `timeZone` gives the zone for times without one; the default is the zone of
  * the person using the app.
@@ -166,13 +173,13 @@ export function calendarAtomicCodec({validateEvent}, ICALJS, {timeZone = Intl.Da
   return {
     class: ONTOLOGY + 'classes/event-v1',
     title: 'Events',
-    properties: [NAME, DAY, END_DAY, ALL_DAY, START, END, LOCATION, NOTES, RECURRENCE],
+    properties: [NAME, DAY, END_DAY, ALL_DAY, START, END, LOCATION, NOTES, RECURRENCE, SOURCE_ID],
 
-    /** A synchronized series belongs to its provider, so do not turn it into one of Atomic's own. */
+    /** A synchronized event with a payload belongs to its provider, so do not turn it into one of Atomic's own. */
     checkChange(property, get) {
       const payload = property === RECURRENCE ? payloadOf(get) : undefined;
       if (payload && payload.calendarId !== NATIVE_SERIES) {
-        throw Error('This series comes from another calendar. Change it there.');
+        throw Error('This event comes from another calendar. Change it there.');
       }
     },
 
@@ -182,7 +189,7 @@ export function calendarAtomicCodec({validateEvent}, ICALJS, {timeZone = Intl.Da
       const series = payloadOf(get)?.event;
       if (series?.status === 'cancelled') throw Error('This occurrence was cancelled');
       const start = get(START), end = get(END);
-      const event = {uid: id, title: get(NAME)};
+      const event = {uid: get(SOURCE_ID) || id, title: get(NAME)};
       if (get(ALL_DAY) === true || typeof start !== 'string') {
         event.start = {value: day};
         const endDay = get(ALL_DAY) === true ? get(END_DAY) : undefined;
@@ -191,12 +198,12 @@ export function calendarAtomicCodec({validateEvent}, ICALJS, {timeZone = Intl.Da
         // Moving the row to another day moves the event, as in Atomic's own calendar view.
         const shift = daysBetween(start.slice(0, 10), day);
         const zone = series?.start?.timeZone;
-        const time = text => {
+        const time = (text, zone) => {
           const value = zone ? localTime(text, zone) : text.replace(/\.\d+/, '');
           return {value: addDays(value.slice(0, 10), shift) + value.slice(10), ...(zone ? {timezone: zone} : {})};
         };
-        event.start = time(start);
-        if (typeof end === 'string') event.end = time(end);
+        event.start = time(start, zone);
+        if (typeof end === 'string') event.end = time(end, series?.end?.timeZone || zone);
       }
       if (typeof get(LOCATION) === 'string') event.location = get(LOCATION);
       if (typeof get(NOTES) === 'string') event.description = get(NOTES);
@@ -212,7 +219,7 @@ export function calendarAtomicCodec({validateEvent}, ICALJS, {timeZone = Intl.Da
       validateEvent(event);
       if (event.recurrenceId) throw Error('Atomic can not store a changed occurrence of a series yet');
       const allDay = isDate(event.start.value), end = endOf(event);
-      const row = {[NAME]: event.title || UNTITLED, [DAY]: event.start.value.slice(0, 10)};
+      const row = {[NAME]: event.title || UNTITLED, [DAY]: event.start.value.slice(0, 10), [SOURCE_ID]: event.uid};
       if (allDay) {
         row[ALL_DAY] = true;
         if (end) row[END_DAY] = end.value;
@@ -227,18 +234,23 @@ export function calendarAtomicCodec({validateEvent}, ICALJS, {timeZone = Intl.Da
       if (event.location) row[LOCATION] = event.location;
       if (event.description) row[NOTES] = event.description;
       const {rules, dates, excludedDates} = event.recurrence || {};
-      if (rules?.length || dates?.length || excludedDates?.length) {
+      const repeats = Boolean(rules?.length || dates?.length || excludedDates?.length);
+      const named = time => time?.timezone && !hasOffset(time.value) ? time.timezone : undefined;
+      // Atomic does not show a payload of an event that has no length.
+      const keepsZone = !allDay && named(event.start) && !(end && Date.parse(row[END]) <= Date.parse(row[START]));
+      if (repeats || keepsZone) {
         const {value} = event.start;
         if (!allDay && hasOffset(value) && !value.endsWith('Z')) throw Error('A series needs a named time zone');
         const zone = value.endsWith('Z') ? 'UTC' : zoneOf(event.start);
         // Without an end, Atomic shows an hour, or one day.
         const until = allDay ? {date: row[END_DAY] || addDays(value, 1)} :
-          {dateTime: row[END] || withOffset(Date.parse(row[START]) + 3600000, zone)};
+          {dateTime: row[END] || withOffset(Date.parse(row[START]) + 3600000, zone),
+            ...(named(end) && named(end) !== zone && {timeZone: named(end)})};
         row[RECURRENCE] = {calendarId: NATIVE_SERIES, event: {
           id: event.uid,
           start: allDay ? {date: value} : {dateTime: row[START], timeZone: zone},
           end: until,
-          recurrence: recurrenceLines(event.recurrence, allDay, zone)
+          ...(repeats && {recurrence: recurrenceLines(event.recurrence, allDay, zone)})
         }};
       }
       return row;

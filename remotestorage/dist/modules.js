@@ -21706,6 +21706,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
   var LOCATION = calendarProperty("location");
   var NOTES = calendarProperty("notes");
   var RECURRENCE = calendarProperty("recurrence");
+  var SOURCE_ID = "https://atomicdata.dev/work/v1/source-id";
   var NATIVE_SERIES = "atomic";
   var UNTITLED = "Untitled event";
   var DAY_MS = 864e5;
@@ -21802,12 +21803,12 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
     return {
       class: ONTOLOGY + "classes/event-v1",
       title: "Events",
-      properties: [NAME2, DAY, END_DAY, ALL_DAY, START, END, LOCATION, NOTES, RECURRENCE],
-      /** A synchronized series belongs to its provider, so do not turn it into one of Atomic's own. */
+      properties: [NAME2, DAY, END_DAY, ALL_DAY, START, END, LOCATION, NOTES, RECURRENCE, SOURCE_ID],
+      /** A synchronized event with a payload belongs to its provider, so do not turn it into one of Atomic's own. */
       checkChange(property, get) {
         const payload = property === RECURRENCE ? payloadOf(get) : void 0;
         if (payload && payload.calendarId !== NATIVE_SERIES) {
-          throw Error("This series comes from another calendar. Change it there.");
+          throw Error("This event comes from another calendar. Change it there.");
         }
       },
       read(get, { id }) {
@@ -21816,7 +21817,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         const series = payloadOf(get)?.event;
         if (series?.status === "cancelled") throw Error("This occurrence was cancelled");
         const start = get(START), end = get(END);
-        const event = { uid: id, title: get(NAME2) };
+        const event = { uid: get(SOURCE_ID) || id, title: get(NAME2) };
         if (get(ALL_DAY) === true || typeof start !== "string") {
           event.start = { value: day };
           const endDay = get(ALL_DAY) === true ? get(END_DAY) : void 0;
@@ -21824,12 +21825,12 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         } else {
           const shift = daysBetween(start.slice(0, 10), day);
           const zone = series?.start?.timeZone;
-          const time = (text) => {
-            const value = zone ? localTime(text, zone) : text.replace(/\.\d+/, "");
-            return { value: addDays(value.slice(0, 10), shift) + value.slice(10), ...zone ? { timezone: zone } : {} };
+          const time = (text, zone2) => {
+            const value = zone2 ? localTime(text, zone2) : text.replace(/\.\d+/, "");
+            return { value: addDays(value.slice(0, 10), shift) + value.slice(10), ...zone2 ? { timezone: zone2 } : {} };
           };
-          event.start = time(start);
-          if (typeof end === "string") event.end = time(end);
+          event.start = time(start, zone);
+          if (typeof end === "string") event.end = time(end, series?.end?.timeZone || zone);
         }
         if (typeof get(LOCATION) === "string") event.location = get(LOCATION);
         if (typeof get(NOTES) === "string") event.description = get(NOTES);
@@ -21844,7 +21845,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         validateEvent(event);
         if (event.recurrenceId) throw Error("Atomic can not store a changed occurrence of a series yet");
         const allDay = isDate(event.start.value), end = endOf(event);
-        const row = { [NAME2]: event.title || UNTITLED, [DAY]: event.start.value.slice(0, 10) };
+        const row = { [NAME2]: event.title || UNTITLED, [DAY]: event.start.value.slice(0, 10), [SOURCE_ID]: event.uid };
         if (allDay) {
           row[ALL_DAY] = true;
           if (end) row[END_DAY] = end.value;
@@ -21859,16 +21860,22 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         if (event.location) row[LOCATION] = event.location;
         if (event.description) row[NOTES] = event.description;
         const { rules, dates, excludedDates } = event.recurrence || {};
-        if (rules?.length || dates?.length || excludedDates?.length) {
+        const repeats = Boolean(rules?.length || dates?.length || excludedDates?.length);
+        const named = (time) => time?.timezone && !hasOffset(time.value) ? time.timezone : void 0;
+        const keepsZone = !allDay && named(event.start) && !(end && Date.parse(row[END]) <= Date.parse(row[START]));
+        if (repeats || keepsZone) {
           const { value } = event.start;
           if (!allDay && hasOffset(value) && !value.endsWith("Z")) throw Error("A series needs a named time zone");
           const zone = value.endsWith("Z") ? "UTC" : zoneOf(event.start);
-          const until = allDay ? { date: row[END_DAY] || addDays(value, 1) } : { dateTime: row[END] || withOffset(Date.parse(row[START]) + 36e5, zone) };
+          const until = allDay ? { date: row[END_DAY] || addDays(value, 1) } : {
+            dateTime: row[END] || withOffset(Date.parse(row[START]) + 36e5, zone),
+            ...named(end) && named(end) !== zone && { timeZone: named(end) }
+          };
           row[RECURRENCE] = { calendarId: NATIVE_SERIES, event: {
             id: event.uid,
             start: allDay ? { date: value } : { dateTime: row[START], timeZone: zone },
             end: until,
-            recurrence: recurrenceLines(event.recurrence, allDay, zone)
+            ...repeats && { recurrence: recurrenceLines(event.recurrence, allDay, zone) }
           } };
         }
         return row;

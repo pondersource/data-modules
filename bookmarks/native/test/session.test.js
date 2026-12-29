@@ -42,11 +42,15 @@ test('tags and a title that were changed on two devices are both kept', async ()
   one.close(); two.close();
 });
 
-test('Atomic has no place for the date, so an existing bookmark stays where it is', async () => {
+test('an existing bookmark is moved to Atomic with its date, but not with a field that has no place there', async () => {
   const {store, rows} = createBackends(N3).atomicStore();
   const made = await session({backend: 'atomic', store, parent: 'did:ad:drive'});
-  await assert.rejects(made.current.adopt(bookmark), /no place for "createdAt"/);
-  assert.equal([...rows.values()].filter(row => row['https://atomicdata.dev/properties/isA'].includes('https://atomicdata.dev/class/Bookmark')).length, 0);
-  assert.deepEqual(await made.current.list(), []);
+  const id = await made.current.adopt(bookmark);
+  assert.equal((await made.current.get(id)).createdAt, bookmark.createdAt);
+  const stored = () => [...rows.values()].filter(row => row['https://atomicdata.dev/properties/isA'].includes('https://atomicdata.dev/class/Bookmark'));
+  assert.equal(stored()[0]['https://atomicdata.dev/properties/createdAt'], Date.parse(bookmark.createdAt));
+  await assert.rejects(made.current.adopt({...bookmark, url: 'https://example.com/2', creator: 'https://me.example/#me'}), /no place for "creator"/);
+  assert.equal(stored().length, 1);
+  assert.equal((await made.current.list()).length, 1);
   made.close();
 });
