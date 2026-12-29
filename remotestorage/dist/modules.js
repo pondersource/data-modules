@@ -21102,6 +21102,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
     }
     return {
       types,
+      fields,
       partOf,
       shared,
       partItems: Object.values(fields).flatMap((field4) => field4.items?.of ? [field4.items] : []),
