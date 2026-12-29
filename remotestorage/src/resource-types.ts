@@ -5,8 +5,9 @@ export type StoredResource =
   | { kind: 'file'; etag: string; contentType: string; bytes: Uint8Array };
 export interface ResourceStore {
   get(url: string): Promise<StoredResource | undefined>;
-  set(url: string, resource: StoredResource): Promise<void>;
-  delete(url: string): Promise<void>;
+  /** False when the resource is no longer the `seen` version (null: absent); it is then kept. */
+  set(url: string, resource: StoredResource, seen?: string | null): Promise<boolean | void>;
+  delete(url: string, seen?: string | null): Promise<boolean | void>;
   urls(): Promise<string[]>;
   clear(): Promise<void>;
   exclusive<T>(work: () => Promise<T>): Promise<T>;
