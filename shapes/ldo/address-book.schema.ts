@@ -9,7 +9,7 @@ export const addressBookSchema: Schema = {
   type: "Schema",
   shapes: [
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/address-book.shex#AddressBook",
+      id: "https://pondersource.com/ns/shapes/shex/address-book.shex#AddressBook",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",

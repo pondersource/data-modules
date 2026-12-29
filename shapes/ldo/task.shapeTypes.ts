@@ -14,7 +14,6 @@ import type { Task } from "./task.typings";
  */
 export const TaskShapeType: ShapeType<Task> = {
   schema: taskSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/task.shex#Task",
+  shape: "https://pondersource.com/ns/shapes/shex/task.shex#Task",
   context: taskContext,
 };

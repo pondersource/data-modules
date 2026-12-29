@@ -14,7 +14,6 @@ import type { Bookmark } from "./bookmark.typings";
  */
 export const BookmarkShapeType: ShapeType<Bookmark> = {
   schema: bookmarkSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/bookmark.shex#Bookmark",
+  shape: "https://pondersource.com/ns/shapes/shex/bookmark.shex#Bookmark",
   context: bookmarkContext,
 };

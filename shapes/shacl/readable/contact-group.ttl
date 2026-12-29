@@ -1,6 +1,6 @@
 # Made by shapes/build.mjs in https://github.com/pondersource/data-modules. Do not edit.
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix shape: <https://pondersource.github.io/data-modules/shapes/shacl/readable/contact-group.ttl#> .
+@prefix shape: <https://pondersource.com/ns/shapes/shacl/readable/contact-group.ttl#> .
 @prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
 
 shape:ReadableContactGroup

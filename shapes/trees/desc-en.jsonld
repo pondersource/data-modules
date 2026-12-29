@@ -1,6 +1,6 @@
 [
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld",
     "@type": [
       "http://www.w3.org/ns/shapetrees#DescriptionSet"
     ],
@@ -12,18 +12,18 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#Bookmark",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#Bookmark",
     "@type": [
       "http://www.w3.org/ns/shapetrees#Description"
     ],
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/Bookmark.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/Bookmark.jsonld"
       }
     ],
     "http://www.w3.org/2004/02/skos/core#prefLabel": [
@@ -34,18 +34,18 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#Chat",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#Chat",
     "@type": [
       "http://www.w3.org/ns/shapetrees#Description"
     ],
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/Chat.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/Chat.jsonld"
       }
     ],
     "http://www.w3.org/2004/02/skos/core#prefLabel": [
@@ -56,18 +56,18 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#ChatMessage",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#ChatMessage",
     "@type": [
       "http://www.w3.org/ns/shapetrees#Description"
     ],
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/ChatMessage.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/ChatMessage.jsonld"
       }
     ],
     "http://www.w3.org/2004/02/skos/core#prefLabel": [
@@ -78,18 +78,18 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#Contact",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#Contact",
     "@type": [
       "http://www.w3.org/ns/shapetrees#Description"
     ],
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/Contact.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/Contact.jsonld"
       }
     ],
     "http://www.w3.org/2004/02/skos/core#prefLabel": [
@@ -100,18 +100,18 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#ContactGroup",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#ContactGroup",
     "@type": [
       "http://www.w3.org/ns/shapetrees#Description"
     ],
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/ContactGroup.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/ContactGroup.jsonld"
       }
     ],
     "http://www.w3.org/2004/02/skos/core#prefLabel": [
@@ -122,18 +122,18 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#Deck",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#Deck",
     "@type": [
       "http://www.w3.org/ns/shapetrees#Description"
     ],
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/Deck.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/Deck.jsonld"
       }
     ],
     "http://www.w3.org/2004/02/skos/core#prefLabel": [
@@ -144,18 +144,18 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#Event",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#Event",
     "@type": [
       "http://www.w3.org/ns/shapetrees#Description"
     ],
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/Event.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/Event.jsonld"
       }
     ],
     "http://www.w3.org/2004/02/skos/core#prefLabel": [
@@ -166,18 +166,18 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#Movie",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#Movie",
     "@type": [
       "http://www.w3.org/ns/shapetrees#Description"
     ],
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/Movie.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/Movie.jsonld"
       }
     ],
     "http://www.w3.org/2004/02/skos/core#prefLabel": [
@@ -188,18 +188,18 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#Note",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#Note",
     "@type": [
       "http://www.w3.org/ns/shapetrees#Description"
     ],
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/Note.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/Note.jsonld"
       }
     ],
     "http://www.w3.org/2004/02/skos/core#prefLabel": [
@@ -210,18 +210,18 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#Recipe",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#Recipe",
     "@type": [
       "http://www.w3.org/ns/shapetrees#Description"
     ],
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/Recipe.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/Recipe.jsonld"
       }
     ],
     "http://www.w3.org/2004/02/skos/core#prefLabel": [
@@ -232,18 +232,18 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#Task",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#Task",
     "@type": [
       "http://www.w3.org/ns/shapetrees#Description"
     ],
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/Task.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/Task.jsonld"
       }
     ],
     "http://www.w3.org/2004/02/skos/core#prefLabel": [
@@ -254,18 +254,18 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#TaskColumn",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#TaskColumn",
     "@type": [
       "http://www.w3.org/ns/shapetrees#Description"
     ],
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/TaskColumn.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/TaskColumn.jsonld"
       }
     ],
     "http://www.w3.org/2004/02/skos/core#prefLabel": [
@@ -276,18 +276,18 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#Tracker",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#Tracker",
     "@type": [
       "http://www.w3.org/ns/shapetrees#Description"
     ],
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/Tracker.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/Tracker.jsonld"
       }
     ],
     "http://www.w3.org/2004/02/skos/core#prefLabel": [
@@ -298,18 +298,18 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#DeckCards",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#DeckCards",
     "@type": [
       "http://www.w3.org/ns/shapetrees#Description"
     ],
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/DeckCards.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/DeckCards.jsonld"
       }
     ],
     "http://www.w3.org/2004/02/skos/core#prefLabel": [
@@ -320,18 +320,18 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#DeckReviews",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#DeckReviews",
     "@type": [
       "http://www.w3.org/ns/shapetrees#Description"
     ],
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/DeckReviews.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/DeckReviews.jsonld"
       }
     ],
     "http://www.w3.org/2004/02/skos/core#prefLabel": [
@@ -342,18 +342,18 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#TrackerIssues",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#TrackerIssues",
     "@type": [
       "http://www.w3.org/ns/shapetrees#Description"
     ],
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/TrackerIssues.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/TrackerIssues.jsonld"
       }
     ],
     "http://www.w3.org/2004/02/skos/core#prefLabel": [

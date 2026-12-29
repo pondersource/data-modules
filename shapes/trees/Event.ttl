@@ -3,10 +3,10 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#>.
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#>.
 
-<https://pondersource.github.io/data-modules/shapes/trees/Event.jsonld> a st:ShapeTree;
+<https://pondersource.com/ns/shapes/trees/Event.jsonld> a st:ShapeTree;
     st:expectsType st:Resource;
-    st:shape <https://pondersource.github.io/data-modules/shapes/shex/event.shex#Event>;
+    st:shape <https://pondersource.com/ns/shapes/shex/event.shex#Event>;
     st:describesInstance <http://www.w3.org/2002/12/cal/ical#summary>.
-<https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#Event> st:inDescriptionSet <https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld>;
-    st:describes <https://pondersource.github.io/data-modules/shapes/trees/Event.jsonld>.
-<https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld> st:usesLanguage "en"^^xsd:language.
+<https://pondersource.com/ns/shapes/trees/desc-en.jsonld#Event> st:inDescriptionSet <https://pondersource.com/ns/shapes/trees/desc-en.jsonld>;
+    st:describes <https://pondersource.com/ns/shapes/trees/Event.jsonld>.
+<https://pondersource.com/ns/shapes/trees/desc-en.jsonld> st:usesLanguage "en"^^xsd:language.

@@ -14,7 +14,6 @@ import type { Deck } from "./deck.typings";
  */
 export const DeckShapeType: ShapeType<Deck> = {
   schema: deckSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/deck.shex#Deck",
+  shape: "https://pondersource.com/ns/shapes/shex/deck.shex#Deck",
   context: deckContext,
 };

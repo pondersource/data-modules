@@ -27,9 +27,15 @@ too, but only as a bookmark without a title.
 
 ## The addresses
 
-Every shape and shape tree has an address below `https://pondersource.github.io/data-modules/shapes/`. **Nothing is published
-there yet.** Data in a Pod refers to a shape tree by its address, so choose the address before anyone uses the trees; it is
-`BASE` in `src/syntax.js`.
+Every shape and shape tree has an address below `https://pondersource.com/ns/shapes/` (`BASE` in `src/syntax.js`). Data in a
+Pod refers to a shape tree by its address, so do not change or remove an address that is in use.
+
+The files are served from `ns/shapes/` in [pondersource/pondersource.com](https://github.com/pondersource/pondersource.com).
+After a change here, copy them to a checkout of it next to this repository:
+
+```sh
+rsync -r --delete --exclude index.html shacl shex trees ../../pondersource.com/ns/shapes/
+```
 
 ## With LDO
 
@@ -61,7 +67,7 @@ LDO (tested with 1.0.0-alpha.53) can not express everything, so its types come f
 
 ```turtle
 <#bookmarks> a interop:AccessNeed ;
-  interop:registeredShapeTree <https://pondersource.github.io/data-modules/shapes/trees/Bookmark.jsonld> ;
+  interop:registeredShapeTree <https://pondersource.com/ns/shapes/trees/Bookmark.jsonld> ;
   interop:accessNecessity interop:AccessRequired ;
   interop:accessMode odrl:read, <https://www.w3.org/ns/lws#create> .
 ```

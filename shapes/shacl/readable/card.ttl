@@ -3,7 +3,7 @@
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix shape: <https://pondersource.github.io/data-modules/shapes/shacl/readable/card.ttl#> .
+@prefix shape: <https://pondersource.com/ns/shapes/shacl/readable/card.ttl#> .
 @prefix sm: <https://solid-memo.com/ns/vocab/v1.ttl#> .
 
 shape:ReadableCard

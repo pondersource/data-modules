@@ -14,7 +14,6 @@ import type { Profile } from "./profile.typings";
  */
 export const ProfileShapeType: ShapeType<Profile> = {
   schema: profileSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/profile.shex#Profile",
+  shape: "https://pondersource.com/ns/shapes/shex/profile.shex#Profile",
   context: profileContext,
 };

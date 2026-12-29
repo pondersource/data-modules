@@ -2,7 +2,7 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix schema-http: <http://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix shape: <https://pondersource.github.io/data-modules/shapes/shacl/note.ttl#> .
+@prefix shape: <https://pondersource.com/ns/shapes/shacl/note.ttl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 shape:Note

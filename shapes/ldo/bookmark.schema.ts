@@ -9,7 +9,7 @@ export const bookmarkSchema: Schema = {
   type: "Schema",
   shapes: [
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/bookmark.shex#Bookmark",
+      id: "https://pondersource.com/ns/shapes/shex/bookmark.shex#Bookmark",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",

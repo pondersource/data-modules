@@ -14,7 +14,6 @@ import type { Issue } from "./issue.typings";
  */
 export const IssueShapeType: ShapeType<Issue> = {
   schema: issueSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/issue.shex#Issue",
+  shape: "https://pondersource.com/ns/shapes/shex/issue.shex#Issue",
   context: issueContext,
 };

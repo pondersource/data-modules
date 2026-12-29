@@ -9,7 +9,7 @@ export const chatSchema: Schema = {
   type: "Schema",
   shapes: [
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/chat.shex#Chat",
+      id: "https://pondersource.com/ns/shapes/shex/chat.shex#Chat",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",
@@ -83,7 +83,7 @@ export const chatSchema: Schema = {
               type: "TripleConstraint",
               predicate: "http://www.w3.org/2005/01/wf/flow#participation",
               valueExpr:
-                "https://pondersource.github.io/data-modules/shapes/shex/chat.shex#ChatParticipation",
+                "https://pondersource.com/ns/shapes/shex/chat.shex#ChatParticipation",
               min: 0,
               max: -1,
               annotations: [
@@ -140,7 +140,7 @@ export const chatSchema: Schema = {
       },
     },
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/chat.shex#ChatParticipation",
+      id: "https://pondersource.com/ns/shapes/shex/chat.shex#ChatParticipation",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",

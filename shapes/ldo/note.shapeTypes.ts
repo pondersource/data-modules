@@ -14,7 +14,6 @@ import type { Note } from "./note.typings";
  */
 export const NoteShapeType: ShapeType<Note> = {
   schema: noteSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/note.shex#Note",
+  shape: "https://pondersource.com/ns/shapes/shex/note.shex#Note",
   context: noteContext,
 };

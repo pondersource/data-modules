@@ -9,7 +9,7 @@ export const trackerSchema: Schema = {
   type: "Schema",
   shapes: [
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/tracker.shex#Tracker",
+      id: "https://pondersource.com/ns/shapes/shex/tracker.shex#Tracker",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",

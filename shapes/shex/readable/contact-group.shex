@@ -1,6 +1,6 @@
 # Made by shapes/build.mjs in https://github.com/pondersource/data-modules. Do not edit.
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX shape: <https://pondersource.github.io/data-modules/shapes/shex/readable/contact-group.shex#>
+PREFIX shape: <https://pondersource.com/ns/shapes/shex/readable/contact-group.shex#>
 PREFIX vcard: <http://www.w3.org/2006/vcard/ns#>
 
 shape:ReadableContactGroup EXTRA a {

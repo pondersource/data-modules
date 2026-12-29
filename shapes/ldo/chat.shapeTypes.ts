@@ -14,8 +14,7 @@ import type { Chat, ChatParticipation } from "./chat.typings";
  */
 export const ChatShapeType: ShapeType<Chat> = {
   schema: chatSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/chat.shex#Chat",
+  shape: "https://pondersource.com/ns/shapes/shex/chat.shex#Chat",
   context: chatContext,
 };
 
@@ -24,7 +23,6 @@ export const ChatShapeType: ShapeType<Chat> = {
  */
 export const ChatParticipationShapeType: ShapeType<ChatParticipation> = {
   schema: chatSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/chat.shex#ChatParticipation",
+  shape: "https://pondersource.com/ns/shapes/shex/chat.shex#ChatParticipation",
   context: chatContext,
 };

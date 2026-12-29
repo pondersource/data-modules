@@ -9,7 +9,7 @@ export const profileSchema: Schema = {
   type: "Schema",
   shapes: [
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/profile.shex#Profile",
+      id: "https://pondersource.com/ns/shapes/shex/profile.shex#Profile",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",

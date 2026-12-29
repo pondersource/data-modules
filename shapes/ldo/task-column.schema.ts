@@ -9,7 +9,7 @@ export const taskColumnSchema: Schema = {
   type: "Schema",
   shapes: [
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/task-column.shex#TaskColumn",
+      id: "https://pondersource.com/ns/shapes/shex/task-column.shex#TaskColumn",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",
@@ -83,7 +83,7 @@ export const taskColumnSchema: Schema = {
               type: "TripleConstraint",
               predicate: "http://www.w3.org/2005/01/wf/flow#issue",
               valueExpr:
-                "https://pondersource.github.io/data-modules/shapes/shex/task-column.shex#TaskCard",
+                "https://pondersource.com/ns/shapes/shex/task-column.shex#TaskCard",
               min: 0,
               max: -1,
               annotations: [
@@ -102,7 +102,7 @@ export const taskColumnSchema: Schema = {
       },
     },
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/task-column.shex#TaskCard",
+      id: "https://pondersource.com/ns/shapes/shex/task-column.shex#TaskCard",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",

@@ -3,7 +3,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix shape: <https://pondersource.github.io/data-modules/shapes/shacl/bookmark.ttl#> .
+@prefix shape: <https://pondersource.com/ns/shapes/shacl/bookmark.ttl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 shape:Bookmark

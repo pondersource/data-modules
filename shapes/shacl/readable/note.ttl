@@ -2,7 +2,7 @@
 @prefix schema: <https://schema.org/> .
 @prefix schema-http: <http://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix shape: <https://pondersource.github.io/data-modules/shapes/shacl/readable/note.ttl#> .
+@prefix shape: <https://pondersource.com/ns/shapes/shacl/readable/note.ttl#> .
 
 shape:ReadableNote
   a sh:NodeShape ;

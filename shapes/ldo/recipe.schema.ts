@@ -9,7 +9,7 @@ export const recipeSchema: Schema = {
   type: "Schema",
   shapes: [
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/recipe.shex#Recipe",
+      id: "https://pondersource.com/ns/shapes/shex/recipe.shex#Recipe",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",
@@ -83,7 +83,7 @@ export const recipeSchema: Schema = {
               type: "TripleConstraint",
               predicate: "https://schema.org/recipeInstructions",
               valueExpr:
-                "https://pondersource.github.io/data-modules/shapes/shex/recipe.shex#RecipeStep",
+                "https://pondersource.com/ns/shapes/shex/recipe.shex#RecipeStep",
               min: 0,
               max: -1,
               annotations: [
@@ -235,7 +235,7 @@ export const recipeSchema: Schema = {
       },
     },
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/recipe.shex#RecipeStep",
+      id: "https://pondersource.com/ns/shapes/shex/recipe.shex#RecipeStep",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",

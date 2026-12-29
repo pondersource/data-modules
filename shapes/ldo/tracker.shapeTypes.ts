@@ -14,7 +14,6 @@ import type { Tracker } from "./tracker.typings";
  */
 export const TrackerShapeType: ShapeType<Tracker> = {
   schema: trackerSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/tracker.shex#Tracker",
+  shape: "https://pondersource.com/ns/shapes/shex/tracker.shex#Tracker",
   context: trackerContext,
 };

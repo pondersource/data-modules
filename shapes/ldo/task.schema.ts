@@ -9,7 +9,7 @@ export const taskSchema: Schema = {
   type: "Schema",
   shapes: [
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/task.shex#Task",
+      id: "https://pondersource.com/ns/shapes/shex/task.shex#Task",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",

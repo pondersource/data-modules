@@ -4,7 +4,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix schema: <https://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix shape: <https://pondersource.github.io/data-modules/shapes/shacl/readable/movie.ttl#> .
+@prefix shape: <https://pondersource.com/ns/shapes/shacl/readable/movie.ttl#> .
 
 shape:ReadableMovie
   a sh:NodeShape ;

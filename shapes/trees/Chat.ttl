@@ -3,13 +3,13 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#>.
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#>.
 
-<https://pondersource.github.io/data-modules/shapes/trees/Chat.jsonld> a st:ShapeTree;
+<https://pondersource.com/ns/shapes/trees/Chat.jsonld> a st:ShapeTree;
     st:expectsType st:Resource;
-    st:shape <https://pondersource.github.io/data-modules/shapes/shex/chat.shex#Chat>;
+    st:shape <https://pondersource.com/ns/shapes/shex/chat.shex#Chat>;
     st:describesInstance <http://purl.org/dc/elements/1.1/title>;
-    st:references <https://pondersource.github.io/data-modules/shapes/trees/Chat.jsonld#ChatMessage>.
-<https://pondersource.github.io/data-modules/shapes/trees/Chat.jsonld#ChatMessage> st:hasShapeTree <https://pondersource.github.io/data-modules/shapes/trees/ChatMessage.jsonld>;
+    st:references <https://pondersource.com/ns/shapes/trees/Chat.jsonld#ChatMessage>.
+<https://pondersource.com/ns/shapes/trees/Chat.jsonld#ChatMessage> st:hasShapeTree <https://pondersource.com/ns/shapes/trees/ChatMessage.jsonld>;
     st:viaPredicate <http://www.w3.org/2005/01/wf/flow#message>.
-<https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#Chat> st:inDescriptionSet <https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld>;
-    st:describes <https://pondersource.github.io/data-modules/shapes/trees/Chat.jsonld>.
-<https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld> st:usesLanguage "en"^^xsd:language.
+<https://pondersource.com/ns/shapes/trees/desc-en.jsonld#Chat> st:inDescriptionSet <https://pondersource.com/ns/shapes/trees/desc-en.jsonld>;
+    st:describes <https://pondersource.com/ns/shapes/trees/Chat.jsonld>.
+<https://pondersource.com/ns/shapes/trees/desc-en.jsonld> st:usesLanguage "en"^^xsd:language.

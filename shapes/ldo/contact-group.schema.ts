@@ -9,7 +9,7 @@ export const contactGroupSchema: Schema = {
   type: "Schema",
   shapes: [
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/contact-group.shex#ContactGroup",
+      id: "https://pondersource.com/ns/shapes/shex/contact-group.shex#ContactGroup",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",

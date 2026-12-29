@@ -3,16 +3,16 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#>.
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#>.
 
-<https://pondersource.github.io/data-modules/shapes/trees/Deck.jsonld> a st:ShapeTree;
+<https://pondersource.com/ns/shapes/trees/Deck.jsonld> a st:ShapeTree;
     st:expectsType st:Resource;
-    st:shape <https://pondersource.github.io/data-modules/shapes/shex/deck.shex#Deck>;
+    st:shape <https://pondersource.com/ns/shapes/shex/deck.shex#Deck>;
     st:describesInstance <http://purl.org/dc/terms/title>;
-    st:references <https://pondersource.github.io/data-modules/shapes/trees/Deck.jsonld#DeckCards>.
-<https://pondersource.github.io/data-modules/shapes/trees/Deck.jsonld#DeckCards> st:hasShapeTree <https://pondersource.github.io/data-modules/shapes/trees/DeckCards.jsonld>;
+    st:references <https://pondersource.com/ns/shapes/trees/Deck.jsonld#DeckCards>.
+<https://pondersource.com/ns/shapes/trees/Deck.jsonld#DeckCards> st:hasShapeTree <https://pondersource.com/ns/shapes/trees/DeckCards.jsonld>;
     st:viaPredicate <https://solid-memo.com/ns/vocab/v1.ttl#cardsDocument>.
-<https://pondersource.github.io/data-modules/shapes/trees/Deck.jsonld> st:references <https://pondersource.github.io/data-modules/shapes/trees/Deck.jsonld#DeckReviews>.
-<https://pondersource.github.io/data-modules/shapes/trees/Deck.jsonld#DeckReviews> st:hasShapeTree <https://pondersource.github.io/data-modules/shapes/trees/DeckReviews.jsonld>;
+<https://pondersource.com/ns/shapes/trees/Deck.jsonld> st:references <https://pondersource.com/ns/shapes/trees/Deck.jsonld#DeckReviews>.
+<https://pondersource.com/ns/shapes/trees/Deck.jsonld#DeckReviews> st:hasShapeTree <https://pondersource.com/ns/shapes/trees/DeckReviews.jsonld>;
     st:viaPredicate <https://solid-memo.com/ns/vocab/v1.ttl#reviewsDocument>.
-<https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#Deck> st:inDescriptionSet <https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld>;
-    st:describes <https://pondersource.github.io/data-modules/shapes/trees/Deck.jsonld>.
-<https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld> st:usesLanguage "en"^^xsd:language.
+<https://pondersource.com/ns/shapes/trees/desc-en.jsonld#Deck> st:inDescriptionSet <https://pondersource.com/ns/shapes/trees/desc-en.jsonld>;
+    st:describes <https://pondersource.com/ns/shapes/trees/Deck.jsonld>.
+<https://pondersource.com/ns/shapes/trees/desc-en.jsonld> st:usesLanguage "en"^^xsd:language.

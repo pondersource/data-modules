@@ -1,6 +1,6 @@
 [
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/ContactGroup.jsonld",
+    "@id": "https://pondersource.com/ns/shapes/trees/ContactGroup.jsonld",
     "@type": [
       "http://www.w3.org/ns/shapetrees#ShapeTree"
     ],
@@ -11,7 +11,7 @@
     ],
     "http://www.w3.org/ns/shapetrees#shape": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/shex/contact-group.shex#ContactGroup"
+        "@id": "https://pondersource.com/ns/shapes/shex/contact-group.shex#ContactGroup"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describesInstance": [
@@ -21,15 +21,15 @@
     ],
     "http://www.w3.org/ns/shapetrees#references": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/ContactGroup.jsonld#Contact"
+        "@id": "https://pondersource.com/ns/shapes/trees/ContactGroup.jsonld#Contact"
       }
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/ContactGroup.jsonld#Contact",
+    "@id": "https://pondersource.com/ns/shapes/trees/ContactGroup.jsonld#Contact",
     "http://www.w3.org/ns/shapetrees#hasShapeTree": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/Contact.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/Contact.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#viaPredicate": [
@@ -39,20 +39,20 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#ContactGroup",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#ContactGroup",
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/ContactGroup.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/ContactGroup.jsonld"
       }
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld",
     "http://www.w3.org/ns/shapetrees#usesLanguage": [
       {
         "@value": "en",

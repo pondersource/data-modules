@@ -3,7 +3,7 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix schema: <https://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix shape: <https://pondersource.github.io/data-modules/shapes/shacl/recipe.ttl#> .
+@prefix shape: <https://pondersource.com/ns/shapes/shacl/recipe.ttl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 shape:Recipe

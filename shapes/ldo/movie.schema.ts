@@ -9,7 +9,7 @@ export const movieSchema: Schema = {
   type: "Schema",
   shapes: [
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/movie.shex#Movie",
+      id: "https://pondersource.com/ns/shapes/shex/movie.shex#Movie",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",
@@ -161,7 +161,7 @@ export const movieSchema: Schema = {
       },
     },
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/movie.shex#WatchAction",
+      id: "https://pondersource.com/ns/shapes/shex/movie.shex#WatchAction",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",

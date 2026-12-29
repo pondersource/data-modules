@@ -6,7 +6,7 @@ PREFIX crdt-old: <http://soukai-solid.com/crdt/>
 PREFIX dcterms: <http://purl.org/dc/terms/>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX shape: <https://pondersource.github.io/data-modules/shapes/shex/readable/bookmark.shex#>
+PREFIX shape: <https://pondersource.com/ns/shapes/shex/readable/bookmark.shex#>
 
 shape:ReadableBookmark EXTRA a {
   a [ bookmark:Bookmark bookmark:BookMark as:Note ] + ;

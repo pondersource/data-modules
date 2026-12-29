@@ -1,6 +1,6 @@
 [
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/Task.jsonld",
+    "@id": "https://pondersource.com/ns/shapes/trees/Task.jsonld",
     "@type": [
       "http://www.w3.org/ns/shapetrees#ShapeTree"
     ],
@@ -11,7 +11,7 @@
     ],
     "http://www.w3.org/ns/shapetrees#shape": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/shex/task.shex#Task"
+        "@id": "https://pondersource.com/ns/shapes/shex/task.shex#Task"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describesInstance": [
@@ -21,20 +21,20 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#Task",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#Task",
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/Task.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/Task.jsonld"
       }
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld",
     "http://www.w3.org/ns/shapetrees#usesLanguage": [
       {
         "@value": "en",

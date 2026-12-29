@@ -14,7 +14,6 @@ import type { Event } from "./event.typings";
  */
 export const EventShapeType: ShapeType<Event> = {
   schema: eventSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/event.shex#Event",
+  shape: "https://pondersource.com/ns/shapes/shex/event.shex#Event",
   context: eventContext,
 };

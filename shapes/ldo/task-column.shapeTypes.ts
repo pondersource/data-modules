@@ -14,8 +14,7 @@ import type { TaskColumn, TaskCard } from "./task-column.typings";
  */
 export const TaskColumnShapeType: ShapeType<TaskColumn> = {
   schema: taskColumnSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/task-column.shex#TaskColumn",
+  shape: "https://pondersource.com/ns/shapes/shex/task-column.shex#TaskColumn",
   context: taskColumnContext,
 };
 
@@ -24,7 +23,6 @@ export const TaskColumnShapeType: ShapeType<TaskColumn> = {
  */
 export const TaskCardShapeType: ShapeType<TaskCard> = {
   schema: taskColumnSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/task-column.shex#TaskCard",
+  shape: "https://pondersource.com/ns/shapes/shex/task-column.shex#TaskCard",
   context: taskColumnContext,
 };

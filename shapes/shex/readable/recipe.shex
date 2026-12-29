@@ -4,7 +4,7 @@ PREFIX crdt-old: <http://soukai-solid.com/crdt/>
 PREFIX dcterms: <http://purl.org/dc/terms/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX schema: <https://schema.org/>
-PREFIX shape: <https://pondersource.github.io/data-modules/shapes/shex/readable/recipe.shex#>
+PREFIX shape: <https://pondersource.com/ns/shapes/shex/readable/recipe.shex#>
 
 shape:ReadableRecipe EXTRA a {
   a [ schema:Recipe ] + ;

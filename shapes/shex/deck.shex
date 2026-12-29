@@ -3,7 +3,7 @@ PREFIX dcat: <http://www.w3.org/ns/dcat#>
 PREFIX dcterms: <http://purl.org/dc/terms/>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX shape: <https://pondersource.github.io/data-modules/shapes/shex/deck.shex#>
+PREFIX shape: <https://pondersource.com/ns/shapes/shex/deck.shex#>
 PREFIX sm: <https://solid-memo.com/ns/vocab/v1.ttl#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 

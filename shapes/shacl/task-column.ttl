@@ -3,7 +3,7 @@
 @prefix ical: <http://www.w3.org/2002/12/cal/ical#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix shape: <https://pondersource.github.io/data-modules/shapes/shacl/task-column.ttl#> .
+@prefix shape: <https://pondersource.com/ns/shapes/shacl/task-column.ttl#> .
 @prefix wf: <http://www.w3.org/2005/01/wf/flow#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 

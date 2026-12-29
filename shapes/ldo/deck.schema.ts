@@ -9,7 +9,7 @@ export const deckSchema: Schema = {
   type: "Schema",
   shapes: [
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/deck.shex#Deck",
+      id: "https://pondersource.com/ns/shapes/shex/deck.shex#Deck",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",

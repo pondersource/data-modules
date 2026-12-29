@@ -2,7 +2,7 @@
 PREFIX bookmark: <http://www.w3.org/2002/01/bookmark#>
 PREFIX dcterms: <http://purl.org/dc/terms/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX shape: <https://pondersource.github.io/data-modules/shapes/shex/bookmark.shex#>
+PREFIX shape: <https://pondersource.com/ns/shapes/shex/bookmark.shex#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 shape:Bookmark EXTRA a {

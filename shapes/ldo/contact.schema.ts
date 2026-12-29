@@ -9,7 +9,7 @@ export const contactSchema: Schema = {
   type: "Schema",
   shapes: [
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/contact.shex#Contact",
+      id: "https://pondersource.com/ns/shapes/shex/contact.shex#Contact",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",
@@ -45,7 +45,7 @@ export const contactSchema: Schema = {
               type: "TripleConstraint",
               predicate: "http://www.w3.org/2006/vcard/ns#hasEmail",
               valueExpr:
-                "https://pondersource.github.io/data-modules/shapes/shex/contact.shex#EmailAddress",
+                "https://pondersource.com/ns/shapes/shex/contact.shex#EmailAddress",
               min: 0,
               max: -1,
               annotations: [
@@ -62,7 +62,7 @@ export const contactSchema: Schema = {
               type: "TripleConstraint",
               predicate: "http://www.w3.org/2006/vcard/ns#hasTelephone",
               valueExpr:
-                "https://pondersource.github.io/data-modules/shapes/shex/contact.shex#PhoneNumber",
+                "https://pondersource.com/ns/shapes/shex/contact.shex#PhoneNumber",
               min: 0,
               max: -1,
               annotations: [
@@ -79,7 +79,7 @@ export const contactSchema: Schema = {
               type: "TripleConstraint",
               predicate: "http://www.w3.org/2006/vcard/ns#url",
               valueExpr:
-                "https://pondersource.github.io/data-modules/shapes/shex/contact.shex#WebId",
+                "https://pondersource.com/ns/shapes/shex/contact.shex#WebId",
               min: 0,
               max: -1,
               annotations: [
@@ -155,7 +155,7 @@ export const contactSchema: Schema = {
       },
     },
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/contact.shex#EmailAddress",
+      id: "https://pondersource.com/ns/shapes/shex/contact.shex#EmailAddress",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",
@@ -180,7 +180,7 @@ export const contactSchema: Schema = {
       },
     },
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/contact.shex#PhoneNumber",
+      id: "https://pondersource.com/ns/shapes/shex/contact.shex#PhoneNumber",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",
@@ -205,7 +205,7 @@ export const contactSchema: Schema = {
       },
     },
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/contact.shex#WebId",
+      id: "https://pondersource.com/ns/shapes/shex/contact.shex#WebId",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",

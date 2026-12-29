@@ -19,8 +19,7 @@ import type {
  */
 export const ContactShapeType: ShapeType<Contact> = {
   schema: contactSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/contact.shex#Contact",
+  shape: "https://pondersource.com/ns/shapes/shex/contact.shex#Contact",
   context: contactContext,
 };
 
@@ -29,8 +28,7 @@ export const ContactShapeType: ShapeType<Contact> = {
  */
 export const EmailAddressShapeType: ShapeType<EmailAddress> = {
   schema: contactSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/contact.shex#EmailAddress",
+  shape: "https://pondersource.com/ns/shapes/shex/contact.shex#EmailAddress",
   context: contactContext,
 };
 
@@ -39,8 +37,7 @@ export const EmailAddressShapeType: ShapeType<EmailAddress> = {
  */
 export const PhoneNumberShapeType: ShapeType<PhoneNumber> = {
   schema: contactSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/contact.shex#PhoneNumber",
+  shape: "https://pondersource.com/ns/shapes/shex/contact.shex#PhoneNumber",
   context: contactContext,
 };
 
@@ -49,7 +46,6 @@ export const PhoneNumberShapeType: ShapeType<PhoneNumber> = {
  */
 export const WebIdShapeType: ShapeType<WebId> = {
   schema: contactSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/contact.shex#WebId",
+  shape: "https://pondersource.com/ns/shapes/shex/contact.shex#WebId",
   context: contactContext,
 };

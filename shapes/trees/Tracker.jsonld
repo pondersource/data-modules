@@ -1,6 +1,6 @@
 [
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/Tracker.jsonld",
+    "@id": "https://pondersource.com/ns/shapes/trees/Tracker.jsonld",
     "@type": [
       "http://www.w3.org/ns/shapetrees#ShapeTree"
     ],
@@ -11,7 +11,7 @@
     ],
     "http://www.w3.org/ns/shapetrees#shape": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/shex/tracker.shex#Tracker"
+        "@id": "https://pondersource.com/ns/shapes/shex/tracker.shex#Tracker"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describesInstance": [
@@ -21,15 +21,15 @@
     ],
     "http://www.w3.org/ns/shapetrees#references": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/Tracker.jsonld#TrackerIssues"
+        "@id": "https://pondersource.com/ns/shapes/trees/Tracker.jsonld#TrackerIssues"
       }
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/Tracker.jsonld#TrackerIssues",
+    "@id": "https://pondersource.com/ns/shapes/trees/Tracker.jsonld#TrackerIssues",
     "http://www.w3.org/ns/shapetrees#hasShapeTree": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/TrackerIssues.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/TrackerIssues.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#viaPredicate": [
@@ -39,20 +39,20 @@
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#Tracker",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld#Tracker",
     "http://www.w3.org/ns/shapetrees#inDescriptionSet": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld"
       }
     ],
     "http://www.w3.org/ns/shapetrees#describes": [
       {
-        "@id": "https://pondersource.github.io/data-modules/shapes/trees/Tracker.jsonld"
+        "@id": "https://pondersource.com/ns/shapes/trees/Tracker.jsonld"
       }
     ]
   },
   {
-    "@id": "https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld",
+    "@id": "https://pondersource.com/ns/shapes/trees/desc-en.jsonld",
     "http://www.w3.org/ns/shapetrees#usesLanguage": [
       {
         "@value": "en",

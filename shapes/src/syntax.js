@@ -7,7 +7,7 @@ import {RDF, XSD} from './shapes.js';
  * Where the files are published. SAI needs addresses that can be opened, and
  * data refers to a shape tree by its address, so do not change this once in use.
  */
-export const BASE = 'https://pondersource.github.io/data-modules/shapes/';
+export const BASE = 'https://pondersource.com/ns/shapes/';
 
 const PREFIXES = {
   as: 'https://www.w3.org/ns/activitystreams#', bookmark: 'http://www.w3.org/2002/01/bookmark#',

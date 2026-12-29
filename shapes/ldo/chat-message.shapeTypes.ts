@@ -15,6 +15,6 @@ import type { ChatMessage } from "./chat-message.typings";
 export const ChatMessageShapeType: ShapeType<ChatMessage> = {
   schema: chatMessageSchema,
   shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/chat-message.shex#ChatMessage",
+    "https://pondersource.com/ns/shapes/shex/chat-message.shex#ChatMessage",
   context: chatMessageContext,
 };

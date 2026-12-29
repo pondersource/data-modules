@@ -9,7 +9,7 @@ export const chatMessageSchema: Schema = {
   type: "Schema",
   shapes: [
     {
-      id: "https://pondersource.github.io/data-modules/shapes/shex/chat-message.shex#ChatMessage",
+      id: "https://pondersource.com/ns/shapes/shex/chat-message.shex#ChatMessage",
       type: "ShapeDecl",
       shapeExpr: {
         type: "Shape",

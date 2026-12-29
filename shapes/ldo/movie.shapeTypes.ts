@@ -14,8 +14,7 @@ import type { Movie, WatchAction } from "./movie.typings";
  */
 export const MovieShapeType: ShapeType<Movie> = {
   schema: movieSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/movie.shex#Movie",
+  shape: "https://pondersource.com/ns/shapes/shex/movie.shex#Movie",
   context: movieContext,
 };
 
@@ -24,7 +23,6 @@ export const MovieShapeType: ShapeType<Movie> = {
  */
 export const WatchActionShapeType: ShapeType<WatchAction> = {
   schema: movieSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/movie.shex#WatchAction",
+  shape: "https://pondersource.com/ns/shapes/shex/movie.shex#WatchAction",
   context: movieContext,
 };

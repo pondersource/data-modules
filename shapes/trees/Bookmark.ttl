@@ -3,10 +3,10 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#>.
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#>.
 
-<https://pondersource.github.io/data-modules/shapes/trees/Bookmark.jsonld> a st:ShapeTree;
+<https://pondersource.com/ns/shapes/trees/Bookmark.jsonld> a st:ShapeTree;
     st:expectsType st:Resource;
-    st:shape <https://pondersource.github.io/data-modules/shapes/shex/bookmark.shex#Bookmark>;
+    st:shape <https://pondersource.com/ns/shapes/shex/bookmark.shex#Bookmark>;
     st:describesInstance <http://purl.org/dc/terms/title>.
-<https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld#Bookmark> st:inDescriptionSet <https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld>;
-    st:describes <https://pondersource.github.io/data-modules/shapes/trees/Bookmark.jsonld>.
-<https://pondersource.github.io/data-modules/shapes/trees/desc-en.jsonld> st:usesLanguage "en"^^xsd:language.
+<https://pondersource.com/ns/shapes/trees/desc-en.jsonld#Bookmark> st:inDescriptionSet <https://pondersource.com/ns/shapes/trees/desc-en.jsonld>;
+    st:describes <https://pondersource.com/ns/shapes/trees/Bookmark.jsonld>.
+<https://pondersource.com/ns/shapes/trees/desc-en.jsonld> st:usesLanguage "en"^^xsd:language.

@@ -15,6 +15,6 @@ import type { AddressBook } from "./address-book.typings";
 export const AddressBookShapeType: ShapeType<AddressBook> = {
   schema: addressBookSchema,
   shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/address-book.shex#AddressBook",
+    "https://pondersource.com/ns/shapes/shex/address-book.shex#AddressBook",
   context: addressBookContext,
 };

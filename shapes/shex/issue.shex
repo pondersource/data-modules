@@ -2,7 +2,7 @@
 PREFIX dc: <http://purl.org/dc/elements/1.1/>
 PREFIX dcterms: <http://purl.org/dc/terms/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX shape: <https://pondersource.github.io/data-modules/shapes/shex/issue.shex#>
+PREFIX shape: <https://pondersource.com/ns/shapes/shex/issue.shex#>
 PREFIX wf: <http://www.w3.org/2005/01/wf/flow#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 

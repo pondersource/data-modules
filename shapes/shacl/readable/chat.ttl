@@ -2,7 +2,7 @@
 @prefix dc: <http://purl.org/dc/elements/1.1/> .
 @prefix meeting: <http://www.w3.org/ns/pim/meeting#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix shape: <https://pondersource.github.io/data-modules/shapes/shacl/readable/chat.ttl#> .
+@prefix shape: <https://pondersource.com/ns/shapes/shacl/readable/chat.ttl#> .
 @prefix ui: <http://www.w3.org/ns/ui#> .
 @prefix wf: <http://www.w3.org/2005/01/wf/flow#> .
 

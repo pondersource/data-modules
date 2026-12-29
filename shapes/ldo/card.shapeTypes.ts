@@ -14,7 +14,6 @@ import type { Card } from "./card.typings";
  */
 export const CardShapeType: ShapeType<Card> = {
   schema: cardSchema,
-  shape:
-    "https://pondersource.github.io/data-modules/shapes/shex/card.shex#Card",
+  shape: "https://pondersource.com/ns/shapes/shex/card.shex#Card",
   context: cardContext,
 };
