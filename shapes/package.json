@@ -1,0 +1,31 @@
+{
+  "name": "@pondersource/shapes",
+  "version": "0.1.0",
+  "description": "SHACL shapes, ShEx shapes, shape trees and LDO types for the data of the data modules",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    "./shacl/*": "./shacl/*",
+    "./shex/*": "./shex/*",
+    "./trees/*": "./trees/*",
+    "./ldo/*": "./ldo/*"
+  },
+  "scripts": {
+    "build": "node build.mjs && ldo build --input .for-ldo --output ldo",
+    "test": "node --test test/*.test.js && tsc --strict --noEmit --module esnext --moduleResolution bundler --target es2022 --skipLibCheck ldo/*.ts"
+  },
+  "devDependencies": {
+    "@hackers4peace/sai-data-model": "1.0.0",
+    "@ldo/cli": "1.0.0-alpha.53",
+    "@ldo/ldo": "1.0.0-alpha.53",
+    "@shexjs/neighborhood-rdfjs": "1.0.0-alpha.33",
+    "@shexjs/parser": "1.0.0-alpha.33",
+    "@shexjs/validator": "1.0.0-alpha.33",
+    "ical.js": "2.2.1",
+    "jsonld": "8.3.3",
+    "n3": "1.26.0",
+    "rdf-validate-shacl": "0.6.5",
+    "typescript": "5.9.3"
+  }
+}

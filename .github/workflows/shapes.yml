@@ -1,0 +1,20 @@
+name: Shapes of the data modules
+on:
+  push:
+    paths: ['shapes/**', 'native/**', 'bookmarks/**', 'calendar/**', 'chats/**', 'contacts/**', 'flashcards/**', 'movies/**', 'notes/**', 'recipes/**', 'tasks/**', '.github/workflows/shapes.yml']
+  pull_request:
+    paths: ['shapes/**', 'native/**', 'bookmarks/**', 'calendar/**', 'chats/**', 'contacts/**', 'flashcards/**', 'movies/**', 'notes/**', 'recipes/**', 'tasks/**', '.github/workflows/shapes.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix shapes --ignore-scripts
+      - run: npm run build --prefix shapes
+      - run: git diff --exit-code
+      - run: npm test --prefix shapes
