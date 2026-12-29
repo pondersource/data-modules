@@ -34,9 +34,9 @@ A record has `url` and `title`, and optionally `description`, `tags`, `creator`,
 - Solid apps often keep all bookmarks in one document. Those are read, changed
   and deleted there, and the rest of the document stays. New ones get a document
   of their own.
-- On Atomic it is a row of the built-in `Bookmark` class, with Atomic tags. That
-  class has no place for `creator`, `createdAt` and `updatedAt`, so saving those
-  is refused. Atomic keeps its own history of a row.
+- On Atomic it is a row of the built-in `Bookmark` class, with Atomic tags.
+  `createdAt` is stored too: a row may have more than its class lists. There is
+  no published property for `creator` and `updatedAt`, so saving those is refused.
 - A `thumbnail` from Webmarks has no place in any of these formats and is refused.
 - A bookmark with an edit history of another app (Soukai) is read, not changed.
 - Existing Webmarks bookmarks stay where they are. Nothing is moved or copied.

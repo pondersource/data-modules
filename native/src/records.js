@@ -15,6 +15,20 @@ export function isGone(error) {
 const apply = (record, changes) =>
   ({...record, ...structuredClone(typeof changes === 'function' ? changes(structuredClone(record)) : changes)});
 
+/**
+ * When a row was made. No class has to list it: Atomic gives every row this
+ * property, and an app can set it to the date that something had elsewhere.
+ */
+export const CREATED_AT = 'https://atomicdata.dev/properties/createdAt';
+export const atomicDate = {
+  read: value => typeof value === 'number' ? new Date(value).toISOString() : undefined,
+  write(date) {
+    const time = Date.parse(date);
+    if (Number.isNaN(time)) throw Error('"' + date + '" is not a date');
+    return time;
+  }
+};
+
 /** The record in a document that was made here, which holds nothing else. A codec may choose another name. */
 const OWN_RECORD = '#it';
 const RDF_TYPE = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type';

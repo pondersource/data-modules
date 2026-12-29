@@ -4,7 +4,7 @@
  * the field names of the Webmarks module: `url` and `title`, and optionally
  * `description`, `tags`, `creator`, `createdAt` and `updatedAt`.
  */
-import {openNative} from '../../../native/src/index.js';
+import {openNative, CREATED_AT, atomicDate} from '../../../native/src/index.js';
 import {fieldsCodec, soukai} from '../../../native/src/fields.js';
 
 const BOOKMARK = 'http://www.w3.org/2002/01/bookmark#';
@@ -57,11 +57,11 @@ function shortname(text) {
     [...text.trim()].map(character => 'u' + character.codePointAt(0).toString(16)).join('-');
 }
 
-/** Rows of Atomic's built-in Bookmark class. Atomic itself keeps who made a row, and when. */
+/** Rows of Atomic's built-in Bookmark class. `createdAt` is not in the class, but a row may have more than that. */
 export const bookmarkAtomicCodec = {
   class: 'https://atomicdata.dev/class/Bookmark',
   title: 'Bookmarks',
-  properties: [NAME, URL_PROPERTY, DESCRIPTION, TAGS],
+  properties: [NAME, URL_PROPERTY, DESCRIPTION, TAGS, CREATED_AT],
   labels: {
     [TAGS]: {
       class: 'https://atomicdata.dev/classes/Tag',
@@ -74,16 +74,19 @@ export const bookmarkAtomicCodec = {
     const bookmark = {title: get(NAME), url: get(URL_PROPERTY)};
     if (get(DESCRIPTION)) bookmark.description = get(DESCRIPTION);
     if (get(TAGS)?.length) bookmark.tags = get(TAGS);
+    const createdAt = atomicDate.read(get(CREATED_AT));
+    if (createdAt) bookmark.createdAt = createdAt;
     return checkBookmark(bookmark);
   },
   write(bookmark) {
-    const {title, url, description, tags, ...rest} = checkBookmark(bookmark);
+    const {title, url, description, tags, createdAt, ...rest} = checkBookmark(bookmark);
     const other = Object.keys(rest).find(name => rest[name] !== undefined);
     if (other) throw Error('An Atomic bookmark has no place for "' + other + '"');
     return {
       [NAME]: title || url, [URL_PROPERTY]: url,
       ...(description ? {[DESCRIPTION]: description} : {}),
-      ...(tags?.length ? {[TAGS]: [...new Set(tags)]} : {})
+      ...(tags?.length ? {[TAGS]: [...new Set(tags)]} : {}),
+      ...(createdAt ? {[CREATED_AT]: atomicDate.write(createdAt)} : {})
     };
   }
 };

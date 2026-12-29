@@ -3,7 +3,7 @@ import {solidDocuments, lwsDocuments, nextgraphDocuments} from './documents.js';
 import {rdfRecords, atomicRecords} from './records.js';
 
 export {NativeConflict, solidDocuments, lwsDocuments, nextgraphDocuments} from './documents.js';
-export {rdfRecords, atomicRecords, separate, isGone} from './records.js';
+export {rdfRecords, atomicRecords, separate, isGone, CREATED_AT, atomicDate} from './records.js';
 export {fieldsCodec} from './fields.js';
 export {offlineRecords, memoryKeep, indexedDBKeep, inOrder} from './offline.js';
 export {nativeSession, nativeConnection} from './session.js';

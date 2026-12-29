@@ -56,9 +56,12 @@ is in [`native/`](../../native/README.md), for use by other data modules.
 - On Solid, LWS and NextGraph an event is an iCalendar-RDF `Vevent`; schema.org
   `Event` is read and edited too. Unknown data of other apps is kept. JSON-LD
   files are read but not overwritten.
-- `event-v1` has no field for the UID, for a time zone outside a series, or for
-  one changed occurrence of a series. The UID becomes the row's address, a time
-  is stored with its UTC offset, and saving a changed occurrence is refused.
+- On Atomic the UID is stored as `source-id`, a published property outside
+  `event-v1`; an Atomic row may have more than its class lists. A row without one
+  has its address as UID. The name of a time zone is stored in the `recurrence`
+  field, also for an event that does not repeat, unless the event has no length:
+  Atomic refuses that, so then only the UTC offset is kept. Saving one changed
+  occurrence of a series is refused.
   Fields without a column there are not stored. An event without a title
   is named "Untitled event". The `toAtomic` codec uses the proposed,
   unpublished vocabulary instead.

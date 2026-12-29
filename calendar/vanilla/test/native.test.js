@@ -11,6 +11,7 @@ const ICAL = 'http://www.w3.org/2002/12/cal/ical#';
 const TERM = 'https://ontola.github.io/atomic-plugins/ontology/properties/atomic-calendar-';
 const EVENT = 'https://ontola.github.io/atomic-plugins/ontology/classes/event-v1';
 const NAME = 'https://atomicdata.dev/properties/name';
+const SOURCE_ID = 'https://atomicdata.dev/work/v1/source-id';
 const IS_A = 'https://atomicdata.dev/properties/isA';
 const zone = {timeZone: 'Europe/Amsterdam'};
 const meeting = {uid: 'meeting', title: 'Planning', location: 'Utrecht',
@@ -129,8 +130,12 @@ test('Atomic rows use the published Event class with exact times, in one table',
   const {server, connection} = backends.atomic(), calendar = nativeCalendar(connection, zone);
   const [id, day] = await Promise.all([calendar.create(meeting), calendar.create(holiday)]);
   const {'https://atomicdata.dev/properties/parent': table, ...row} = server.rows.get(id);
-  assert.deepEqual(row, {[IS_A]: [EVENT], [NAME]: 'Planning', [TERM + 'day']: '2026-11-24', [TERM + 'location']: 'Utrecht',
-    [TERM + 'start']: '2026-11-24T09:00:00+01:00', [TERM + 'end']: '2026-11-24T10:30:00+01:00'});
+  assert.deepEqual(row, {[IS_A]: [EVENT], [NAME]: 'Planning', [SOURCE_ID]: meeting.uid, [TERM + 'day']: '2026-11-24', [TERM + 'location']: 'Utrecht',
+    [TERM + 'start']: '2026-11-24T09:00:00+01:00', [TERM + 'end']: '2026-11-24T10:30:00+01:00',
+    [TERM + 'recurrence']: {calendarId: 'atomic', event: {id: meeting.uid, start: {dateTime: '2026-11-24T09:00:00+01:00', timeZone: 'Europe/Amsterdam'},
+      end: {dateTime: '2026-11-24T10:30:00+01:00'}}}});
+  const read = await calendar.get(id);
+  assert.deepEqual([read.uid, read.start, read.end, read.recurrence], [meeting.uid, meeting.start, meeting.end, undefined]);
   assert.equal(server.rows.get(table)['https://atomicdata.dev/properties/classtype'], EVENT);
   assert.equal(server.rows.size, 3, 'two events and one table');
   assert.deepEqual([server.rows.get(day)[TERM + 'all-day'], server.rows.get(day)[TERM + 'end-day']], [true, '2026-12-27']);
@@ -192,7 +197,16 @@ test('Atomic: clock changes, moved days and unstorable events', async () => {
   assert.equal(await at('2026-10-25T12:00:00Z'), '2026-10-25T12:00:00Z');
   const id = await calendar.create(meeting);
   server.rows.get(id)[TERM + 'day'] = '2026-11-26';
-  assert.equal((await calendar.get(id)).start.value, '2026-11-26T09:00:00+01:00');
+  assert.deepEqual((await calendar.get(id)).start, {value: '2026-11-26T09:00:00', timezone: 'Europe/Amsterdam'});
+  const flight = {uid: 'f', title: 'Flight', start: {value: '2026-06-01T10:00:00', timezone: 'Europe/Amsterdam'}, end: {value: '2026-06-01T12:00:00', timezone: 'America/New_York'}};
+  const {start, end} = await calendar.get(await calendar.create(flight));
+  assert.deepEqual({start, end}, {start: flight.start, end: flight.end});
+  const moment = server.rows.get(await calendar.create({...flight, end: flight.start}));
+  assert.equal(moment[TERM + 'recurrence'], undefined, 'Atomic refuses a payload without a length');
+  const before = {[IS_A]: [EVENT], [NAME]: 'Made in Atomic', [TERM + 'day']: '2026-01-01'};
+  server.rows.set('did:ad:theirs', before);
+  assert.equal((await calendar.update('did:ad:theirs', {title: 'Renamed'})).uid, 'did:ad:theirs');
+  assert.deepEqual(server.rows.get('did:ad:theirs'), {...before, [NAME]: 'Renamed'});
   await assert.rejects(calendar.create({...meeting, recurrenceId: meeting.start}), /changed occurrence/);
   assert.equal(server.rows.get(await calendar.create({uid: 'y', start: {value: '2026-01-01'}}))[NAME], 'Untitled event');
 });

@@ -72,7 +72,8 @@ It never moves or copies the JSON notes; an app has to ask the person first.
 | `content` | `schema:text` | `description`, always Markdown |
 | `title` | `schema:headline`, only when it is not the start of the text | `name` |
 | `mimeType` | `schema:encodingFormat` | not stored |
-| `created`, `lastEdited` | `schema:dateCreated`, `schema:dateModified` | not stored |
+| `created` | `schema:dateCreated` | `createdAt`, which a row may have next to the fields of its class |
+| `lastEdited` | `schema:dateModified` | not stored, there is no published property for it |
 
 - New documents use the type and the `http://schema.org/` address of
   [Notepod](https://gitlab.com/vincenttunru/notepod). The `https` address is read too.

@@ -129,5 +129,5 @@ test('Atomic tags are shared between rows, and unknown ones stay', async () => {
   const after = rows.get(one)[P + 'tags'];
   assert.deepEqual(after.slice(0, 2), ['did:ad:mine', 'did:ad:gone']);
   assert.equal(rows.get(after[2])[P + 'shortname'], 'u65e5-u672c');
-  await assert.rejects(bookmarks.create({...page, createdAt: '2020-01-01T00:00:00Z'}), /no place for "createdAt"/);
+  await assert.rejects(bookmarks.create({...page, updatedAt: '2020-01-01T00:00:00Z'}), /no place for "updatedAt"/);
 });
