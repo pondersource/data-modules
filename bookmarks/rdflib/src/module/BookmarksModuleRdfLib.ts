@@ -83,6 +83,7 @@ export class BookmarksModuleRdfLib implements BookmarksModule {
     storageUrl,
     title,
     url,
+    tags,
   }: CreateBookmarkCommand): Promise<string> {
     const storageNode = sym(storageUrl);
     await this.fetcher.load(storageNode.value);
@@ -95,13 +96,18 @@ export class BookmarksModuleRdfLib implements BookmarksModule {
 
     const operation = (
       isContainer ? createBookmarkWithinContainer : createBookmarkWithinDocument
-    )(storageUrl, title, url);
+    )(storageUrl, title, url, tags);
 
     await executeUpdate(this.fetcher, this.updater, operation);
     return operation.uri;
   }
 
-  async updateBookmark({ uri, newTitle, newUrl }: UpdateBookmarkCommand) {
+  async updateBookmark({
+    uri,
+    newTitle,
+    newUrl,
+    newTags,
+  }: UpdateBookmarkCommand) {
     const bookmarkNode = sym(uri);
     await this.support.fetchNode(bookmarkNode);
     const operation = updateBookmark(
@@ -109,6 +115,7 @@ export class BookmarksModuleRdfLib implements BookmarksModule {
       bookmarkNode,
       newTitle,
       newUrl,
+      newTags,
     );
     await executeUpdate(this.fetcher, this.updater, operation);
   }

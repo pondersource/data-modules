@@ -301,7 +301,8 @@ describe("Bookmark", () => {
             url: 'https://fake-pod.net/path/to/bookmark-formats.ttl#three',
             title: 'three',
             link: 'http://example.com',
-            topic: 'http://wikipedia.org/sdfg'
+            topic: 'http://wikipedia.org/sdfg',
+            tags: ['http://wikipedia.org/sdfg']
         }
 
         const responseObject: any = {
@@ -328,6 +329,8 @@ describe("Bookmark", () => {
         const expected = {
             url: 'https://fake-pod.ne/bookmarks/b93d9944-d54d-42f6-a39b-6ea3f9217763',
             title: 'sdf',
+            topic: 'sdfg',
+            tags: ['sdfg'],
             link: 'http://example.com',
             created: '2023-11-21T12:50:32.051Z',
             updated: '2023-11-21T12:50:32.051Z'

@@ -2,6 +2,21 @@
 
 See [Docs](https://solid-contrib.github.io/data-modules/bookmarks-soukai/index.html) for more information about this module.
 
+## Tags
+
+`tags` is the list of all tags of a bookmark, in no particular order. Each tag is
+a `bookmark:hasTopic` statement: a link if it is a web address, otherwise a text.
+
+`topic` is for apps that support only one tag. It is the first of `tags`.
+
+| `update` with | Result |
+| --- | --- |
+| neither, or both as they were read | tags stay as they are |
+| another list in `tags` | replaces all tags; an empty list removes them |
+| another tag in `topic` | replaces only the tag that `topic` showed, and keeps the others |
+
+Versions before `tags` replace all tags when they save a `topic`.
+
 ## Development
 Make sure you have node v. 20.10.0 installed. 
 ```
@@ -30,9 +45,9 @@ the private type index on the Solid pod of the currently authenticated user. The
 The [`factory.get`](https://github.com/solid-contrib/data-modules/blob/87215df31c1fb9177f32d1f860f2e0d496fc3cc8/bookmarks/soukai/demo/src/components/Bookmarks.tsx#L141) and [`factory.remove`](https://github.com/solid-contrib/data-modules/blob/87215df31c1fb9177f32d1f860f2e0d496fc3cc8/bookmarks/soukai/demo/src/components/Bookmarks.tsx#L180) functions take the `url` of a bookmark as the primary key.
  
 And [`factory.create`](https://github.com/solid-contrib/data-modules/blob/87215df31c1fb9177f32d1f860f2e0d496fc3cc8/bookmarks/soukai/demo/src/components/Bookmarks.tsx#L95)
-takes an object with three string fields: `label`, `topic` and `link`.
+takes an object with `title` and `link`, and optionally `tags` (or a single `topic`) and `creator`.
 
-And finally there is [`factory.update`](https://github.com/solid-contrib/data-modules/blob/87215df31c1fb9177f32d1f860f2e0d496fc3cc8/bookmarks/soukai/demo/src/components/Bookmarks.tsx#L159) which takes the `url` as a primary key, and then an object with the same three string fields as the second argument.
+And finally there is [`factory.update`](https://github.com/solid-contrib/data-modules/blob/87215df31c1fb9177f32d1f860f2e0d496fc3cc8/bookmarks/soukai/demo/src/components/Bookmarks.tsx#L159) which takes the `url` as a primary key, and then an object with the same fields as the second argument.
 
 ### Boot Engine
 ```ts
@@ -56,7 +71,7 @@ const factory = await BookmarkFactory.getInstance(
 ```ts
 const bookmarks = await bookmarkFactory.getAll();
 const bookmark  = await bookmarkFactory.get("<pk>");
-const bookmark  = await bookmarkFactory.create({ label: "example", link: "https://example.com", hasTopic: "Topic" });
+const bookmark  = await bookmarkFactory.create({ title: "example", link: "https://example.com", tags: ["one", "two"] });
 const bookmark  = await bookmarkFactory.remove("<pk>");
-const bookmark  = await bookmarkFactory.update("<pk>", { label: "example", link: "https://example.com", hasTopic: "Topic"  });
+const bookmark  = await bookmarkFactory.update("<pk>", { title: "example", link: "https://example.com", tags: ["one", "two"] });
 ```

@@ -1,5 +1,6 @@
 import { IndexedFormula, NamedNode } from "rdflib";
 import { bookm, dct } from "../namespaces.js";
+import { storedTagStatements } from "../tags.js";
 import { rdf } from "@solid-data-modules/rdflib-utils";
 import { Bookmark } from "../../index.js";
 
@@ -33,10 +34,18 @@ export class BookmarkQuery {
           this.bookmarkDoc,
         );
         if (!bookmarkedUrl) return null;
+        const tags = [
+          ...new Set(
+            storedTagStatements(this.store, it, this.bookmarkDoc).map(
+              ({ object }) => object.value,
+            ),
+          ),
+        ].sort();
         return {
           uri: it.uri,
           title,
           bookmarkedUrl: bookmarkedUrl,
+          ...(tags.length > 0 && { tags }),
         };
       })
       .filter(nonNull);

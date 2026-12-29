@@ -84,6 +84,40 @@ describe(updateBookmark.name, () => {
     );
   });
 
+  describe("tags", () => {
+    const bookmark = sym("https://pod.example/bookmark#it");
+    const tag = (value: ReturnType<typeof sym> | ReturnType<typeof lit>) =>
+      st(bookmark, bookm("hasTopic"), value, bookmark.doc());
+    const changes = (newTags?: string[]) => {
+      const store = graph();
+      store.addAll([
+        tag(lit("news")),
+        tag(lit("lezen", "nl")),
+        tag(sym("https://example.org/reading")),
+      ]);
+      const result = updateBookmark(store, bookmark, "title", "x:y", newTags);
+      const only = (statements: typeof result.insertions) =>
+        statements.filter((it) => it.predicate.equals(bookm("hasTopic")));
+      return [only(result.insertions), only(result.deletions)];
+    };
+
+    it("keeps the tags when no new ones are given", () => {
+      expect(changes()).toEqual([[], []]);
+    });
+
+    it("changes only the tags that differ", () => {
+      expect(
+        changes(["lezen", "https://example.org/reading", "project:x"]),
+      ).toEqual([[tag(lit("project:x"))], [tag(lit("news"))]]);
+    });
+
+    it("removes all tags with an empty list", () => {
+      const [insertions, deletions] = changes([]);
+      expect(insertions).toEqual([]);
+      expect(deletions).toHaveLength(3);
+    });
+  });
+
   it("adds a modification date", () => {
     const now = new Date("2024-01-02T03:04:05.123Z");
     jest.useFakeTimers().setSystemTime(now);

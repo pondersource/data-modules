@@ -6,8 +6,9 @@ export function createBookmarkWithinDocument(
   documentUri: string,
   title: string,
   url: string,
+  tags?: string[],
 ): UpdateOperation & { uri: string } {
   const id = generateId();
   const bookmarkUri = documentUri + "#" + id;
-  return createBookmark(bookmarkUri, title, url);
+  return createBookmark(bookmarkUri, title, url, tags);
 }

@@ -18,6 +18,10 @@ export interface CreateBookmarkCommand {
    * The URL to bookmark
    */
   url: string;
+  /**
+   * The tags of the bookmark. A tag that is a web address is stored as a link
+   */
+  tags?: string[];
 }
 
 /**
@@ -37,6 +41,10 @@ export interface UpdateBookmarkCommand {
    * The new URL the bookmark refers to
    */
   newUrl: string | undefined;
+  /**
+   * The new tags, which replace all existing ones. Leave this out to keep the tags as they are, or pass an empty list to remove them
+   */
+  newTags?: string[];
 }
 
 /**
@@ -69,6 +77,10 @@ export interface Bookmark {
    * The URL the bookmark refers to
    */
   bookmarkedUrl: string;
+  /**
+   * The tags of the bookmark, in no particular order. Left out if there are none
+   */
+  tags?: string[];
 }
 
 export interface BookmarksModule {

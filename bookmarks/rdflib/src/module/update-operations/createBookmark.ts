@@ -1,11 +1,13 @@
 import { lit, st, sym } from "rdflib";
 import { rdf, UpdateOperation } from "@solid-data-modules/rdflib-utils";
 import { bookm, dct, xsd } from "../namespaces.js";
+import { tagStatements } from "../tags.js";
 
 export function createBookmark(
   bookmarkUri: string,
   title: string,
   url: string,
+  tags: string[] = [],
 ): UpdateOperation & { uri: string } {
   const bookmarkNode = sym(bookmarkUri);
   return {
@@ -15,6 +17,7 @@ export function createBookmark(
       st(bookmarkNode, rdf("type"), bookm("Bookmark"), bookmarkNode.doc()),
       st(bookmarkNode, dct("title"), lit(title), bookmarkNode.doc()),
       st(bookmarkNode, bookm("recalls"), sym(url), bookmarkNode.doc()),
+      ...tagStatements(bookmarkNode, tags),
       st(
         bookmarkNode,
         dct("created"),
