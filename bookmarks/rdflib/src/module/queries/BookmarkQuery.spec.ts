@@ -39,6 +39,32 @@ describe(BookmarkQuery.name, () => {
       ]);
     });
 
+    it("returns all tags of a bookmark", () => {
+      const store = graph();
+      parse(
+        `
+      @prefix bookm: <http://www.w3.org/2002/01/bookmark#> .
+      @prefix dct:   <http://purl.org/dc/terms/> .
+
+      <#1> a              bookm:Bookmark ;
+           dct:title      "Bookmark Title" ;
+           bookm:recalls  <https://bookmarked-url.test> ;
+           bookm:hasTopic "reading", "news", <https://example.org/topic> .
+      `,
+        store,
+        "https://pod.test/bookmarks.ttl",
+      );
+      const [bookmark] = new BookmarkQuery(
+        sym("https://pod.test/bookmarks.ttl"),
+        store,
+      ).queryBookmarks();
+      expect(bookmark.tags).toEqual([
+        "https://example.org/topic",
+        "news",
+        "reading",
+      ]);
+    });
+
     it("returns multiple bookmarks", () => {
       const store = graph();
 

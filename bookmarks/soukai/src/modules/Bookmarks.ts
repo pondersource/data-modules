@@ -1,6 +1,6 @@
 import { BOOKMARK, DCTERMS, FOAF, RDFS } from "@inrupt/vocab-common-rdf";
 import { TypeIndexHelper } from "@rezasoltani/solid-typeindex-support";
-import { FieldType } from "soukai";
+import { Attributes, EngineUpdates, FieldType, ModelKey } from "soukai";
 import {
   SolidModel,
   defineSolidModelSchema
@@ -18,18 +18,24 @@ import { isValidUrl } from "../utils";
  */
 export type ICreateBookmark = {
   title: string;
+  /** One tag, for apps that support only one. See `tags`. */
   topic?: string;
+  /** All tags, in no particular order. A web address is stored as a link. */
+  tags?: string[];
   link: string;
   creator?: string;
 };
 
 /**
  * Interface for the shape of a bookmark object that can be updated.
- * Contains title, topic, link, and creator fields.
+ * Contains title, topic, tags, link, and creator fields.
  */
 export type IUpdateBookmark = {
   title: string;
+  /** One tag, for apps that support only one. See `tags`. */
   topic?: string;
+  /** All tags, in no particular order. A web address is stored as a link. */
+  tags?: string[];
   link: string;
   creator?: string;
 };
@@ -46,7 +52,7 @@ export type IBookmark = ISoukaiDocumentBase & ICreateBookmark & {
 
 /**
  * Defines the Solid Model schema for Bookmarks.
- * Includes fields for topic, label, link, createdAt, and updatedAt.
+ * Includes fields for tags, label, link, createdAt, and updatedAt.
  * Sets the rdf contexts and rdfs classes.
  */
 
@@ -74,8 +80,10 @@ export const BookmarkSchema = defineSolidModelSchema({
       type: FieldType.Key,
       rdfProperty: BOOKMARK.recalls,
     },
-    topic: {
-      type: FieldType.Key,
+    // Links are a ModelKey and texts are a string, so that both keep their kind.
+    tags: {
+      type: FieldType.Array,
+      items: FieldType.Any,
       rdfProperty: BOOKMARK.hasTopic,
     },
     creator: {
@@ -100,7 +108,77 @@ export const BookmarkSchema = defineSolidModelSchema({
  * Exports the Bookmark class which extends the BookmarkSchema interface.
  * This allows creating Bookmark instances with the required fields defined in BookmarkSchema.
  */
-export class Bookmark extends BookmarkSchema { }
+export class Bookmark extends BookmarkSchema {
+  /** The first of `tags`. Setting another one replaces only that tag. */
+  declare topic?: string;
+  declare tags: string[];
+
+  protected initializeAttributes(attributes: Attributes, exists: boolean): void {
+    const { topic, tags, ...rest } = attributes;
+    const values = [tags ?? topic ?? []].flat();
+    super.initializeAttributes({ ...rest, tags: exists ? values : toTagValues(values) }, exists);
+  }
+
+  /** Links first, then texts, each in alphabetical order, because RDF keeps no order. */
+  getTagsAttribute(): string[] {
+    const values = this.tagValues();
+    const isLink = (value: unknown) => value instanceof ModelKey;
+    return [...new Set([
+      ...values.filter(isLink).map(String).sort(),
+      ...values.filter(value => !isLink(value)).map(String).sort(),
+    ])];
+  }
+
+  setTagsAttribute(tags?: unknown[]): void {
+    this.setAttributeValue("tags", toTagValues(tags ?? [], this.tagValues()));
+  }
+
+  getTopicAttribute(): string | undefined {
+    return this.getTagsAttribute()[0];
+  }
+
+  setTopicAttribute(topic?: string): void {
+    const tags = this.getTagsAttribute();
+    if (topic && !tags.includes(String(topic))) this.setTagsAttribute([topic, ...tags.slice(1)]);
+  }
+
+  /**
+   * Soukai refuses to update a list that holds both links and texts. As separate
+   * updates it accepts them: it then removes the old tags and writes all new ones.
+   */
+  protected getDirtyEngineDocumentUpdates(ignoreRelations?: boolean): EngineUpdates {
+    const updates = super.getDirtyEngineDocumentUpdates(ignoreRelations) as any;
+    const graph = updates["@graph"];
+    const split = (graph.$apply ?? [graph]).flatMap((operation: any) => {
+      const { $where, $update } = operation.$updateItems ?? {};
+      const field = Object.keys($update ?? {}).find(name => Array.isArray($update[name]) &&
+        new Set($update[name].map((value: unknown) => typeof value)).size > 1);
+      if (!field) return [operation];
+      const { [field]: values, ...rest } = $update;
+      return [
+        ...(Object.keys(rest).length ? [{ $updateItems: { $where, $update: rest } }] : []),
+        ...values.map((value: unknown) => ({ $updateItems: { $where, $update: { [field]: value } } })),
+      ];
+    });
+    return { "@graph": { $apply: split } } as EngineUpdates;
+  }
+
+  private tagValues(): unknown[] {
+    return this.getAttributes().tags ?? [];
+  }
+}
+
+/** Stored tags stay as they are. A new one that is a web address becomes a link. */
+function toTagValues(tags: unknown[], stored: unknown[] = []): unknown[] {
+  if (!Array.isArray(tags) || tags.some(tag => !(tag instanceof ModelKey) && (typeof tag !== "string" || !tag.trim())))
+    throw new Error("tags must be a list of texts");
+
+  return [...new Set(tags.map(String))].map(tag =>
+    stored.find(value => String(value) === tag) ?? (isWebAddress(tag) ? new ModelKey(tag) : tag));
+}
+
+const isWebAddress = (tag: string) =>
+  /^https?:\/\/[^\s<>"{}|\\^`]+$/i.test(tag) && isValidUrl(tag);
 
 /**
  * BookmarkFactory class that provides factory methods for creating and managing Bookmark instances.
@@ -236,8 +314,13 @@ export class BookmarkFactory {
 
     try {
       const res = await Bookmark.findOrFail(url);
+      const { topic, tags, ...rest } = payload;
+      // An app that knows only `topic` may pass back the `tags` that it read.
+      const newTags = tags && new Set(tags.map(String));
+      const hasNewTags = newTags && (newTags.size !== res.tags.length || res.tags.some(tag => !newTags.has(tag)));
       return await res.update({
-        ...payload,
+        ...rest,
+        ...(hasNewTags ? { tags } : topic ? { topic } : {}),
         updated: new Date(),
       });
     } catch (error) {

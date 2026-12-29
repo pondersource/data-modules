@@ -32,26 +32,33 @@ import { namedNode } from '@rdfjs/data-model';
 import { __DC_UPDATED, __crdt_createdAt, __crdt_updatedAt, __crdt_resource } from "../constants";
 import { TypeIndexHelper } from "@rezasoltani/solid-typeindex-support";
 import { isValidUrl, merge } from "../utils";
+import { changedTags, checkTags, readTags, writeTags } from "../tags";
 
 /**
  * Interface for the shape of a bookmark object that can be created.
- * Contains title, topic, link, and creator fields.
+ * Contains title, topic, tags, link, and creator fields.
  * 
  */
 export type ICreateBookmark = {
     title: string;
+    /** One tag, for apps that support only one. See `tags`. */
     topic?: string;
+    /** All tags, in no particular order. A web address is stored as a link. */
+    tags?: string[];
     link: string;
     creator?: string;
 };
 
 /**
  * Interface for the shape of a bookmark object that can be updated.
- * Contains title, topic, link, and creator fields.
+ * Contains title, topic, tags, link, and creator fields.
  */
 export type IUpdateBookmark = {
     title: string;
+    /** One tag, for apps that support only one. See `tags`. */
     topic?: string;
+    /** All tags, in no particular order. A web address is stored as a link. */
+    tags?: string[];
     link: string;
     creator?: string;
 };
@@ -293,11 +300,12 @@ export class Bookmark {
         webId: string,
         defaultPrivateBookmarkDocUrl?: string,
     ): Promise<boolean> {
-        const { title, link, creator, topic } = payload;
+        const { title, link, creator, topic, tags } = payload;
 
         if (!isValidUrl(link)) throw new Error("link is not a valid URL");
         if (creator && !isValidUrl(creator))
             throw new Error("creator is not a valid URL");
+        if (tags) checkTags(tags);
 
         const [bookmarkDocUrl] = await this.getAllBookmarkDocUrls(fetch, webId, defaultPrivateBookmarkDocUrl);
 
@@ -322,18 +330,7 @@ export class Bookmark {
                 namedNode(creator)
             );
 
-        if (topic && isValidUrl(topic))
-            newBookmarkThing = addNamedNode(
-                newBookmarkThing,
-                BOOKMARK.hasTopic,
-                namedNode(topic)
-            );
-        if (topic && !isValidUrl(topic))
-            newBookmarkThing = addStringNoLocale(
-                newBookmarkThing,
-                BOOKMARK.hasTopic,
-                topic
-            );
+        newBookmarkThing = writeTags(newBookmarkThing, tags ?? (topic ? [topic] : []));
 
         newBookmarkThing = addStringNoLocale(
             newBookmarkThing,
@@ -376,7 +373,7 @@ export class Bookmark {
         let thing = getThing(ds, url);
 
         if (thing) {
-            const { title, link, creator, topic } = payload;
+            const { title, link, creator, topic, tags } = payload;
 
             if (!isValidUrl(link)) throw new Error("link is not a valid URL");
             if (creator && !isValidUrl(creator))
@@ -387,10 +384,8 @@ export class Bookmark {
             if (creator)
                 thing = setNamedNode(thing, DCTERMS.creator, namedNode(creator));
 
-            if (topic && isValidUrl(topic))
-                thing = setNamedNode(thing, BOOKMARK.hasTopic, namedNode(topic));
-            if (topic && !isValidUrl(topic))
-                thing = setStringNoLocale(thing, BOOKMARK.hasTopic, topic);
+            const newTags = changedTags(readTags(thing), { topic, tags });
+            if (newTags) thing = writeTags(thing, newTags);
 
             thing = setStringNoLocale(thing, __DC_UPDATED, new Date().toISOString());
 
@@ -414,7 +409,7 @@ export class Bookmark {
         const url = thing.url;
         const title = this.mapTitle(thing);
         const link = this.mapLink(thing);
-        const topic = this.mapTopic(thing);
+        const tags = readTags(thing);
         const created = this.mapCreated(thing);
         const updated = this.mapUpdated(thing);
         const creator = this.mapCreator(thing);
@@ -423,7 +418,7 @@ export class Bookmark {
             url,
             title,
             link,
-            ...(topic && { topic }),
+            ...(tags.length && { topic: tags[0], tags }),
             ...(created && { created }),
             ...(updated && { updated }),
             ...(creator && { creator }),
@@ -508,16 +503,5 @@ export class Bookmark {
             getNamedNode(thing, AS.actor)?.value ??
             getNamedNode(thing, FOAF.maker)?.value
         );
-    }
-
-    /**
-     * Maps the topic from a Solid dataset Thing.
-     *
-     * @param thing - The Thing to map
-     * @returns The topic as a string, if available
-     * @internal
-     */
-    private static mapTopic(thing: ThingPersisted): string | undefined {
-        return getNamedNode(thing, BOOKMARK.hasTopic)?.value;
     }
 }

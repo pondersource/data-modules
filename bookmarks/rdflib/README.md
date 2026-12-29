@@ -54,7 +54,9 @@ const module: BookmarksModule = new BookmarksModuleRdfLib({store, fetcher, updat
 const uri = await bookmarks.createBookmark({
   storageUrl: "http://localhost:3000/alice/public/bookmarks",
   title: "My favorite website",
-  url: "https://favorite.example"
+  url: "https://favorite.example",
+  // optional; a tag that is a web address is stored as a link
+  tags: ["favorites", "reading"]
 })
 
 ```

@@ -65,6 +65,7 @@ the `update` method will return an IBookmark, in case there is no bookmark it wi
 type ICreateBookmark = {
     title: string
     topic?: string
+    tags?: string[]
     link: string
     creator?: string,
 }
@@ -72,6 +73,7 @@ type ICreateBookmark = {
 type IUpdateBookmark = {
     title: string
     topic?: string
+    tags?: string[]
     link: string
     creator?: string,
 }
@@ -83,6 +85,20 @@ type IBookmark = ICreateBookmark & {
 }
 ```
 
+## Tags
+
+`tags` is the list of all tags of a bookmark, in no particular order. Each tag is
+a `bookmark:hasTopic` statement: a link if it is a web address, otherwise a text.
+
+`topic` is for apps that support only one tag. It is the first of `tags`.
+
+| `update` with | Result |
+| --- | --- |
+| neither, or both as they were read | tags stay as they are |
+| another list in `tags` | replaces all tags; an empty list removes them |
+| another tag in `topic` | replaces only the tag that `topic` showed, and keeps the others |
+
+Versions before `tags` replace all tags when they save a `topic`.
 
 ## Development
 
@@ -151,4 +167,3 @@ The [Bookmak.getAllBookmarkDocUrls](https://github.com/solid-contrib/data-module
 it checkes if typeIndex has a `solid:instance` or `solid:instanceContainer` registerd and returns the url of them as an array of strings. also it takes the `defaultPrivateBookmarkDocUrl` in case you want to store the bookmarks in specific directory.
 
 see [Solid Typeindex Support](https://github.com/pondersource/solid-typeindex-support) for more information on typeindex support
-
