@@ -93,6 +93,7 @@ export const Flashcards = {name:'flashcards',builder(client,publicClient){
   return {exports:api};
 }};
 
-export {Places} from '../../places/src/index.js';
+import {createPlaces} from '../../places/src/module.js';
+export const Places=createPlaces(N3);
 export {connectApp} from './connection.js';
 export {nativeSession} from '../../native/src/index.js';

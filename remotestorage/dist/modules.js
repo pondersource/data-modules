@@ -22692,7 +22692,7 @@ ${listOf(points)}
     };
   }
 
-  // ../places/src/index.js
+  // ../places/src/module.js
   var text = { type: "string" };
   var number2 = { type: "number" };
   var position2 = {
@@ -22754,11 +22754,11 @@ ${listOf(points)}
     };
     return api;
   }
-  var Places = { name: "places", builder(client) {
+  var createPlaces = (N3) => ({ name: "places", builder(client) {
     client.declareType("place", placeSchema);
     client.declareType("route", routeSchema);
     const permission = (mode) => client.storage?.access ? client.storage.access.checkPermission("places", mode) : true;
-    const openPlaces = createNativePlaces(src_exports), openRoutes = createNativeRoutes(src_exports);
+    const openPlaces = createNativePlaces(N3), openRoutes = createNativeRoutes(N3);
     return { exports: {
       places: collection(client, { type: "place", folder: "places/", check: checkPlace }),
       routes: collection(client, { type: "route", folder: "routes/", check: checkRoute }),
@@ -22774,7 +22774,7 @@ ${listOf(points)}
         return () => client.removeEventListener("change", callback);
       }
     } };
-  } };
+  } });
 
   // src/oauth-home.js
   function useOAuthHome(rs, browser = window) {
@@ -22969,6 +22969,7 @@ ${listOf(points)}
     };
     return { exports: api };
   } };
+  var Places = createPlaces(src_exports);
   return __toCommonJS(index_exports);
 })();
 /*! Bundled license information:
