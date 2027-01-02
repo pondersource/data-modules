@@ -6,9 +6,12 @@
  */
 import {indexedDBKeep, offlineRecords} from './offline.js';
 
+const BACKENDS = ['solid', 'lws', 'nextgraph', 'atomic'];
+
 /** What a module's native() needs, and a name for this account. */
-export async function nativeConnection(remoteStorage) {
+export async function nativeConnection(remoteStorage, backends = BACKENDS) {
   const {backend} = remoteStorage;
+  if (!backends.includes(backend)) return undefined;
   if (backend === 'solid') {
     const session = remoteStorage.solid.getSession(), root = remoteStorage.solid.getPodURL();
     if (!session?.info.isLoggedIn || !root) return undefined;
@@ -20,7 +23,6 @@ export async function nativeConnection(remoteStorage) {
       return response;
     }}};
   }
-  if (!['lws', 'nextgraph', 'atomic'].includes(backend)) return undefined;
   const connection = await remoteStorage[backend].getNativeConnection();
   const place = {lws: () => connection.root, nextgraph: () => connection.session.private_store_id, atomic: () => connection.parent};
   return {account: JSON.stringify([backend, place[backend]()]), connection};
@@ -30,10 +32,11 @@ export async function nativeConnection(remoteStorage) {
  * `open(connection)` gives the records, such as `connection => nativeNotes(connection, {N3})`.
  * `name` keeps the data types of one app apart. The other options are those of
  * offlineRecords. The account is remembered until the person disconnects, so that its
- * records are there at once when the page opens. `onStatus({connected, syncing, unsent, errors, error})` is for the page.
+ * records are there at once when the page opens. `backends` leaves out storages for which
+ * the module has no format. `onStatus({connected, syncing, unsent, errors, error})` is for the page.
  */
 export function nativeSession(remoteStorage, {name, open, identity, keepBoth, unordered, asCopy, onChange, onStatus = () => {},
-  every = 300000, keepFor = indexedDBKeep, storage = globalThis.localStorage}) {
+  backends, every = 300000, keepFor = indexedDBKeep, storage = globalThis.localStorage}) {
   const remembered = 'native-records:' + name;
   let current, generation = 0, timer, soon;
 
@@ -101,7 +104,7 @@ export function nativeSession(remoteStorage, {name, open, identity, keepBoth, un
   async function connected() {
     const turn = ++generation;
     let found, failure;
-    try { found = await nativeConnection(remoteStorage); } catch (error) { failure = error.message; }
+    try { found = await nativeConnection(remoteStorage, backends); } catch (error) { failure = error.message; }
     if (turn !== generation) return;
     if (failure) { onStatus({connected: false, syncing: false, unsent: 0, errors: [], error: failure}); return; }
     const account = found && name + ' ' + found.account;

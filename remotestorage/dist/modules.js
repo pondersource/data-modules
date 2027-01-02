@@ -2505,7 +2505,7 @@ var PonderSourceModules = (() => {
         return this;
       };
       EventEmitter.prototype.removeListener = function removeListener(type, listener) {
-        var list, events, position, i, originalListener;
+        var list, events, position3, i, originalListener;
         checkListener(listener);
         events = this._events;
         if (events === void 0)
@@ -2522,20 +2522,20 @@ var PonderSourceModules = (() => {
               this.emit("removeListener", type, list.listener || listener);
           }
         } else if (typeof list !== "function") {
-          position = -1;
+          position3 = -1;
           for (i = list.length - 1; i >= 0; i--) {
             if (list[i] === listener || list[i].listener === listener) {
               originalListener = list[i].listener;
-              position = i;
+              position3 = i;
               break;
             }
           }
-          if (position < 0)
+          if (position3 < 0)
             return this;
-          if (position === 0)
+          if (position3 === 0)
             list.shift();
           else {
-            spliceOne(list, position);
+            spliceOne(list, position3);
           }
           if (list.length === 1)
             events[type] = list[0];
@@ -7837,24 +7837,24 @@ var PonderSourceModules = (() => {
           }
         }.call(this);
       }
-      function toIntegerOrInfinity(number) {
-        number = Number2(number);
-        if (NumberIsNaN(number)) {
+      function toIntegerOrInfinity(number3) {
+        number3 = Number2(number3);
+        if (NumberIsNaN(number3)) {
           return 0;
         }
-        if (number < 0) {
-          throw new ERR_OUT_OF_RANGE("number", ">= 0", number);
+        if (number3 < 0) {
+          throw new ERR_OUT_OF_RANGE("number", ">= 0", number3);
         }
-        return number;
+        return number3;
       }
-      function drop(number, options = void 0) {
+      function drop(number3, options = void 0) {
         if (options != null) {
           validateObject(options, "options");
         }
         if ((options === null || options === void 0 ? void 0 : options.signal) != null) {
           validateAbortSignal(options.signal, "options.signal");
         }
-        number = toIntegerOrInfinity(number);
+        number3 = toIntegerOrInfinity(number3);
         return async function* drop2() {
           var _options$signal5;
           if (options !== null && options !== void 0 && (_options$signal5 = options.signal) !== null && _options$signal5 !== void 0 && _options$signal5.aborted) {
@@ -7865,20 +7865,20 @@ var PonderSourceModules = (() => {
             if (options !== null && options !== void 0 && (_options$signal6 = options.signal) !== null && _options$signal6 !== void 0 && _options$signal6.aborted) {
               throw new AbortError();
             }
-            if (number-- <= 0) {
+            if (number3-- <= 0) {
               yield val;
             }
           }
         }.call(this);
       }
-      function take(number, options = void 0) {
+      function take(number3, options = void 0) {
         if (options != null) {
           validateObject(options, "options");
         }
         if ((options === null || options === void 0 ? void 0 : options.signal) != null) {
           validateAbortSignal(options.signal, "options.signal");
         }
-        number = toIntegerOrInfinity(number);
+        number3 = toIntegerOrInfinity(number3);
         return async function* take2() {
           var _options$signal7;
           if (options !== null && options !== void 0 && (_options$signal7 = options.signal) !== null && _options$signal7 !== void 0 && _options$signal7.aborted) {
@@ -7889,10 +7889,10 @@ var PonderSourceModules = (() => {
             if (options !== null && options !== void 0 && (_options$signal8 = options.signal) !== null && _options$signal8 !== void 0 && _options$signal8.aborted) {
               throw new AbortError();
             }
-            if (number-- > 0) {
+            if (number3-- > 0) {
               yield val;
             }
-            if (number <= 0) {
+            if (number3 <= 0) {
               return;
             }
           }
@@ -8121,6 +8121,7 @@ var PonderSourceModules = (() => {
     Calendar: () => Calendar,
     Flashcards: () => Flashcards2,
     Movies: () => Movies,
+    Places: () => Places,
     Recipes: () => Recipes,
     connectApp: () => connectApp,
     dataModule: () => dataModule,
@@ -10212,27 +10213,27 @@ var PonderSourceModules = (() => {
     }
     // ### `blank` creates a blank node with the given content
     blank(predicate, object) {
-      let children = predicate, child, length;
+      let children2 = predicate, child, length;
       if (predicate === void 0)
-        children = [];
+        children2 = [];
       else if (predicate.termType)
-        children = [{ predicate, object }];
+        children2 = [{ predicate, object }];
       else if (!("length" in predicate))
-        children = [predicate];
-      switch (length = children.length) {
+        children2 = [predicate];
+      switch (length = children2.length) {
         // Generate an empty blank node
         case 0:
           return new SerializedTerm("[]");
         // Generate a non-nested one-triple blank node
         case 1:
-          child = children[0];
+          child = children2[0];
           if (!(child.object instanceof SerializedTerm))
             return new SerializedTerm(`[ ${this._encodePredicate(child.predicate)} ${this._encodeObject(child.object)} ]`);
         // Generate a multi-triple or nested blank node
         default:
           let contents = "[";
           for (let i = 0; i < length; i++) {
-            child = children[i];
+            child = children2[i];
             if (child.predicate.equals(predicate))
               contents += `, ${this._encodeObject(child.object)}`;
             else {
@@ -11645,7 +11646,7 @@ var PonderSourceModules = (() => {
       };
       const writer = new N3Writer({ format: "N-Triples" });
       writer.addQuads(new N3Parser().parse(resource.triples.join("\n")).map((q) => quad2(change(q.subject), q.predicate, change(q.object), q.graph)));
-      const body = await new Promise((resolve, reject) => writer.end((error, text) => error ? reject(error) : resolve(text)));
+      const body = await new Promise((resolve, reject) => writer.end((error, text2) => error ? reject(error) : resolve(text2)));
       return publicClient.storeFile("text/turtle", path(source), body);
     };
     return {
@@ -11883,7 +11884,7 @@ var PonderSourceModules = (() => {
   async function turtle(quads) {
     const writer = new N3Writer({ format: "N-Triples" });
     writer.addQuads(quads);
-    return new Promise((resolve, reject) => writer.end((error, text) => error ? reject(error) : resolve(text)));
+    return new Promise((resolve, reject) => writer.end((error, text2) => error ? reject(error) : resolve(text2)));
   }
   async function importSolid({ fetcher, webId, classes, root, store, fetch, excludePrefix }) {
     const readGraph = async (url) => {
@@ -12059,9 +12060,9 @@ var PonderSourceModules = (() => {
       async set(url, value, seen) {
         const resource = { ...value };
         if (resource.kind === "file") {
-          let text = "";
-          for (let i = 0; i < resource.bytes.length; i += 8192) text += String.fromCharCode(...resource.bytes.slice(i, i + 8192));
-          resource.base64 = btoa(text);
+          let text2 = "";
+          for (let i = 0; i < resource.bytes.length; i += 8192) text2 += String.fromCharCode(...resource.bytes.slice(i, i + 8192));
+          resource.base64 = btoa(text2);
           delete resource.bytes;
         }
         return writeOver(url, seen, async (existing) => {
@@ -12105,7 +12106,7 @@ var PonderSourceModules = (() => {
     const quads = new N3Parser({ baseIRI: url }).parse(turtle2);
     const writer = new N3Writer({ format: "N-Triples" });
     writer.addQuads(quads);
-    const output = await new Promise((resolve, reject) => writer.end((error, text) => error ? reject(error) : resolve(text)));
+    const output = await new Promise((resolve, reject) => writer.end((error, text2) => error ? reject(error) : resolve(text2)));
     return new TripleLines(output.split("\n").filter(Boolean));
   }
 
@@ -12232,17 +12233,17 @@ var PonderSourceModules = (() => {
       const { url, method, headers } = request;
       const contentType = headers.get("Content-Type") ?? "";
       const mediaType = contentType.split(";")[0].trim().toLowerCase();
-      const text = typeof request.body === "string" ? request.body : null;
+      const text2 = typeof request.body === "string" ? request.body : null;
       if (method === "PATCH") {
-        if (mediaType !== "application/sparql-update" && mediaType !== "text/n3" || text === null)
+        if (mediaType !== "application/sparql-update" && mediaType !== "text/n3" || text2 === null)
           return answer(url, 415);
         if (current !== void 0 && current.kind !== "rdf") return answer(url, 409);
-        const triples = mediaType === "text/n3" ? await n3Patched(url, current?.triples ?? [], text) : await patched(url, current?.triples ?? [], text);
+        const triples = mediaType === "text/n3" ? await n3Patched(url, current?.triples ?? [], text2) : await patched(url, current?.triples ?? [], text2);
         if (triples === null) return answer(url, 400);
         return { kind: "rdf", etag: newEtag(), triples };
       }
       if (mediaType === "text/turtle") {
-        const triples = await parsed(url, text ?? "");
+        const triples = await parsed(url, text2 ?? "");
         if (triples === null) return answer(url, 400);
         return { kind: "rdf", etag: newEtag(), triples: [...triples] };
       }
@@ -12324,8 +12325,8 @@ var PonderSourceModules = (() => {
         if (contents.some((q) => [q.subject, q.predicate, q.object].some((t) => t.termType === "Variable" || t.termType === "BlankNode"))) return null;
         const writer = new N3Writer({ format: "N-Triples" });
         writer.addQuads(contents.map((q) => N3DataFactory_default.quad(q.subject, q.predicate, q.object)));
-        const text = await new Promise((resolve, reject) => writer.end((error, text2) => error ? reject(error) : resolve(text2)));
-        for (const line of text.split("\n").filter(Boolean)) {
+        const text2 = await new Promise((resolve, reject) => writer.end((error, text3) => error ? reject(error) : resolve(text3)));
+        for (const line of text2.split("\n").filter(Boolean)) {
           if (link.predicate.value === solid2 + "deletes") result.delete(line);
           else result.add(line);
         }
@@ -12417,11 +12418,11 @@ var PonderSourceModules = (() => {
       }
       const instructions = values(graph, subject, "recipeInstructions").flatMap((term) => {
         if (term.termType === "Literal") return [{ text: term.value }];
-        const [text] = literals(graph, term, "text");
-        const [position] = literals(graph, term, "position");
-        return text === void 0 ? [] : [{
-          text,
-          position: /^[0-9]+$/.test(position ?? "") ? Number(position) : void 0
+        const [text2] = literals(graph, term, "text");
+        const [position3] = literals(graph, term, "position");
+        return text2 === void 0 ? [] : [{
+          text: text2,
+          position: /^[0-9]+$/.test(position3 ?? "") ? Number(position3) : void 0
         }];
       }).sort((left, right) => (left.position ?? Infinity) - (right.position ?? Infinity)).map((step) => step.text);
       const recipe = {
@@ -12889,11 +12890,11 @@ var PonderSourceModules = (() => {
       return this.toString();
     }
   };
-  function parseDurationChunk(letter, number, object) {
+  function parseDurationChunk(letter, number3, object) {
     let type;
     switch (letter) {
       case "P":
-        if (number && number === "-") {
+        if (number3 && number3 === "-") {
           object.isNegative = true;
         } else {
           object.isNegative = false;
@@ -12918,15 +12919,15 @@ var PonderSourceModules = (() => {
         return 0;
     }
     if (type) {
-      if (!number && number !== 0) {
+      if (!number3 && number3 !== 0) {
         throw new Error(
           'invalid duration value: Missing number before "' + letter + '"'
         );
       }
-      let num = parseInt(number, 10);
+      let num = parseInt(number3, 10);
       if (isStrictlyNaN(num)) {
         throw new Error(
-          'invalid duration value: Invalid number "' + number + '" before "' + letter + '"'
+          'invalid duration value: Invalid number "' + number3 + '" before "' + letter + '"'
         );
       }
       object[type] = num;
@@ -15131,8 +15132,8 @@ var PonderSourceModules = (() => {
     }
     return vcal;
   }
-  function isStrictlyNaN(number) {
-    return typeof number === "number" && isNaN(number);
+  function isStrictlyNaN(number3) {
+    return typeof number3 === "number" && isNaN(number3);
   }
   function strictParseInt(string) {
     let result = parseInt(string, 10);
@@ -15244,8 +15245,8 @@ var PonderSourceModules = (() => {
         return data;
     }
   }
-  function trunc(number) {
-    return number < 0 ? Math.ceil(number) : Math.floor(number);
+  function trunc(number3) {
+    return number3 < 0 ? Math.ceil(number3) : Math.floor(number3);
   }
   function extend(source, target) {
     for (let key2 in source) {
@@ -20022,7 +20023,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
   // ../calendar/vanilla/src/codecs.js
   function createCalendarCodecs(ICALJS, { Parser, Writer, DataFactory: DataFactory2 }) {
     const { namedNode: namedNode5, literal: literal2, quad: quad4, defaultGraph: defaultGraph2, blankNode: blankNode2 } = DataFactory2;
-    const XSD4 = "http://www.w3.org/2001/XMLSchema#";
+    const XSD5 = "http://www.w3.org/2001/XMLSchema#";
     const TYPE2 = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
     const META = "x-pondersource-calendar-sources";
     const timed = (name) => ["start", "end", "recurrenceId"].includes(name);
@@ -20096,14 +20097,14 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
     }
     function writeTime(component, name, value, parameters = {}) {
       const property = new ICALJS.Property(name);
-      const text = /[+-]\d{2}:\d{2}$/.test(value.value) ? new Date(value.value).toISOString().slice(0, 19) + "Z" : value.value;
-      property.setValue(ICALJS.Time.fromString(text));
+      const text2 = /[+-]\d{2}:\d{2}$/.test(value.value) ? new Date(value.value).toISOString().slice(0, 19) + "Z" : value.value;
+      property.setValue(ICALJS.Time.fromString(text2));
       for (const [key2, item] of Object.entries(parameters)) if (!["tzid", "value"].includes(key2)) property.setParameter(key2, item);
       if (value.timezone) property.setParameter("tzid", value.timezone);
       component.addProperty(property);
     }
-    function fromICalendar(text) {
-      const calendar = new ICALJS.Component(ICALJS.parse(text));
+    function fromICalendar(text2) {
+      const calendar = new ICALJS.Component(ICALJS.parse(text2));
       if (calendar.name !== "vcalendar") throw Error("Expected a VCALENDAR document");
       const events = calendar.getAllSubcomponents("vevent");
       const hadMetadata = events.map((event) => event.hasProperty(META));
@@ -20112,7 +20113,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         event.removeAllProperties(META);
         return raw ? sourcesOf(JSON.parse(raw)) : {};
       });
-      const source = hadMetadata.some(Boolean) ? calendar.toString() : text;
+      const source = hadMetadata.some(Boolean) ? calendar.toString() : text2;
       return events.map((component, index) => {
         const result = {};
         for (const field4 of fieldMappings) {
@@ -20120,8 +20121,8 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
           if (value !== null && value !== void 0) result[field4.field] = field4.field === "duration" ? value.toString() : value;
         }
         const rules = component.getAllProperties("rrule").map((property) => property.getFirstValue().toString());
-        const dates = (name) => component.getAllProperties(name).flatMap((property) => property.getValues().map((time) => ({ value: time.toString(), ...property.getParameter("tzid") ? { timezone: property.getParameter("tzid") } : {} })));
-        result.recurrence = { rules, dates: dates("rdate"), excludedDates: dates("exdate") };
+        const dates2 = (name) => component.getAllProperties(name).flatMap((property) => property.getValues().map((time) => ({ value: time.toString(), ...property.getParameter("tzid") ? { timezone: property.getParameter("tzid") } : {} })));
+        result.recurrence = { rules, dates: dates2("rdate"), excludedDates: dates2("exdate") };
         const siblings = envelopes.flatMap((sources, other) => other !== index && hadMetadata[other] ? [{ index: other, sources: originSources(sources) }] : []);
         result.sources = { ...envelopes[index], icalendar: { text: source, index, envelopes: siblings } };
         return validateEvent(result);
@@ -20171,12 +20172,12 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       return calendar.toString();
     }
     const nquads = (quads) => new Writer({ format: "N-Quads" }).quadsToString(quads);
-    const parse2 = (text, baseIRI) => new Parser({ baseIRI, blankNodePrefix: "" }).parse(text);
+    const parse2 = (text2, baseIRI) => new Parser({ baseIRI, blankNodePrefix: "" }).parse(text2);
     const termKey = (term) => term.termType + ":" + term.value;
     const storedTerm = (term) => ({ type: term.termType, value: term.value });
     const restoreTerm = (term) => term.type === "BlankNode" ? blankNode2(term.value) : term.type === "DefaultGraph" ? defaultGraph2() : namedNode5(term.value);
-    function fromRDF(text, { baseIRI } = {}) {
-      const quads = parse2(text, baseIRI), groups = /* @__PURE__ */ new Map();
+    function fromRDF(text2, { baseIRI } = {}) {
+      const quads = parse2(text2, baseIRI), groups = /* @__PURE__ */ new Map();
       const envelopes = /* @__PURE__ */ new Map();
       for (const statement of quads) if (statement.predicate.value === SOURCE_KEY && statement.object.termType === "Literal") {
         try {
@@ -20232,7 +20233,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         else if (selected?.object.termType !== "Literal" && existing.length && event[field4.field] !== void 0) throw Error("Cannot replace a structured RDF " + field4.field + " implicitly");
         if (event[field4.field] !== void 0) {
           const value = event[field4.field];
-          const object = timed(field4.field) ? literal2(value.value, namedNode5(XSD4 + (value.value.length === 10 ? "date" : "dateTime"))) : literal2(value, selected?.object.language || selected?.object.datatype);
+          const object = timed(field4.field) ? literal2(value.value, namedNode5(XSD5 + (value.value.length === 10 ? "date" : "dateTime"))) : literal2(value, selected?.object.language || selected?.object.datatype);
           const written = selected?.object.value;
           const unchanged = timed(field4.field) && written !== void 0 && written !== value.value && lexicalTime(written) === value.value;
           const statement = unchanged ? selected : quad4(subject, namedNode5(predicate), object, graph);
@@ -20361,9 +20362,9 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
           url.hash = "";
           const response = await fetch(url.href, { headers: { Accept: "text/turtle" } });
           if (!response.ok) throw Error("Calendar listing failed: " + response.status);
-          const children = new Parser({ baseIRI: url.href }).parse(await response.text()).filter((q) => q.predicate.value === "http://www.w3.org/ns/ldp#contains" && q.object.termType === "NamedNode");
+          const children2 = new Parser({ baseIRI: url.href }).parse(await response.text()).filter((q) => q.predicate.value === "http://www.w3.org/ns/ldp#contains" && q.object.termType === "NamedNode");
           const result = {};
-          for (const child of children) {
+          for (const child of children2) {
             const target = owned(child.object.value);
             if (target.pathname.endsWith("/")) continue;
             const document2 = await fetch(target.href, { headers: { Accept: "text/turtle, application/n-quads;q=0.9" } });
@@ -20435,8 +20436,12 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
     }
     return url;
   }
-  function writtenType(text, Parser) {
-    const named = new Parser({ format: "N-Quads" }).parse(text).some((quad4) => quad4.graph.termType !== "DefaultGraph");
+  function writtenType(text2, Parser) {
+    let named = false;
+    try {
+      named = new Parser({ format: "N-Quads" }).parse(text2).some((quad4) => quad4.graph.termType !== "DefaultGraph");
+    } catch {
+    }
     return named ? "application/n-quads" : "text/turtle";
   }
   function httpDocuments({ fetch, Parser, owned }) {
@@ -20459,14 +20464,14 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         if (!response.ok) throw Object.assign(Error("Could not read the document: " + response.status), { status: response.status });
         return { address: url, text: await response.text(), version: response.headers.get("ETag") };
       },
-      async replace(document2, text) {
+      async replace(document2, text2) {
         if (JSON_DOCUMENT.test(new URL(document2.address).pathname)) {
           throw Error("Another app keeps this document as JSON. Saving it as RDF could break that app.");
         }
         const response = await request(owned(document2.address), {
           method: "PUT",
-          body: text,
-          headers: { "Content-Type": writtenType(text, Parser), ...condition(document2) }
+          body: text2,
+          headers: { "Content-Type": writtenType(text2, Parser), ...condition(document2) }
         });
         if (!response.ok) throw Error("Could not save the document: " + response.status);
       },
@@ -20519,7 +20524,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         containers: index.graph.objects(subject, SOLID + "instanceContainer")
       }));
     }
-    async function children(address) {
+    async function children2(address) {
       const listing = await graph(address);
       return (listing?.objects(void 0, LDP2 + "contains") || []).filter((child) => !child.endsWith("/"));
     }
@@ -20528,13 +20533,13 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       if (!index) return;
       const { address, version } = index.graph;
       if (!version || version.startsWith("W/")) return;
-      const text = await (await http.request(address, { headers: { Accept: "text/turtle" } })).text();
+      const text2 = await (await http.request(address, { headers: { Accept: "text/turtle" } })).text();
       const added = `
 <#${crypto.randomUUID()}> a <${SOLID}TypeRegistration> ; <${SOLID}forClass> <${type}> ; <${SOLID}${predicate}> <${target}> .
 `;
       const response = await http.request(address, {
         method: "PUT",
-        body: text + added,
+        body: text2 + added,
         headers: { "Content-Type": "text/turtle", "If-Match": version }
       });
       if (!response.ok) throw Error("Could not register the data in the type index: " + response.status);
@@ -20552,29 +20557,29 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       },
       registerInstance: (type, id) => register(type, id.endsWith("/") ? "instanceContainer" : "instance", id),
       /** Makes a document at this address, which must be free. */
-      async add(address, text) {
+      async add(address, text2) {
         const response = await http.request(owned(address), {
           method: "PUT",
-          body: text,
-          headers: { "Content-Type": writtenType(text, Parser), "If-None-Match": "*" }
+          body: text2,
+          headers: { "Content-Type": writtenType(text2, Parser), "If-None-Match": "*" }
         });
         if (!response.ok) throw Error("Could not create the document: " + response.status);
       },
       async list(types) {
         const found = (await typeIndexes()).flatMap((index) => registrations(index, types));
         const containers = /* @__PURE__ */ new Set([folder, ...found.flatMap((item) => item.containers)]);
-        const inside = await Promise.all([...containers].filter((item) => item.startsWith(pod.href)).map(children));
+        const inside = await Promise.all([...containers].filter((item) => item.startsWith(pod.href)).map(children2));
         const all = [...found.flatMap((item) => item.instances), ...inside.flat()].filter((item) => item.startsWith(pod.href));
         return [...new Set(all.map((item) => item.split("#")[0]))];
       },
       async create(write, type) {
         const registered = (await typeIndexes()).filter((index) => index.isPrivate).flatMap((index) => registrations(index, [type]).flatMap((item) => item.containers)).find((item) => item.startsWith(pod.href) && item.endsWith("/"));
         const address = owned(new URL(crypto.randomUUID() + ".ttl", registered || folder));
-        const text = write(address);
+        const text2 = write(address);
         const response = await http.request(address, {
           method: "PUT",
-          body: text,
-          headers: { "Content-Type": writtenType(text, Parser), "If-None-Match": "*" }
+          body: text2,
+          headers: { "Content-Type": writtenType(text2, Parser), "If-None-Match": "*" }
         });
         if (!response.ok) throw Error("Could not create the document: " + response.status);
         if (!registered) {
@@ -20622,10 +20627,10 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       },
       async create(write) {
         const placeholder = "urn:uuid:" + crypto.randomUUID();
-        const text = write(placeholder).replaceAll("<" + placeholder, "<");
+        const text2 = write(placeholder).replaceAll("<" + placeholder, "<");
         const response = await http.request(container, {
           method: "POST",
-          body: text,
+          body: text2,
           headers: { "Content-Type": "text/turtle", Slug: crypto.randomUUID() + ".ttl" }
         });
         const location = response.headers.get("Location");
@@ -20641,8 +20646,8 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       if (!/^did:ng:[A-Za-z0-9:_-]+$/.test(address)) throw Error("Invalid NextGraph document address");
       return address;
     };
-    const lines = (text) => {
-      const quads = new Parser({ blankNodePrefix: "" }).parse(text);
+    const lines = (text2) => {
+      const quads = new Parser({ blankNodePrefix: "" }).parse(text2);
       if (quads.some((quad4) => quad4.graph.termType !== "DefaultGraph")) throw Error("A NextGraph document holds one graph");
       if (quads.some((quad4) => [quad4.subject, quad4.predicate, quad4.object, quad4.object.datatype].some((term) => term?.termType === "NamedNode" && /[\s<>"{}|^`\\]/.test(term.value)))) throw Error("Invalid address in RDF");
       return new Map(quads.map((quad4) => [new Writer({ format: "N-Triples" }).quadsToString([quad4]).trim(), quad4]));
@@ -20688,7 +20693,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         await change(address, "", write(address));
         return address;
       },
-      replace: (current, text) => change(current.address, current.text, text),
+      replace: (current, text2) => change(current.address, current.text, text2),
       // NextGraph has no call to delete a document, so an empty one stays behind.
       remove: (current) => change(current.address, current.text, "")
     };
@@ -20708,11 +20713,19 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
     const owned = /* @__PURE__ */ new Set(["NamedNode:" + subject]);
     const isItem = (quad4) => partItems.some(({ type, of }) => quad4.predicate.value === of && quads.some((other) => other.subject.equals(quad4.subject) && other.predicate.value === RDF_TYPE2 && other.object.value === type));
     const linked = (quad4) => hasPart.includes(quad4.predicate.value) && quad4.object.value.startsWith(document2.address + "#");
-    for (const current of owned) {
+    const index = (term) => {
+      const found = /* @__PURE__ */ new Map();
       for (const quad4 of quads) {
-        if (key(quad4.subject) === current && (part(quad4.object) || linked(quad4))) owned.add(key(quad4.object));
-        if (key(quad4.object) === current && (partOf.includes(quad4.predicate.value) || isItem(quad4))) owned.add(key(quad4.subject));
+        const name = key(quad4[term]);
+        if (!found.has(name)) found.set(name, []);
+        found.get(name).push(quad4);
       }
+      return found;
+    };
+    const about = index("subject"), pointing = index("object");
+    for (const current of owned) {
+      for (const quad4 of about.get(current) || []) if (part(quad4.object) || linked(quad4)) owned.add(key(quad4.object));
+      for (const quad4 of pointing.get(current) || []) if (partOf.includes(quad4.predicate.value) || isItem(quad4)) owned.add(key(quad4.subject));
     }
     if (describesDocument) owned.add("NamedNode:" + document2.address);
     const others = quads.filter((quad4) => quad4.graph.termType !== "DefaultGraph" || !owned.has(key(quad4.subject)));
@@ -20738,8 +20751,8 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         const result = {};
         for (const address of await documents.list(codec.types)) {
           try {
-            const { text } = await documents.read(address);
-            for (const { id, record, error } of codec.read(text, { baseIRI: address })) {
+            const { text: text2 } = await documents.read(address);
+            for (const { id, record, error } of codec.read(text2, { baseIRI: address })) {
               if (error) onUnreadable(id, error);
               else result[id] = record;
             }
@@ -20756,9 +20769,9 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       async update(id, changes) {
         const current = await open(id);
         const next = apply(current.record, changes);
-        const text = codec.write(next, { id: current.id, text: current.document.text });
-        await documents.replace(current.document, text);
-        return codec.read(text, { baseIRI: current.document.address }).find((item) => item.id === current.id).record;
+        const text2 = codec.write(next, { id: current.id, text: current.document.text });
+        await documents.replace(current.document, text2);
+        return codec.read(text2, { baseIRI: current.document.address }).find((item) => item.id === current.id).record;
       },
       async delete(id) {
         const current = await open(id);
@@ -20799,26 +20812,26 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       }
       return { resource, linked };
     }
-    const texts = (entries) => [...new Set(entries.map(({ text }) => text).filter(Boolean))];
+    const texts = (entries) => [...new Set(entries.map(({ text: text2 }) => text2).filter(Boolean))];
     const record = ({ resource, linked }) => codec.read(
       (property) => linked[property] ? texts(linked[property]) : resource.get(property),
       { id: resource.subject }
     );
     async function subjectsFor(property, wanted, current, table2) {
       const label = labels[property], left = new Set(wanted);
-      const kept = current.filter(({ text }) => !text || wanted.includes(text));
-      for (const { text } of kept) left.delete(text);
+      const kept = current.filter(({ text: text2 }) => !text2 || wanted.includes(text2));
+      for (const { text: text2 } of kept) left.delete(text2);
       const subjects = kept.map(({ subject }) => subject);
       if (!left.size) return subjects;
       for (const subject of await query(IS_A, label.class)) {
         if (!left.size) break;
         const found = await store.getResource(subject).catch(() => void 0);
         if (!found || found.error || ![table2, parent].filter(Boolean).includes(found.get(PARENT2))) continue;
-        const text = label.read((name) => found.get(name));
-        if (left.delete(text)) subjects.push(subject);
+        const text2 = label.read((name) => found.get(name));
+        if (left.delete(text2)) subjects.push(subject);
       }
-      for (const text of left) {
-        const made = await store.newResource({ parent: table2, isA: [label.class], propVals: label.write(text) });
+      for (const text2 of left) {
+        const made = await store.newResource({ parent: table2, isA: [label.class], propVals: label.write(text2) });
         check(made)(await made.save());
         subjects.push(made.subject);
       }
@@ -20908,6 +20921,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
   var same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
   var isWebAddress = (value) => /^https?:\/\/\S+$/i.test(value) && URL.canParse(value);
   var iri = (value) => value.replace(/[\s<>"{}|^`\\]/g, (character) => encodeURIComponent(character));
+  var decimal = (value) => Number.isInteger(value) ? String(value) : value.toFixed(9).replace(/\.?0+$/, "");
   var CRDT = ["https://vocab.noeldemartin.com/crdt/", "http://soukai-solid.com/crdt/"];
   var soukai = {
     partOf: CRDT.map((terms) => terms + "resource"),
@@ -20931,7 +20945,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
     shared = false
   }, { Parser, Writer, DataFactory: DataFactory2 }) {
     const { namedNode: namedNode5, literal: literal2, quad: statement } = DataFactory2;
-    const parse2 = (text, baseIRI) => new Parser({ baseIRI, blankNodePrefix: "" }).parse(text);
+    const parse2 = (text2, baseIRI) => new Parser({ baseIRI, blankNodePrefix: "" }).parse(text2);
     function partsOf(id, quads) {
       return new Set(quads.filter((quad4) => partOf.includes(quad4.predicate.value) && quad4.object.value === id).map((quad4) => quad4.subject.value));
     }
@@ -20948,8 +20962,8 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       const of = (node, predicate) => quads.find((quad4) => quad4.subject.equals(node) && quad4.predicate.value === predicate && isLiteral2(quad4.object));
       return quads.filter((quad4) => quad4.subject.value === id && predicates.includes(quad4.predicate.value)).map((link) => {
         if (isLiteral2(link.object)) return { link, text: link.object.value, at: Infinity };
-        const position = of(link.object, steps.position), at = Number(position?.object.value ?? NaN);
-        return { link, text: of(link.object, steps.text)?.object.value, position, at: Number.isNaN(at) ? Infinity : at };
+        const position3 = of(link.object, steps.position), at = Number(position3?.object.value ?? NaN);
+        return { link, text: of(link.object, steps.text)?.object.value, position: position3, at: Number.isNaN(at) ? Infinity : at };
       }).sort((left, right) => left.at === right.at ? 0 : left.at - right.at);
     }
     function changeSteps(quads, id, field4, value = [], graph) {
@@ -20958,22 +20972,22 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         return quads.map((quad4) => quad4 === left[0].link ? statement(quad4.subject, quad4.predicate, literal2(value[0]), quad4.graph) : quad4);
       }
       const added = [], dropped = /* @__PURE__ */ new Set();
-      value.forEach((text, index) => {
-        const position = (node2) => statement(node2, namedNode5(steps.position), literal2(String(index + 1), namedNode5(XSD2 + "integer")), graph);
-        const at = left.findIndex((step) => step.text === text && !isLiteral2(step.link.object));
+      value.forEach((text2, index) => {
+        const position3 = (node2) => statement(node2, namedNode5(steps.position), literal2(String(index + 1), namedNode5(XSD2 + "integer")), graph);
+        const at = left.findIndex((step) => step.text === text2 && !isLiteral2(step.link.object));
         if (at >= 0) {
           const [kept] = left.splice(at, 1);
           if (kept.at === index + 1) return;
           if (kept.position) dropped.add(kept.position);
-          added.push(position(kept.link.object));
+          added.push(position3(kept.link.object));
           return;
         }
         const node = namedNode5(id.split("#")[0] + "#" + crypto.randomUUID());
         added.push(
           statement(namedNode5(id), namedNode5(predicates[0]), node, graph),
           statement(node, namedNode5(RDF_TYPE3), namedNode5(steps.type), graph),
-          statement(node, namedNode5(steps.text), literal2(text), graph),
-          position(node)
+          statement(node, namedNode5(steps.text), literal2(text2), graph),
+          position3(node)
         );
       });
       const removed = left.filter((step) => step.text !== void 0);
@@ -20989,7 +21003,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       const found = items.of ? quads.filter((quad4) => quad4.predicate.value === items.of && quad4.object.value === id && quad4.subject.termType === "NamedNode" && isType(quad4.subject, items.type, quads)).map((link) => ({ link, node: link.subject, item: { id: link.subject.value, ...recordOf(link.subject.value, quads, items.fields) } })) : quads.filter((quad4) => quad4.subject.value === id && predicates.includes(quad4.predicate.value)).flatMap((link) => {
         const node = link.object, { value } = items.fields;
         if (items.type && ![].concat(items.type).some((type) => isType(node, type, quads))) return [];
-        if (isLiteral2(node) || value?.scheme && node.value.startsWith(value.scheme)) return [{ link, item: { value: textOf(node, value) } }];
+        if (isLiteral2(node) || value?.scheme && node.value.startsWith(value.scheme)) return [{ link, item: { value: textOf2(node, value) } }];
         const item = recordOf(node.value, quads, items.fields);
         return Object.keys(item).length ? [{ link, node, item: node.termType === "BlankNode" ? item : { id: node.value, ...item } }] : [];
       });
@@ -21020,19 +21034,20 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       const removed = new Set(left.flatMap(({ node }) => node ? [node.value, ...partsOf(node.value, quads)] : []));
       return quads.filter((quad4) => !links2.has(quad4) && !removed.has(quad4.subject.value));
     }
-    function textOf({ value }, field4) {
+    function textOf2({ value }, field4) {
       if (!field4?.scheme || !value.startsWith(field4.scheme)) return value;
-      const text = value.slice(field4.scheme.length);
+      const text2 = value.slice(field4.scheme.length);
       try {
-        return decodeURIComponent(text);
+        return decodeURIComponent(text2);
       } catch {
-        return text;
+        return text2;
       }
     }
     const readers = {
       day: (value) => value.slice(0, 10),
       boolean: (value) => value === "true" || value === "1",
       integer: Number,
+      decimal: Number,
       choice: (value, { choices }) => Object.keys(choices).find((name) => choices[name] === value)
     };
     function valueOf(id, field4, quads) {
@@ -21042,7 +21057,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         return items.length ? items : void 0;
       }
       if (field4.steps) {
-        const texts = stepsOf(id, field4, quads).map((step) => step.text).filter((text) => text !== void 0);
+        const texts = stepsOf(id, field4, quads).map((step) => step.text).filter((text2) => text2 !== void 0);
         return texts.length ? texts : void 0;
       }
       if (field4.as === "texts") {
@@ -21050,7 +21065,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         for (const { object } of statementsOf(id, field4, quads)) if (isLiteral2(object)) found[_a = object.language || "und"] ?? (found[_a] = object.value);
         return isEmpty(found) ? void 0 : found;
       }
-      const values3 = [...new Set(statementsOf(id, field4, quads).map((quad4) => textOf(quad4.object, field4)))];
+      const values3 = [...new Set(statementsOf(id, field4, quads).map((quad4) => textOf2(quad4.object, field4)))];
       if (field4.many) return values3.length ? values3 : void 0;
       return values3.length && readers[field4.as] ? readers[field4.as](values3[0], field4) : values3[0];
     }
@@ -21063,6 +21078,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         return namedNode5(choices[value]);
       }
       if (as === "boolean" || as === "integer") return literal2(String(value), namedNode5(XSD2 + as));
+      if (as === "decimal") return literal2(decimal(value), before?.termType === "Literal" ? before.datatype : namedNode5(XSD2 + "decimal"));
       if (scheme) return namedNode5(iri(scheme + value.replaceAll("%", "%25")));
       if (as === "link" && before?.termType === "Literal") return literal2(value, before.datatype);
       if (as === "link" || as === "topic" && isWebAddress(value)) return namedNode5(iri(value));
@@ -21071,28 +21087,28 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       return as === "date" ? literal2(value, namedNode5(XSD2 + "dateTime")) : literal2(value);
     }
     function changeTexts(quads, id, field4, value = {}, graph) {
-      const wanted = new Map(Object.entries(value).map(([language, text]) => [language === "und" ? "" : language.toLowerCase(), text]));
+      const wanted = new Map(Object.entries(value).map(([language, text2]) => [language === "und" ? "" : language.toLowerCase(), text2]));
       const current = new Set(statementsOf(id, field4, quads).filter((quad4) => isLiteral2(quad4.object)));
       const kept = quads.flatMap((quad4) => {
         if (!current.has(quad4)) return [quad4];
-        const language = quad4.object.language.toLowerCase(), text = wanted.get(language);
+        const language = quad4.object.language.toLowerCase(), text2 = wanted.get(language);
         if (!wanted.delete(language)) return [];
-        return [text === quad4.object.value ? quad4 : statement(quad4.subject, quad4.predicate, literal2(text, language || void 0), quad4.graph)];
+        return [text2 === quad4.object.value ? quad4 : statement(quad4.subject, quad4.predicate, literal2(text2, language || void 0), quad4.graph)];
       });
-      return [...kept, ...[...wanted].map(([language, text]) => statement(namedNode5(id), namedNode5(field4.predicates[0]), literal2(text, language || void 0), graph))];
+      return [...kept, ...[...wanted].map(([language, text2]) => statement(namedNode5(id), namedNode5(field4.predicates[0]), literal2(text2, language || void 0), graph))];
     }
     function change(quads, id, field4, value, graph) {
       if (field4.as === "texts") return changeTexts(quads, id, field4, value, graph);
       if (field4.steps) return changeSteps(quads, id, field4, value, graph);
       if (field4.items) return changeItems(quads, id, field4, value, graph);
       const current = statementsOf(id, field4, quads);
-      const add = (text, predicate = field4.predicates[0]) => statement(namedNode5(id), namedNode5(predicate), term(text, field4), graph);
+      const add = (text2, predicate = field4.predicates[0]) => statement(namedNode5(id), namedNode5(predicate), term(text2, field4), graph);
       if (field4.many) {
         const wanted = new Set(value || []), had = new Set(current.map((quad4) => quad4.object.value));
         const removed = new Set(current.filter((quad4) => !wanted.has(quad4.object.value)));
         return [
           ...quads.filter((quad4) => !removed.has(quad4)),
-          ...[...wanted].filter((text) => !had.has(text)).map((text) => add(text, current[0]?.predicate.value))
+          ...[...wanted].filter((text2) => !had.has(text2)).map((text2) => add(text2, current[0]?.predicate.value))
         ];
       }
       if (value === void 0) return quads.filter((quad4) => !current.includes(quad4));
@@ -21107,8 +21123,8 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       shared,
       partItems: Object.values(fields).flatMap((field4) => field4.items?.of ? [field4.items] : []),
       hasPart: Object.values(fields).flatMap((field4) => field4.steps || field4.items && !field4.items.of ? field4.predicates : []),
-      read(text, { baseIRI }) {
-        const quads = parse2(text, baseIRI);
+      read(text2, { baseIRI }) {
+        const quads = parse2(text2, baseIRI);
         const subjects = new Set(quads.filter((quad4) => quad4.predicate.value === RDF_TYPE3 && types.includes(quad4.object.value) && quad4.subject.termType === "NamedNode").map((quad4) => quad4.subject.value));
         return [...subjects].flatMap((id) => {
           const record = recordOf(id, quads);
@@ -21121,11 +21137,11 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         });
       },
       /** `added`: the record is new in a document that exists. */
-      write(record, { id, text, added = false }) {
+      write(record, { id, text: text2, added = false }) {
         const unknown = Object.keys(record).find((name) => !Object.hasOwn(fields, name) && record[name] !== void 0);
         if (unknown) throw Error('This format has no place for "' + unknown + '"');
         check(record);
-        let quads = text === void 0 ? [statement(namedNode5(id), namedNode5(RDF_TYPE3), namedNode5(types[0]))] : parse2(text, id.split("#")[0]);
+        let quads = text2 === void 0 ? [statement(namedNode5(id), namedNode5(RDF_TYPE3), namedNode5(types[0]))] : parse2(text2, id.split("#")[0]);
         if (added) quads.push(statement(namedNode5(id), namedNode5(RDF_TYPE3), namedNode5(types[0])));
         const type = quads.find((quad4) => quad4.subject.value === id && quad4.predicate.value === RDF_TYPE3 && types.includes(quad4.object.value));
         if (!type) throw Error("This document does not hold the record");
@@ -21445,8 +21461,10 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
   }
 
   // ../native/src/session.js
-  async function nativeConnection(remoteStorage) {
+  var BACKENDS = ["solid", "lws", "nextgraph", "atomic"];
+  async function nativeConnection(remoteStorage, backends = BACKENDS) {
     const { backend } = remoteStorage;
+    if (!backends.includes(backend)) return void 0;
     if (backend === "solid") {
       const session = remoteStorage.solid.getSession(), root = remoteStorage.solid.getPodURL();
       if (!session?.info.isLoggedIn || !root) return void 0;
@@ -21457,7 +21475,6 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         return response;
       } } };
     }
-    if (!["lws", "nextgraph", "atomic"].includes(backend)) return void 0;
     const connection = await remoteStorage[backend].getNativeConnection();
     const place = { lws: () => connection.root, nextgraph: () => connection.session.private_store_id, atomic: () => connection.parent };
     return { account: JSON.stringify([backend, place[backend]()]), connection };
@@ -21472,6 +21489,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
     onChange,
     onStatus = () => {
     },
+    backends,
     every = 3e5,
     keepFor = indexedDBKeep,
     storage = globalThis.localStorage
@@ -21561,7 +21579,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       const turn = ++generation;
       let found, failure;
       try {
-        found = await nativeConnection(remoteStorage);
+        found = await nativeConnection(remoteStorage, backends);
       } catch (error) {
         failure = error.message;
       }
@@ -21674,15 +21692,15 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
   function calendarRdfCodec({ fromRDF, toRDF }, { Parser, Writer, DataFactory: DataFactory2 }) {
     return {
       types: [ICAL + "Vevent", SCHEMA + "Event", HTTP_SCHEMA + "Event"],
-      read(text, options) {
-        return fromRDF(text, options).map((event) => ({
+      read(text2, options) {
+        return fromRDF(text2, options).map((event) => ({
           id: event.sources.rdf.subject.value,
           record: { ...event, sources: withoutRdf(event.sources) }
         }));
       },
-      write(event, { id, text }) {
-        const current = text === void 0 ? void 0 : fromRDF(text, { baseIRI: id.split("#")[0] }).find((item) => item.sources.rdf.subject.value === id);
-        if (text !== void 0 && !current) throw Error("This document does not hold the event");
+      write(event, { id, text: text2 }) {
+        const current = text2 === void 0 ? void 0 : fromRDF(text2, { baseIRI: id.split("#")[0] }).find((item) => item.sources.rdf.subject.value === id);
+        if (text2 !== void 0 && !current) throw Error("This document does not hold the event");
         const sources = current ? current.sources : withoutRdf(event.sources);
         const quads = new Parser({ format: "N-Quads", blankNodePrefix: "" }).parse(toRDF({ ...event, sources }, { id }));
         const graph = current ? sources.rdf.graph.value : "";
@@ -21711,7 +21729,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
   var NATIVE_SERIES = "atomic";
   var UNTITLED = "Untitled event";
   var DAY_MS = 864e5;
-  var pad = (number, length = 2) => String(number).padStart(length, "0");
+  var pad = (number3, length = 2) => String(number3).padStart(length, "0");
   var isDate = (value) => value.length === 10;
   var hasOffset = (value) => /(?:Z|[+-]\d{2}:\d{2})$/.test(value);
   var addDays = (date, days) => new Date(Date.parse(date + "T00:00:00Z") + days * DAY_MS).toISOString().slice(0, 10);
@@ -21764,8 +21782,8 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
       const minutes = (offset[0] === "-" ? -1 : 1) * (Number(offset.slice(1, 3)) * 60 + Number(offset.slice(4)));
       return { value: new Date(ms + minutes * 6e4).toISOString().slice(0, 19) + offset };
     }
-    function recurrenceLines({ rules = [], dates = [], excludedDates = [] }, allDay, zone) {
-      const rule = (text) => "RRULE:" + text.replace(/UNTIL=([^;]+)/, (part, until) => {
+    function recurrenceLines({ rules = [], dates: dates2 = [], excludedDates = [] }, allDay, zone) {
+      const rule = (text2) => "RRULE:" + text2.replace(/UNTIL=([^;]+)/, (part, until) => {
         const date = until.slice(0, 4) + "-" + until.slice(4, 6) + "-" + until.slice(6, 8);
         if (allDay) return "UNTIL=" + compact(date);
         if (until.endsWith("Z")) return part;
@@ -21777,7 +21795,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         if (allDay) return name + ";VALUE=DATE:" + compact(time.value);
         return hasOffset(time.value) ? name + ":" + compact(utc(Date.parse(time.value))) : name + ";TZID=" + (time.timezone || zone) + ":" + compact(time.value);
       };
-      return [...rules.map(rule), ...dates.map(line("RDATE")), ...excludedDates.map(line("EXDATE"))];
+      return [...rules.map(rule), ...dates2.map(line("RDATE")), ...excludedDates.map(line("EXDATE"))];
     }
     function readLines(lines) {
       const recurrence = { rules: [], dates: [], excludedDates: [] };
@@ -21789,8 +21807,8 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         const match = /^(EXDATE|RDATE)((?:;[^:]*)?):(.+)$/.exec(line);
         if (!match) throw Error("Unsupported recurrence: " + line);
         const timezone = /;TZID=([^;:]+)/.exec(match[2])?.[1];
-        recurrence[match[1] === "RDATE" ? "dates" : "excludedDates"].push(...match[3].split(",").map((text) => ({
-          value: text.replace(/^(\d{4})(\d{2})(\d{2})/, "$1-$2-$3").replace(/T(\d{2})(\d{2})(\d{2})/, "T$1:$2:$3"),
+        recurrence[match[1] === "RDATE" ? "dates" : "excludedDates"].push(...match[3].split(",").map((text2) => ({
+          value: text2.replace(/^(\d{4})(\d{2})(\d{2})/, "$1-$2-$3").replace(/T(\d{2})(\d{2})(\d{2})/, "T$1:$2:$3"),
           ...timezone ? { timezone } : {}
         })));
       }
@@ -21826,8 +21844,8 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         } else {
           const shift = daysBetween(start.slice(0, 10), day);
           const zone = series?.start?.timeZone;
-          const time = (text, zone2) => {
-            const value = zone2 ? localTime(text, zone2) : text.replace(/\.\d+/, "");
+          const time = (text2, zone2) => {
+            const value = zone2 ? localTime(text2, zone2) : text2.replace(/\.\d+/, "");
             return { value: addDays(value.slice(0, 10), shift) + value.slice(10), ...zone2 ? { timezone: zone2 } : {} };
           };
           event.start = time(start, zone);
@@ -21860,8 +21878,8 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         }
         if (event.location) row[LOCATION] = event.location;
         if (event.description) row[NOTES] = event.description;
-        const { rules, dates, excludedDates } = event.recurrence || {};
-        const repeats = Boolean(rules?.length || dates?.length || excludedDates?.length);
+        const { rules, dates: dates2, excludedDates } = event.recurrence || {};
+        const repeats = Boolean(rules?.length || dates2?.length || excludedDates?.length);
         const named = (time) => time?.timezone && !hasOffset(time.value) ? time.timezone : void 0;
         const keepsZone = !allDay && named(event.start) && !(end && Date.parse(row[END]) <= Date.parse(row[START]));
         if (repeats || keepsZone) {
@@ -21935,7 +21953,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
     }, N3);
     return {
       ...codec,
-      read: (text, options) => codec.read(text, options).map(({ id, record, error }) => error ? { id, error } : { id, record: { ...record, ingredients: record.ingredients || [], instructions: record.instructions || [] } }),
+      read: (text2, options) => codec.read(text2, options).map(({ id, record, error }) => error ? { id, error } : { id, record: { ...record, ingredients: record.ingredients || [], instructions: record.instructions || [] } }),
       write(recipe, options) {
         const now = (/* @__PURE__ */ new Date()).toISOString();
         const createdAt2 = recipe.createdAt || (options.text === void 0 ? now : void 0);
@@ -21995,7 +22013,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
     }, N3);
     return {
       ...codec,
-      read: (text, options) => codec.read(text, options).map(({ id, record, error }) => error ? { id, error } : { id, record: { ...record, sameAs: record.sameAs || [], watched: record.watched || [] } }),
+      read: (text2, options) => codec.read(text2, options).map(({ id, record, error }) => error ? { id, error } : { id, record: { ...record, sameAs: record.sameAs || [], watched: record.watched || [] } }),
       write(movie, options) {
         checkMovie(movie);
         checkDates(movie);
@@ -22029,9 +22047,9 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
     }
     const entries = Object.entries(texts || {});
     if (required && !entries.length) throw Error("The " + what + " needs a text");
-    for (const [language, text] of entries) {
-      if (typeof text !== "string" || !text.trim()) throw Error("The " + what + " has an empty text");
-      if (text.length > MAX_TEXT) throw Error("The " + what + " is too long");
+    for (const [language, text2] of entries) {
+      if (typeof text2 !== "string" || !text2.trim()) throw Error("The " + what + " has an empty text");
+      if (text2.length > MAX_TEXT) throw Error("The " + what + " is too long");
       if (!/^[a-z]{1,8}(-[a-z0-9]{1,8})*$/i.test(language)) throw Error("Unknown language: " + language);
     }
     if (Object.hasOwn(texts || {}, "und") && (!untagged || entries.length > 1)) {
@@ -22103,13 +22121,13 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
   function createNativeFlashcards(N3) {
     const { Parser, Writer, DataFactory: DataFactory2 } = N3, { namedNode: namedNode5, literal: literal2, quad: statement } = DataFactory2;
     const decksOf = deckCodec(N3), cardsOf = cardCodec(N3);
-    const parse2 = (text2, baseIRI) => new Parser({ baseIRI, blankNodePrefix: "" }).parse(text2);
+    const parse2 = (text3, baseIRI) => new Parser({ baseIRI, blankNodePrefix: "" }).parse(text3);
     const print = (quads) => new Writer({ format: "N-Quads" }).quadsToString(quads);
     const values3 = (quads, subject, predicate) => quads.filter((quad4) => quad4.subject.value === subject && quad4.predicate.value === predicate).map((quad4) => quad4.object.value);
     const documentOf = (id) => id.split("#")[0];
     const folderOf = (address) => address.slice(0, address.lastIndexOf("/") + 1);
     const link = (subject, predicate, object) => statement(namedNode5(subject), namedNode5(predicate), namedNode5(object));
-    const text = (subject, predicate, value, datatype) => statement(namedNode5(subject), namedNode5(predicate), literal2(value, datatype && namedNode5(XSD3 + datatype)));
+    const text2 = (subject, predicate, value, datatype) => statement(namedNode5(subject), namedNode5(predicate), literal2(value, datatype && namedNode5(XSD3 + datatype)));
     const now = () => (/* @__PURE__ */ new Date()).toISOString();
     const visible = ({ formatVersion, ...record }) => record;
     function checkVersion({ formatVersion = 1 }, latest, what) {
@@ -22167,9 +22185,9 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
           if (content === void 0) {
             return print([
               link(instance, TYPE, SM + "Instance"),
-              text(instance, SM + "formatVersion", "2", "integer"),
-              text(instance, DCTERMS3 + "title", NAME3),
-              text(instance, DCTERMS3 + "created", now(), "dateTime")
+              text2(instance, SM + "formatVersion", "2", "integer"),
+              text2(instance, DCTERMS3 + "title", NAME3),
+              text2(instance, DCTERMS3 + "created", now(), "dateTime")
             ]);
           }
           if (!values3(parse2(content, meta), instance, TYPE).includes(SM + "Instance")) {
@@ -22179,13 +22197,13 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         if (webId) {
           await edit(catalog, (content) => content === void 0 ? print([
             link(catalog + "#catalog", TYPE, DCAT + "Catalog"),
-            text(catalog + "#catalog", SM + "formatVersion", "1", "integer"),
-            text(catalog + "#catalog", DCTERMS3 + "title", NAME3),
-            text(catalog + "#catalog", DCTERMS3 + "description", "Flashcard decks of the Solid Memo instance " + NAME3 + "."),
+            text2(catalog + "#catalog", SM + "formatVersion", "1", "integer"),
+            text2(catalog + "#catalog", DCTERMS3 + "title", NAME3),
+            text2(catalog + "#catalog", DCTERMS3 + "description", "Flashcard decks of the Solid Memo instance " + NAME3 + "."),
             link(catalog + "#catalog", DCTERMS3 + "publisher", webId),
             link(webId, TYPE, FOAF + "Agent"),
-            text(webId, FOAF + "name", webId),
-            text(webId, SM + "formatVersion", "1", "integer")
+            text2(webId, FOAF + "name", webId),
+            text2(webId, SM + "formatVersion", "1", "integer")
           ]) : void 0);
         }
         await documents.registerInstance(SM + "Instance", own).catch((error) => console.warn("Saved, but not registered for other apps: " + error.message));
@@ -22265,7 +22283,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
               ...quads,
               link(id, DCAT + "distribution", file),
               link(file, TYPE, DCAT + "Distribution"),
-              text(file, SM + "formatVersion", "1", "integer"),
+              text2(file, SM + "formatVersion", "1", "integer"),
               link(file, DCAT + "accessURL", at("decks")),
               link(file, DCAT + "mediaType", "https://www.iana.org/assignments/media-types/text/turtle")
             ]);
@@ -22382,6 +22400,382 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
     return (connection, { permission = () => true } = {}) => open({ ...connection, permission });
   }
 
+  // ../places/src/records.js
+  var isNumber = (value) => typeof value === "number" && Number.isFinite(value);
+  var TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)?$/;
+  function checkPosition({ latitude, longitude, elevation }, what) {
+    if (!isNumber(latitude) || Math.abs(latitude) > 90) throw Error(what + " needs a latitude from -90 to 90");
+    if (!isNumber(longitude) || Math.abs(longitude) > 180) throw Error(what + " needs a longitude from -180 to 180");
+    if (elevation !== void 0 && !isNumber(elevation)) throw Error("An elevation is a number of meters");
+  }
+  function checkName({ name, description }, what) {
+    if (typeof name !== "string" || !name.trim()) throw Error(what + " needs a name");
+    if (description !== void 0 && typeof description !== "string") throw Error("A description is a text");
+  }
+  function checkPlace(place) {
+    checkName(place, "A place");
+    checkPosition(place, "A place");
+    const { tags = [], address } = place;
+    if (!Array.isArray(tags) || tags.some((tag) => typeof tag !== "string" || !tag.trim())) throw Error("Tags must be a list of texts");
+    if (address !== void 0 && typeof address !== "string") throw Error("An address is a text");
+    return place;
+  }
+  function checkRoute(route) {
+    checkName(route, "A route");
+    if (!Array.isArray(route.points) || route.points.length < 2) throw Error("A route needs at least two points");
+    for (const point2 of route.points) {
+      checkPosition(point2, "A point");
+      if (point2.time !== void 0 && !TIME.test(point2.time)) throw Error('"' + point2.time + '" is not a time');
+    }
+    return route;
+  }
+  var radians = (degrees) => degrees * Math.PI / 180;
+  function distance(from, to) {
+    const half = (name) => Math.sin(radians(to[name] - from[name]) / 2) ** 2;
+    const share = half("latitude") + Math.cos(radians(from.latitude)) * Math.cos(radians(to.latitude)) * half("longitude");
+    return 2 * 63710088e-1 * Math.asin(Math.min(1, Math.sqrt(share)));
+  }
+  var routeLength = ({ points }) => points.slice(1).reduce((sum, point2, index) => sum + distance(points[index], point2), 0);
+
+  // ../places/src/gpx.js
+  var GAP = 500;
+  var children = (node, name) => [...node.childNodes].filter((child) => child.nodeType === 1 && child.localName === name);
+  var textOf = (node, name) => children(node, name)[0]?.textContent.trim() || void 0;
+  var given = (fields) => Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== void 0));
+  var number = (text2) => text2?.trim() ? Number(text2) : void 0;
+  function position(node) {
+    const elevation = number(textOf(node, "ele"));
+    return given({
+      latitude: number(node.getAttribute("lat")),
+      longitude: number(node.getAttribute("lon")),
+      elevation: Number.isFinite(elevation) ? elevation : void 0
+    });
+  }
+  function pointOf(node) {
+    const time = textOf(node, "time");
+    return given({ ...position(node), time: time && !Number.isNaN(Date.parse(time)) ? new Date(time).toISOString() : void 0 });
+  }
+  function join(segments) {
+    const parts = [];
+    for (const segment of segments.filter((points) => points.length)) {
+      const last = parts.at(-1);
+      if (last && distance(last.at(-1), segment[0]) <= GAP) last.push(...segment);
+      else parts.push([...segment]);
+    }
+    return parts;
+  }
+  function fromGPX(text2, { name = "Route", DOMParser = globalThis.DOMParser } = {}) {
+    let root;
+    try {
+      root = new DOMParser().parseFromString(text2, "text/xml").documentElement;
+    } catch {
+    }
+    if (root?.localName !== "gpx") throw Error("This is not a GPX file");
+    const places = [], routes = [];
+    let skipped = 0;
+    const keep = (list, check, record) => {
+      try {
+        list.push(check(record));
+      } catch {
+        skipped++;
+      }
+    };
+    for (const node of children(root, "wpt")) {
+      const time = pointOf(node).time;
+      keep(places, checkPlace, given({
+        name: textOf(node, "name") || "Waypoint",
+        description: textOf(node, "desc") || textOf(node, "cmt"),
+        ...position(node),
+        createdAt: time
+      }));
+    }
+    const add = (node, segments) => {
+      const title = textOf(node, "name") || name, parts = join(segments);
+      if (!parts.length) skipped++;
+      parts.forEach((points, index) => keep(routes, checkRoute, given({
+        name: parts.length > 1 ? title + " (" + (index + 1) + ")" : title,
+        description: textOf(node, "desc") || textOf(node, "cmt"),
+        points,
+        createdAt: points[0].time
+      })));
+    };
+    for (const node of children(root, "rte")) add(node, [children(node, "rtept").map(pointOf)]);
+    for (const node of children(root, "trk")) add(node, children(node, "trkseg").map((segment) => children(segment, "trkpt").map(pointOf)));
+    return { places, routes, skipped };
+  }
+  var escape2 = (text2) => String(text2).replace(/[&<>"]/g, (sign) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[sign]).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "");
+  var element = (name, value) => value === void 0 || value === "" ? "" : `<${name}>${escape2(value)}</${name}>`;
+  var point = (name, { latitude, longitude, elevation, time }, more = "") => `<${name} lat="${latitude}" lon="${longitude}">${element("ele", elevation)}${element("time", time)}${more}</${name}>`;
+  function toGPX({ places = [], routes = [] }) {
+    return [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<gpx version="1.1" creator="Ponder Source" xmlns="http://www.topografix.com/GPX/1/1">',
+      ...places.map((place) => point(
+        "wpt",
+        { ...checkPlace(place), time: place.createdAt },
+        element("name", place.name) + element("cmt", [place.address, place.tags?.join(", ")].filter(Boolean).join("\n")) + element("desc", place.description)
+      )),
+      ...routes.map((route) => `<trk>${element("name", checkRoute(route).name)}${element("desc", route.description)}<trkseg>
+` + route.points.map((one) => point("trkpt", one)).join("\n") + "\n</trkseg></trk>"),
+      "</gpx>\n"
+    ].join("\n");
+  }
+
+  // ../places/src/native.js
+  var SCHEMA4 = "https://schema.org/";
+  var HTTP_SCHEMA2 = "http://schema.org/";
+  var VIADE = "http://arquisoft.github.io/viadeSpec/";
+  var WGS84 = "http://www.w3.org/2003/01/geo/wgs84_pos#";
+  var DCTERMS4 = "http://purl.org/dc/terms/";
+  var GPX = "https://www.w3.org/ns/pim/gpx#";
+  var RDF2 = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
+  var XSD4 = "http://www.w3.org/2001/XMLSchema#";
+  var names = (first, second) => (...terms) => terms.flatMap((term) => [first + term, second + term]);
+  var ofPlace = names(SCHEMA4, HTTP_SCHEMA2);
+  var ofRoute = names(HTTP_SCHEMA2, SCHEMA4);
+  var dates = {
+    createdAt: { predicates: [DCTERMS4 + "created", ...ofPlace("dateCreated")], as: "date" },
+    updatedAt: { predicates: [DCTERMS4 + "modified", ...ofPlace("dateModified")], as: "date" }
+  };
+  var same3 = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+  var given2 = (fields) => Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== void 0));
+  var POSITION = ["latitude", "longitude", "elevation"];
+  function dated(record, text2) {
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    return { ...record, createdAt: record.createdAt || (text2 === void 0 ? now : void 0), updatedAt: now };
+  }
+  function placeRdfCodec(N3) {
+    const codec = fieldsCodec({
+      types: ofPlace("Place"),
+      fields: {
+        name: { predicates: ofPlace("name") },
+        description: { predicates: ofPlace("description") },
+        latitude: { predicates: [...ofPlace("latitude"), WGS84 + "lat"], as: "decimal" },
+        longitude: { predicates: [...ofPlace("longitude"), WGS84 + "long"], as: "decimal" },
+        elevation: { predicates: [...ofPlace("elevation"), WGS84 + "alt"], as: "decimal" },
+        address: { predicates: ofPlace("address") },
+        tags: { predicates: ofPlace("keywords"), many: true },
+        ...dates
+      },
+      shared: true
+    }, N3);
+    function linked(id, text2, baseIRI) {
+      const quads = new N3.Parser({ baseIRI, blankNodePrefix: "" }).parse(text2), links2 = [...ofPlace("geo"), WGS84 + "location"];
+      for (const { object } of quads.filter((quad4) => quad4.subject.value === id && links2.includes(quad4.predicate.value))) {
+        const found = Object.fromEntries(POSITION.map((name) => [name, quads.find((quad4) => quad4.subject.equals(object) && codec.fields[name].predicates.includes(quad4.predicate.value))?.object.value]).filter(([, value]) => value !== void 0).map(([name, value]) => [name, Number(value)]));
+        if (found.latitude !== void 0 && found.longitude !== void 0) return found;
+      }
+      return void 0;
+    }
+    return {
+      ...codec,
+      read: (text2, options) => codec.read(text2, options).flatMap(({ id, record, error }) => {
+        if (error) return [{ id, error }];
+        const place = record.latitude === void 0 ? { ...record, ...linked(id, text2, options.baseIRI) } : record;
+        if (place.latitude === void 0) return [];
+        try {
+          return [{ id, record: checkPlace({ ...place, name: place.name || place.address || "Unnamed place" }) }];
+        } catch (failure) {
+          return [{ id, error: failure }];
+        }
+      }),
+      write(place, options) {
+        let { ...record } = checkPlace(place);
+        if (options.text !== void 0) {
+          const position3 = linked(options.id, options.text, options.id.split("#")[0]);
+          const own = codec.read(options.text, { baseIRI: options.id.split("#")[0] }).find(({ id }) => id === options.id)?.record;
+          if (position3 && own?.latitude === void 0) {
+            if (POSITION.some((name) => position3[name] !== record[name])) throw Error("Another app keeps the position of this place. Change it there.");
+            for (const name of POSITION) delete record[name];
+          }
+        }
+        return codec.write(dated(record, options.text), options);
+      }
+    };
+  }
+  function routeRdfCodec(N3) {
+    const codec = fieldsCodec({
+      types: [VIADE + "Route"],
+      fields: { name: { predicates: ofRoute("name") }, description: { predicates: ofRoute("description") }, ...dates },
+      shared: true
+    }, N3);
+    const POINTS = VIADE + "points";
+    const fields = { latitude: ofRoute("latitude"), longitude: ofRoute("longitude"), elevation: ofRoute("elevation"), time: [GPX + "time"] };
+    function pointsOf(id, quads) {
+      const about = /* @__PURE__ */ new Map();
+      for (const quad4 of quads) {
+        if (!about.has(quad4.subject.value)) about.set(quad4.subject.value, []);
+        about.get(quad4.subject.value).push(quad4);
+      }
+      const of = (node) => about.get(node.value) || [];
+      const link = of({ value: id }).find((quad4) => quad4.predicate.value === POINTS);
+      const points = [], used = new Set(link ? [link] : []), seen = /* @__PURE__ */ new Set();
+      let plain = true;
+      for (let node = link?.object; node && node.value !== RDF2 + "nil"; ) {
+        if (seen.has(node.value)) throw Error("The list of points goes round in a circle");
+        seen.add(node.value);
+        const first = of(node).find((quad4) => quad4.predicate.value === RDF2 + "first");
+        const rest = of(node).find((quad4) => quad4.predicate.value === RDF2 + "rest");
+        if (!first || !rest) throw Error("The list of points is not complete");
+        if (node.termType !== "BlankNode" || first.object.termType !== "BlankNode" || of(node).length !== 2) plain = false;
+        used.add(first).add(rest);
+        const point2 = {};
+        for (const quad4 of of(first.object)) {
+          const name = Object.keys(fields).find((key2) => fields[key2].includes(quad4.predicate.value));
+          if (!name || point2[name] !== void 0) {
+            plain = false;
+            continue;
+          }
+          point2[name] = name === "time" ? quad4.object.value : Number(quad4.object.value);
+          used.add(quad4);
+        }
+        points.push(given2({ latitude: point2.latitude, longitude: point2.longitude, elevation: point2.elevation, time: point2.time }));
+        node = rest.object;
+      }
+      return { points, used, plain };
+    }
+    function listOf(points) {
+      const number3 = (value) => decimal(value) + (Number.isInteger(value) ? ".0" : "");
+      return points.map(({ latitude, longitude, elevation, time }) => "[ s:latitude " + number3(latitude) + "; s:longitude " + number3(longitude) + (elevation === void 0 ? "" : "; s:elevation " + number3(elevation)) + (time === void 0 ? "" : `; g:time "${time}"^^x:dateTime`) + " ]").join("\n");
+    }
+    const parse2 = (text2, baseIRI) => new N3.Parser({ baseIRI, blankNodePrefix: "" }).parse(text2);
+    return {
+      ...codec,
+      read(text2, options) {
+        const quads = parse2(text2, options.baseIRI);
+        return codec.read(text2, options).map(({ id, record, error }) => {
+          if (error) return { id, error };
+          try {
+            return { id, record: checkRoute({ ...record, name: record.name || "Unnamed route", points: pointsOf(id, quads).points }) };
+          } catch (failure) {
+            return { id, error: failure };
+          }
+        });
+      },
+      write(route, options) {
+        const { points, ...record } = checkRoute(route);
+        const base = options.id.split("#")[0];
+        const quads = parse2(codec.write(dated(record, options.text), options), base);
+        const before = pointsOf(options.id, quads);
+        const print = (list) => new N3.Writer({ format: "N-Quads" }).quadsToString(list);
+        const unchanged = same3(before.points, points.map(({ latitude, longitude, elevation, time }) => given2({ latitude, longitude, elevation, time })));
+        if (!before.plain || quads.some((quad4) => quad4.graph.termType !== "DefaultGraph")) {
+          if (!unchanged) throw Error("Another app keeps more about these points. Change them there.");
+          return print(quads);
+        }
+        const labels = /* @__PURE__ */ new Map(), { blankNode: blankNode2, quad: statement } = N3.DataFactory;
+        const label = (term) => {
+          if (term.termType !== "BlankNode") return term;
+          if (!labels.has(term.value)) labels.set(term.value, blankNode2("kept" + labels.size));
+          return labels.get(term.value);
+        };
+        const others = quads.filter((quad4) => !before.used.has(quad4)).map((quad4) => statement(label(quad4.subject), quad4.predicate, label(quad4.object)));
+        return `@prefix s: <${HTTP_SCHEMA2}>.
+@prefix x: <${XSD4}>.
+@prefix g: <${GPX}>.
+${print(others)}<${options.id}> <${POINTS}> (
+${listOf(points)}
+).
+`;
+      }
+    };
+  }
+  function createNativePlaces(N3) {
+    const type = { rdf: placeRdfCodec(N3), folder: "places/" };
+    return (connection, { permission } = {}) => openNative(connection, type, { N3, permission });
+  }
+  function createNativeRoutes(N3) {
+    const type = { rdf: routeRdfCodec(N3), folder: "routes/" };
+    return (connection, { permission } = {}) => {
+      if (connection.backend === "nextgraph") throw Error("Routes are not saved in the own format of NextGraph");
+      return openNative(connection, type, { N3, permission });
+    };
+  }
+
+  // ../places/src/module.js
+  var text = { type: "string" };
+  var number2 = { type: "number" };
+  var position2 = {
+    latitude: { type: "number", minimum: -90, maximum: 90 },
+    longitude: { type: "number", minimum: -180, maximum: 180 },
+    elevation: number2
+  };
+  var described = { name: { type: "string", minLength: 1 }, description: text, createdAt: text, updatedAt: text };
+  var placeSchema = {
+    type: "object",
+    required: ["name", "latitude", "longitude"],
+    properties: { ...described, ...position2, address: text, tags: { type: "array", items: text } }
+  };
+  var routeSchema = {
+    type: "object",
+    required: ["name", "points"],
+    properties: { ...described, points: {
+      type: "array",
+      minItems: 2,
+      items: { type: "object", required: ["latitude", "longitude"], properties: { ...position2, time: text } }
+    } }
+  };
+  var filled = (record) => Object.fromEntries(Object.entries(record).filter(([, value]) => value !== void 0 && value !== "" && !(Array.isArray(value) && !value.length)));
+  function collection(client, { type, folder, check }) {
+    const fileOf = (id) => folder + encodeURIComponent(id) + ".json";
+    const open = ({ "@context": schema3, ...record }) => check(record);
+    const save = (id, record) => client.storeObject(type, fileOf(id), check(filled(record)));
+    const api = {
+      /** From this device. Syncing brings the rest, and then `onChange` is called. */
+      async getAll() {
+        const result = {};
+        for (const [file, value] of Object.entries(await client.getAll(folder, false) || {})) {
+          if (!file.endsWith(".json") || !value || typeof value !== "object") continue;
+          try {
+            result[decodeURIComponent(file.slice(0, -5))] = open(value);
+          } catch (error) {
+            console.warn("Skipped " + folder + file + ": " + error.message);
+          }
+        }
+        return result;
+      },
+      async get(id) {
+        const value = await client.getObject(fileOf(id), false);
+        return value ? open(value) : void 0;
+      },
+      async create(record, id = crypto.randomUUID()) {
+        const now = (/* @__PURE__ */ new Date()).toISOString();
+        await save(id, { ...record, createdAt: record.createdAt || now, updatedAt: now });
+        return id;
+      },
+      /** A field that is undefined in `changes` is removed. */
+      async update(id, changes) {
+        const before = await api.get(id);
+        if (!before) throw Error("It was deleted in the meantime");
+        await save(id, { ...before, ...changes, updatedAt: (/* @__PURE__ */ new Date()).toISOString() });
+        return api.get(id);
+      },
+      delete: (id) => client.remove(fileOf(id))
+    };
+    return api;
+  }
+  var createPlaces = (N3) => ({ name: "places", builder(client) {
+    client.declareType("place", placeSchema);
+    client.declareType("route", routeSchema);
+    const permission = (mode) => client.storage?.access ? client.storage.access.checkPermission("places", mode) : true;
+    const openPlaces = createNativePlaces(N3), openRoutes = createNativeRoutes(N3);
+    return { exports: {
+      places: collection(client, { type: "place", folder: "places/", check: checkPlace }),
+      routes: collection(client, { type: "route", folder: "routes/", check: checkRoute }),
+      // In the own format of a storage, so that other apps there can use them too.
+      nativePlaces: (connection) => openPlaces(connection, { permission }),
+      nativeRoutes: (connection) => openRoutes(connection, { permission }),
+      fromGPX,
+      toGPX,
+      distance,
+      routeLength,
+      onChange(callback) {
+        client.on("change", callback);
+        return () => client.removeEventListener("change", callback);
+      }
+    } };
+  } });
+
   // src/oauth-home.js
   function useOAuthHome(rs, browser = window) {
     for (const name of ["dropbox", "googledrive"]) {
@@ -22402,15 +22796,15 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
   }
 
   // src/connection.js
-  function connectApp(module, { RemoteStorage, Widget, apiKeys = {}, element = "storage-widget", widgetOptions = {}, nativeSolid = false }) {
+  function connectApp(module, { RemoteStorage, Widget, apiKeys = {}, element: element2 = "storage-widget", widgetOptions = {}, nativeSolid = false }) {
     const rs = new RemoteStorage({ modules: [module] });
     rs.access.claim(module.name, "rw");
     rs.caching.enable("/" + module.name + "/");
     rs.setApiKeys(Object.fromEntries(Object.entries(apiKeys).filter(([name]) => name !== "onedrive" || rs.onedrive)));
     const widget = new Widget(rs, { solidProviders: { allowAnyProvider: true }, skipInitial: true, leaveOpen: true, ...widgetOptions });
-    const host = document.getElementById(element);
+    const host = document.getElementById(element2);
     Object.assign(host.style, { position: "fixed", bottom: "12px", left: "12px", zIndex: "1000" });
-    widget.attach(element);
+    widget.attach(element2);
     const listeners = /* @__PURE__ */ new Set();
     let preparing, activeApi, generation = 0;
     const ready = new Promise((resolve) => rs.on("ready", () => {
@@ -22456,7 +22850,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
         const message = document.createElement("p");
         message.setAttribute("role", "alert");
         message.textContent = "Storage could not be opened: " + error.message;
-        document.getElementById(element).append(message);
+        document.getElementById(element2).append(message);
       });
     });
     rs.on("disconnected", () => {
@@ -22575,6 +22969,7 @@ ${fieldMappings.map((field4) => `  <${field4[vocabulary]}> ${["start", "end", "r
     };
     return { exports: api };
   } };
+  var Places = createPlaces(src_exports);
   return __toCommonJS(index_exports);
 })();
 /*! Bundled license information:

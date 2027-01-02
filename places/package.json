@@ -1,0 +1,17 @@
+{
+  "name": "@pondersource/places-module",
+  "version": "0.1.0",
+  "description": "remoteStorage data module for places and routes",
+  "license": "MIT",
+  "type": "module",
+  "exports": "./src/index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "n3": "1.26.0"
+  },
+  "devDependencies": {
+    "@xmldom/xmldom": "0.9.8"
+  }
+}
