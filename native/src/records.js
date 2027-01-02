@@ -44,12 +44,21 @@ export function separate(subject, document, Parser, {partOf = [], hasPart = [], 
     quads.some(other => other.subject.equals(quad.subject) && other.predicate.value === RDF_TYPE && other.object.value === type));
   // Another document is never a part, only a link.
   const linked = quad => hasPart.includes(quad.predicate.value) && quad.object.value.startsWith(document.address + '#');
+  // A list of thousands of points has as many nodes, so do not go through all statements for each.
+  const index = term => {
+    const found = new Map();
+    for (const quad of quads) {
+      const name = key(quad[term]);
+      if (!found.has(name)) found.set(name, []);
+      found.get(name).push(quad);
+    }
+    return found;
+  };
+  const about = index('subject'), pointing = index('object');
   // A set also visits the members that are added while it is iterated.
   for (const current of owned) {
-    for (const quad of quads) {
-      if (key(quad.subject) === current && (part(quad.object) || linked(quad))) owned.add(key(quad.object));
-      if (key(quad.object) === current && (partOf.includes(quad.predicate.value) || isItem(quad))) owned.add(key(quad.subject));
-    }
+    for (const quad of about.get(current) || []) if (part(quad.object) || linked(quad)) owned.add(key(quad.object));
+    for (const quad of pointing.get(current) || []) if (partOf.includes(quad.predicate.value) || isItem(quad)) owned.add(key(quad.subject));
   }
   if (describesDocument) owned.add('NamedNode:' + document.address);
   const others = quads.filter(quad => quad.graph.termType !== 'DefaultGraph' || !owned.has(key(quad.subject)));

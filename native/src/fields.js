@@ -13,6 +13,8 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
 const isWebAddress = value => /^https?:\/\/\S+$/i.test(value) && URL.canParse(value);
 /** An address with these characters is not a valid IRI. */
 const iri = value => value.replace(/[\s<>"{}|^`\\]/g, character => encodeURIComponent(character));
+/** An xsd:decimal has no exponent, so 1e-7 is not one. */
+export const decimal = value => Number.isInteger(value) ? String(value) : value.toFixed(9).replace(/\.?0+$/, '');
 
 /**
  * Apps made with Soukai (Umai, Media Kraken) keep dates, and sometimes every edit,
@@ -42,7 +44,7 @@ export const soukai = {
  *               calendar day that other apps write as a moment at midnight. 'texts' is
  *               {language: text}, with 'und' for a text without a language. 'choice' is
  *               one of `choices`, {value: address}. 'boolean' is true or left out, and
- *               'integer' is a number
+ *               'integer' and 'decimal' are numbers
  *   many        the field is a list. RDF does not keep its order
  *   steps       instead of `as` and `many`: a list that keeps its order, because each
  *               item is a resource of its own: {type, text, position}
@@ -187,6 +189,7 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
     day: value => value.slice(0, 10),
     boolean: value => value === 'true' || value === '1',
     integer: Number,
+    decimal: Number,
     choice: (value, {choices}) => Object.keys(choices).find(name => choices[name] === value)
   };
 
@@ -221,6 +224,7 @@ export function fieldsCodec({types, fields, partOf = [], check = record => recor
       return namedNode(choices[value]);
     }
     if (as === 'boolean' || as === 'integer') return literal(String(value), namedNode(XSD + as));
+    if (as === 'decimal') return literal(decimal(value), before?.termType === 'Literal' ? before.datatype : namedNode(XSD + 'decimal'));
     if (scheme) return namedNode(iri(scheme + value.replaceAll('%', '%25')));
     // Keep the way in which the other app wrote it.
     if (as === 'link' && before?.termType === 'Literal') return literal(value, before.datatype);

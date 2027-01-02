@@ -213,6 +213,10 @@ test('a session follows the storage that is connected, and remembers it', async 
   await rs.emit('connected');
   assert.equal(session.current, undefined, 'Dropbox has no format of its own');
   rs.backend = 'lws';
+  const without = nativeSession(rs, {...options, name: 'others', backends: ['solid'], open: () => assert.fail('There is no format for this storage')});
+  await without.ready;
+  assert.equal(without.current, undefined);
+  without.close();
   await rs.emit('connected');
   assert.equal(session.backend, 'lws');
   await session.current.create({content: 'Hello'});

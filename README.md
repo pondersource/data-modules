@@ -23,6 +23,7 @@ Data types for which we will produce Solid Data Modules:
 * [recipes](./recipes) (Umai read adapter)
 * [notes](./notes) (remoteStorage format shared by Litewrite, Hyperdraft and Notes Together)
 * [movies](./movies) (Media Kraken; reading, and native storage on Solid, LWS and NextGraph)
+* [places](./places) (places and routes, with GPX import and export, and native storage on Solid and LWS)
 
 [SHACL and ShEx shapes, shape trees and LDO types](./shapes) for the data of all these modules.
 

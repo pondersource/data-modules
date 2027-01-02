@@ -32,7 +32,9 @@ function storageRoot(value, label) {
 
 /** A document only holds named graphs if it uses the fourth N-Quads term. */
 function writtenType(text, Parser) {
-  const named = new Parser({format: 'N-Quads'}).parse(text).some(quad => quad.graph.termType !== 'DefaultGraph');
+  let named = false;
+  // Text that is not N-Quads is Turtle that a codec wrote in a shorter way.
+  try { named = new Parser({format: 'N-Quads'}).parse(text).some(quad => quad.graph.termType !== 'DefaultGraph'); } catch {}
   // N-Triples is valid Turtle, which every Solid server accepts. N-Quads is not.
   return named ? 'application/n-quads' : 'text/turtle';
 }

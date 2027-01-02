@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Recipes,Movies,Flashcards,parseRecipes} from '../src/index.js';
+import {Places,Recipes,Movies,Flashcards,parseRecipes} from '../src/index.js';
 function client(data=new Map()) {
   return {
     declareType(){},
@@ -139,6 +139,16 @@ test('recipes, movies and flashcards open the own format of a backend and ask fo
   assert.throws(()=>api.native({backend:'atomic',store:{}}),/no published type/);
   const native=api.native({backend:'lws',fetch,root:'https://storage.test/'});
   assert.equal((native.decks||native).backend||native.backend,'lws');
+ }
+});
+
+test('places opens the own format of a backend and asks for permission first',async()=>{
+ let mode;
+ const client={declareType(){},on(){},storage:{access:{checkPermission:(scope,asked)=>{mode=scope+':'+asked;return false;}}}};
+ const {nativePlaces,nativeRoutes}=Places.builder(client).exports;
+ for(const open of [nativePlaces,nativeRoutes]){
+  assert.throws(()=>open({backend:'atomic',store:{}}),/no published type/);
+  await assert.rejects(open({backend:'lws',fetch,root:'https://storage.test/'}).getAll(),/permission/);assert.equal(mode,'places:r');
  }
 });
 
